@@ -12,7 +12,7 @@ export function Logo({ className, size = "header", onDark = false }: { className
         alt={`${siteConfig.nameBn} – ${siteConfig.tagline}`}
         width={1074}
         height={497}
-        className={cn("w-auto", size === "large" ? "h-20 sm:h-24" : "h-11 sm:h-12 lg:h-14")}
+        className={cn("w-auto", size === "large" ? "h-14 sm:h-16" : "h-11 sm:h-12 lg:h-14")}
       />
     </Link>
   );
