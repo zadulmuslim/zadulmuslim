@@ -58,7 +58,7 @@ export default async function HadithPage({ searchParams }: { searchParams: Promi
         <div>
           <p className="mb-3 text-sm text-muted-foreground">“{q}” – {toBnDigits(results.count)}টি হাদীস পাওয়া গেছে · <Link href="/hadith?tab=topics" className="text-primary underline">সব বিষয়</Link></p>
           {results.rows.length ? <HadithList rows={results.rows} /> : <p className="rounded-lg border bg-card px-4 py-10 text-center text-sm text-muted-foreground">কোনো হাদীস পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</p>}
-          <Pagination page={page} pageCount={Math.ceil(results.count / 20)} makeHref={(n) => `/hadith?tab=topics&q=${encodeURIComponent(q)}&page=${n}`} />
+          <Pagination page={page} pageCount={Math.ceil(results.count / 20)} total={results.count} pageSize={20} makeHref={(n) => `/hadith?tab=topics&q=${encodeURIComponent(q)}&page=${n}`} />
         </div>
       ) : (
         <>

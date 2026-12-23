@@ -38,7 +38,7 @@ export default async function HadithCategoryPage({ params, searchParams }: { par
         </ul>
       )}
       {rows.length ? <HadithList rows={rows} /> : <p className="rounded-lg border bg-card px-4 py-10 text-center text-sm text-muted-foreground">এই বিষয়ে এখনো কোনো হাদীস নেই।</p>}
-      <Pagination page={page} pageCount={Math.ceil(count / 20)} makeHref={(n) => `/hadith/category/${id}?page=${n}`} />
+      <Pagination page={page} pageCount={Math.ceil(count / 20)} total={count} pageSize={20} makeHref={(n) => `/hadith/category/${id}?page=${n}`} />
       <HadithSources className="mt-10" />
     </section>
   );

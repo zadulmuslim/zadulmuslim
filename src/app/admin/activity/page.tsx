@@ -75,7 +75,7 @@ export default async function ActivityLog({ searchParams }: { searchParams: Prom
         })}
         {!data?.length && <li className="px-5 py-12 text-center text-sm text-muted-foreground">এখনো কোনো কার্যকলাপ নেই।</li>}
       </ol>
-      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} makeHref={(p) => `/admin/activity?entity=${entity}&page=${p}`} />
+      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} total={count ?? 0} pageSize={PAGE_SIZE} makeHref={(p) => `/admin/activity?entity=${entity}&page=${p}`} />
     </>
   );
 }

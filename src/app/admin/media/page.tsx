@@ -77,7 +77,7 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
       ) : (
         <p className="rounded-lg border bg-card px-5 py-12 text-center text-sm text-muted-foreground">কোনো ফাইল নেই।</p>
       )}
-      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} makeHref={(p) => `/admin/media?${category ? `category=${category}&` : ""}page=${p}`} />
+      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} total={count ?? 0} pageSize={PAGE_SIZE} makeHref={(p) => `/admin/media?${category ? `category=${category}&` : ""}page=${p}`} />
     </>
   );
 }
