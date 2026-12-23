@@ -71,7 +71,7 @@ export default async function ArticlePage({ params }: { params: P }) {
         />
         <article>
           {a.article_categories && <p className="text-sm font-semibold text-accent">{a.article_categories.name_bn}</p>}
-          <h1 className="mt-1 text-2xl font-bold leading-snug text-primary md:text-4xl">{a.title}</h1>
+          <h1 className="mt-1 text-2xl font-bold leading-snug md:text-4xl">{a.title}</h1>
           {a.excerpt && <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{a.excerpt}</p>}
           <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-y py-3 text-sm text-muted-foreground">
             {a.author_name && <span className="flex items-center gap-1.5"><UserRound className="size-4" />{a.author_name}</span>}
@@ -80,7 +80,7 @@ export default async function ArticlePage({ params }: { params: P }) {
           </p>
           {a.media?.public_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={a.media.public_url} alt={a.media.alt_text ?? ""} className="mt-6 w-full rounded-xl border object-cover" />
+            <img src={a.media.public_url} alt={a.media.alt_text ?? ""} className="mt-6 w-full rounded-lg border object-cover" />
           )}
           <div className="mt-8 text-[17px]">
             <Markdown>{a.body}</Markdown>
@@ -94,7 +94,7 @@ export default async function ArticlePage({ params }: { params: P }) {
 
       {related.length > 0 && (
         <section className="mt-14">
-          <h2 className="mb-5 border-b-2 border-accent/70 pb-2 text-xl font-bold text-primary">আরও পড়ুন</h2>
+          <h2 className="mb-5 border-b pb-2 text-xl font-semibold">আরও পড়ুন</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => <ArticleCard key={r.id} a={r} />)}
           </div>

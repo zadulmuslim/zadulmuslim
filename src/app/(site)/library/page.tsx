@@ -22,7 +22,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       {subjects.length > 0 && (
         <nav className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4" aria-label="বিষয়">
           {["", ...subjects].map((s) => (
-            <Link key={s || "all"} href={s ? `/library?subject=${encodeURIComponent(s)}` : "/library"} className={cn("whitespace-nowrap rounded-full border px-4 py-1.5 text-sm", (subject ?? "") === s ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-accent")}>{s || "সব বই"}</Link>
+            <Link key={s || "all"} href={s ? `/library?subject=${encodeURIComponent(s)}` : "/library"} className={cn("whitespace-nowrap rounded-full border px-4 py-1.5 text-sm", (subject ?? "") === s ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-primary")}>{s || "সব বই"}</Link>
           ))}
         </nav>
       )}
@@ -31,7 +31,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           {books.map((b) => (
             <li key={b.id}>
               <Link href={`/library/${b.slug}`} className="group block">
-                <div className="aspect-[3/4] overflow-hidden rounded-lg border bg-gradient-to-br from-brand-deep to-primary shadow-sm transition group-hover:shadow-md">
+                <div className="aspect-[3/4] overflow-hidden rounded-lg border bg-gradient-to-br from-brand-deep to-primary transition group-hover:border-primary/40">
                   {b.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={b.cover} alt="" loading="lazy" className="size-full object-cover" />
@@ -46,7 +46,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl border bg-card px-4 py-12 text-center text-sm text-muted-foreground">বই সংকলনের কাজ চলছে — ইনশাআল্লাহ শীঘ্রই প্রকাশিত হবে।</p>
+        <p className="rounded-lg border bg-card px-4 py-12 text-center text-sm text-muted-foreground">বই সংকলনের কাজ চলছে — ইনশাআল্লাহ শীঘ্রই প্রকাশিত হবে।</p>
       )}
     </section>
   );

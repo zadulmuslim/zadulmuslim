@@ -37,17 +37,17 @@ export default async function QaIndex({ searchParams }: { searchParams: SP }) {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
+    <div className="mx-auto max-w-6xl px-4 py-4 md:py-6">
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "প্রশ্নোত্তর", href: cat ? "/qa" : undefined }, ...(cat ? [{ label: cat.name_bn }] : [])]} />
-      <div className="mb-6 flex flex-col gap-4 border-b-2 border-accent/70 pb-4 md:flex-row md:items-end md:justify-between">
+      <div className="surface -mx-4 mb-4 mt-3 flex flex-col gap-4 px-5 py-4 max-sm:rounded-none max-sm:border-x-0 sm:mx-0 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-primary md:text-3xl">{cat ? cat.name_bn : "প্রশ্নোত্তর"}</h1>
+          <h1 className="text-2xl font-bold md:text-[28px]">{cat ? cat.name_bn : "প্রশ্নোত্তর"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{toBnDigits(count)}টি প্রশ্নোত্তর{q && ` · "${q}" অনুসন্ধান`}</p>
         </div>
         <form action="/qa" className="relative w-full md:w-80">
           {cat && <input type="hidden" name="category" value={cat.slug} />}
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input name="q" defaultValue={q} placeholder="প্রশ্নোত্তরে খুঁজুন…" aria-label="প্রশ্নোত্তরে খুঁজুন" className="h-11 w-full rounded-full border bg-card pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+          <input name="q" defaultValue={q} placeholder="প্রশ্নোত্তরে খুঁজুন…" aria-label="প্রশ্নোত্তরে খুঁজুন" className="h-10 w-full rounded-md border-0 bg-[#e8eef3] pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
         </form>
       </div>
 
@@ -55,26 +55,26 @@ export default async function QaIndex({ searchParams }: { searchParams: SP }) {
         <aside aria-label="বিষয়" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0">
             <li className="shrink-0">
-              <Link href={href({ category: undefined, page: undefined })} className={cn("block whitespace-nowrap rounded-full border px-4 py-1.5 text-sm lg:rounded-lg lg:border-0 lg:px-3 lg:py-2", !cat ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-accent lg:bg-transparent lg:hover:bg-secondary")}>
+              <Link href={href({ category: undefined, page: undefined })} className={cn("block whitespace-nowrap rounded-full border px-4 py-1.5 text-sm lg:rounded-lg lg:border-0 lg:px-3 lg:py-2", !cat ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-primary lg:bg-transparent lg:hover:bg-secondary")}>
                 সব বিষয়
               </Link>
             </li>
             {categories.map((c) => (
               <li key={c.id} className="shrink-0">
-                <Link href={href({ category: c.slug, page: undefined })} className={cn("block whitespace-nowrap rounded-full border px-4 py-1.5 text-sm lg:rounded-lg lg:border-0 lg:px-3 lg:py-2", cat?.id === c.id ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-accent lg:bg-transparent lg:hover:bg-secondary")}>
+                <Link href={href({ category: c.slug, page: undefined })} className={cn("block whitespace-nowrap rounded-full border px-4 py-1.5 text-sm lg:rounded-lg lg:border-0 lg:px-3 lg:py-2", cat?.id === c.id ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-primary lg:bg-transparent lg:hover:bg-secondary")}>
                   {c.name_bn}
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href="/ask" className="mt-4 hidden items-center gap-2 rounded-xl bg-brand-deep p-4 text-sm font-semibold text-white lg:flex">
-            <MessageCircleQuestion className="size-5 text-accent" /> আপনার প্রশ্ন জিজ্ঞাসা করুন
+          <Link href="/ask" className="mt-4 hidden items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary/90 lg:flex">
+            <MessageCircleQuestion className="size-5" /> আপনার প্রশ্ন জিজ্ঞাসা করুন
           </Link>
         </aside>
 
         <section className="min-w-0">
           {rows.length ? (
-            <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+            <ul className="divide-y overflow-hidden rounded-lg border bg-card">
               {rows.map((r) => (
                 <li key={r.id}>
                   <Link href={`/qa/${r.slug}`} className="group flex items-start gap-3 px-4 py-4 hover:bg-secondary/40 sm:px-5">
@@ -88,9 +88,9 @@ export default async function QaIndex({ searchParams }: { searchParams: SP }) {
               ))}
             </ul>
           ) : (
-            <div className="rounded-xl border bg-card px-6 py-14 text-center">
+            <div className="rounded-lg border bg-card px-6 py-14 text-center">
               <p className="text-muted-foreground">{q ? "আপনার অনুসন্ধানের সাথে মেলে এমন প্রশ্নোত্তর পাওয়া যায়নি।" : "এই বিষয়ে এখনো কোনো প্রশ্নোত্তর প্রকাশিত হয়নি।"}</p>
-              <Link href="/ask" className="mt-4 inline-block rounded-full bg-accent px-5 py-2 text-sm font-semibold text-brand-deep">প্রশ্ন করুন</Link>
+              <Link href="/ask" className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</Link>
             </div>
           )}
           <Pagination page={page} pageCount={Math.ceil(count / 20)} makeHref={(p) => href({ page: String(p) })} />

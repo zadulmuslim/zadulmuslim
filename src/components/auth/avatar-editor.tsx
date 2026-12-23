@@ -157,7 +157,7 @@ export function AvatarEditor({ file, onCancel, onSave }: { file: File; onCancel:
         {error && <p className="text-center text-sm text-red-300">{error}</p>}
         <div className="mx-auto flex max-w-md gap-3">
           <Button type="button" variant="outline" className="flex-1 border-white/30 bg-transparent text-white hover:bg-white/10" onClick={onCancel}>বাতিল</Button>
-          <Button type="button" className="flex-1 bg-accent text-brand-deep hover:bg-accent/90" onClick={save} disabled={busy || !area}>
+          <Button type="button" className="flex-1" onClick={save} disabled={busy || !area}>
             <Check />{busy ? "প্রস্তুত হচ্ছে…" : "ছবি সংরক্ষণ করুন"}
           </Button>
         </div>

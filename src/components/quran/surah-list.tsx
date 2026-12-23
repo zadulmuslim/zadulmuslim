@@ -26,17 +26,17 @@ export function SurahList({ surahs }: { surahs: S[] }) {
         </label>
         <div className="flex gap-1.5" role="group" aria-label="অবতরণস্থল">
           {([["all", "সব"], ["meccan", "মাক্কী"], ["medinan", "মাদানী"]] as const).map(([v, l]) => (
-            <button key={v} type="button" onClick={() => setType(v)} aria-pressed={type === v} className={cn("h-10 rounded-full border px-4 text-sm", type === v ? "border-primary bg-primary text-white" : "bg-card hover:border-accent")}>{l}</button>
+            <button key={v} type="button" onClick={() => setType(v)} aria-pressed={type === v} className={cn("h-10 rounded-full border px-4 text-sm", type === v ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>{l}</button>
           ))}
         </div>
       </div>
       {list.length === 0 ? (
-        <p className="rounded-xl border bg-card px-4 py-10 text-center text-sm text-muted-foreground">এই নামে কোনো সূরা পাওয়া যায়নি।</p>
+        <p className="rounded-lg border bg-card px-4 py-10 text-center text-sm text-muted-foreground">এই নামে কোনো সূরা পাওয়া যায়নি।</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((s) => (
             <li key={s.number}>
-              <Link href={`/quran/${s.number}`} className="group flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm transition hover:border-accent hover:shadow-md">
+              <Link href={`/quran/${s.number}`} className="group flex items-center gap-3 rounded-lg border bg-card p-4 transition hover:border-primary hover:border-primary/40">
                 <span className="grid size-11 shrink-0 rotate-45 place-items-center rounded-lg border-2 border-accent/60 bg-secondary/60 transition group-hover:bg-primary">
                   <span className="-rotate-45 text-sm font-bold text-primary group-hover:text-white">{toBnDigits(s.number)}</span>
                 </span>

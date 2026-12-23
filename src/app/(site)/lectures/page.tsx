@@ -22,13 +22,13 @@ export default async function LecturesPage({ searchParams }: { searchParams: Pro
       <p className="mb-6 mt-1 text-muted-foreground">নির্ভরযোগ্য আলেমদের বয়ান, দরস, হামদ ও নাত।</p>
       <nav className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4" aria-label="ধরন">
         {[["", "সব"] as const, ...(Object.entries(KIND_LABEL) as [LectureKind, string][])].map(([v, l]) => (
-          <Link key={v} href={v ? `/lectures?kind=${v}` : "/lectures"} className={cn("whitespace-nowrap rounded-full border px-4 py-1.5 text-sm", (kind ?? "") === v ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-accent")}>{l}</Link>
+          <Link key={v} href={v ? `/lectures?kind=${v}` : "/lectures"} className={cn("whitespace-nowrap rounded-full border px-4 py-1.5 text-sm", (kind ?? "") === v ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-primary")}>{l}</Link>
         ))}
       </nav>
       {rows.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map((l) => <LectureCard key={l.id} l={l} />)}</div>
       ) : (
-        <p className="rounded-xl border bg-card px-4 py-12 text-center text-sm text-muted-foreground">বয়ান সংকলনের কাজ চলছে — ইনশাআল্লাহ শীঘ্রই প্রকাশিত হবে।</p>
+        <p className="rounded-lg border bg-card px-4 py-12 text-center text-sm text-muted-foreground">বয়ান সংকলনের কাজ চলছে — ইনশাআল্লাহ শীঘ্রই প্রকাশিত হবে।</p>
       )}
     </section>
   );

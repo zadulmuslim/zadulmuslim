@@ -60,7 +60,7 @@ function Field({ label, hint, value, onChange, suffix }: { label: string; hint?:
 
 function Section({ icon: Icon, title, children }: { icon: React.ElementType; title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="rounded-2xl border bg-card p-5 shadow-sm">
+    <fieldset className="rounded-lg border bg-card p-5">
       <legend className="sr-only">{title}</legend>
       <p className="mb-4 flex items-center gap-2 font-bold text-primary" aria-hidden>
         <Icon className="size-5 text-accent" /> {title}
@@ -166,7 +166,7 @@ export function ZakatCalculator() {
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div ref={resultRef} className="overflow-hidden rounded-2xl border bg-card shadow-md">
+        <div ref={resultRef} className="overflow-hidden rounded-lg border bg-card shadow-md">
           <div className="bg-gradient-to-br from-brand-deep to-primary p-5 text-white">
             <p className="flex items-center gap-2 text-sm text-white/80"><HandCoins className="size-4 text-accent" /> আপনার যাকাত</p>
             <p className="mt-1 text-4xl font-bold tabular-nums">{taka(r.zakat)}</p>
@@ -189,7 +189,7 @@ export function ZakatCalculator() {
           </dl>
           <p className="flex gap-2 border-t px-5 py-3 text-xs text-muted-foreground"><Info className="mt-0.5 size-3.5 shrink-0" />{r.basis} হার: নিট সম্পদের ২.৫%।</p>
           <div className="flex gap-2 border-t p-4 print:hidden">
-            <button type="button" onClick={() => printSection(resultRef.current, "যাকাতের হিসাব")} className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border text-sm font-semibold hover:border-accent"><Printer className="size-4" /> প্রিন্ট / PDF</button>
+            <button type="button" onClick={() => printSection(resultRef.current, "যাকাতের হিসাব")} className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border text-sm font-semibold hover:border-primary"><Printer className="size-4" /> প্রিন্ট / PDF</button>
             <button type="button" onClick={() => setS(EMPTY)} className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border text-sm font-semibold hover:border-destructive hover:text-destructive"><RotateCcw className="size-4" /> নতুন করে</button>
           </div>
         </div>

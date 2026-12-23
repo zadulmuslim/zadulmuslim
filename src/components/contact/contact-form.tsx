@@ -29,7 +29,7 @@ export function ContactForm({
         <h2 className="mt-3 text-xl font-bold text-primary">বার্তা পাঠানো হয়েছে</h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{state.message}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3 text-sm">
-          <Link href="/" className="rounded-full bg-primary px-5 py-2 font-semibold text-white hover:bg-brand-deep">হোমপেজে যান</Link>
+          <Link href="/" className="rounded-full bg-primary px-5 py-2 font-semibold text-white hover:bg-primary/90">হোমপেজে যান</Link>
           <button type="button" onClick={() => location.reload()} className="rounded-full border px-5 py-2 font-semibold hover:bg-muted">আরেকটি বার্তা লিখুন</button>
         </div>
       </div>

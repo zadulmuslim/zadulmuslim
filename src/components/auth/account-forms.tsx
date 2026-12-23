@@ -62,8 +62,8 @@ export function AvatarUpload({ url, initial, compact }: { url: string | null; in
   }, [compact, state]);
 
   const circle = compact
-    ? "size-28 rounded-full border-4 border-card object-cover shadow-md ring-2 ring-accent sm:size-32"
-    : "size-20 rounded-full border-2 border-accent object-cover";
+    ? "size-28 rounded-full border-4 border-card object-cover sm:size-32"
+    : "size-20 rounded-full border-4 border-card object-cover";
   return (
     <div className={compact ? "relative" : "flex items-center gap-4"}>
       <div className="relative">
@@ -82,7 +82,7 @@ export function AvatarUpload({ url, initial, compact }: { url: string | null; in
           type="button"
           onClick={() => input.current?.click()}
           disabled={pending}
-          className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full bg-accent text-brand-deep shadow hover:bg-accent/90"
+          className="absolute -bottom-1 -right-1 grid size-8 place-items-center rounded-full border bg-card text-foreground shadow hover:bg-muted"
           aria-label="প্রোফাইল ছবি পরিবর্তন করুন"
         >
           <Camera className="size-4" />

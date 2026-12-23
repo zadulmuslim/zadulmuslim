@@ -9,7 +9,7 @@ export function ShareButtons({ title }: { title: string }) {
   const pathname = usePathname();
   const url = typeof window !== "undefined" ? window.location.href : "";
   const enc = encodeURIComponent;
-  const cls = "inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-medium hover:border-accent hover:text-primary";
+  const cls = "inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs font-medium hover:border-primary hover:text-primary";
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs text-muted-foreground">শেয়ার করুন:</span>

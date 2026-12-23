@@ -65,17 +65,17 @@ export default async function QuestionPage({ params }: { params: P }) {
       />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <article className="min-w-0">
-          <h1 className="text-2xl font-bold leading-snug text-primary md:text-3xl">{q.title}</h1>
+          <h1 className="text-2xl font-bold leading-snug md:text-3xl">{q.title}</h1>
           <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
             <CalendarDays className="size-3.5" /> প্রকাশ: {formatBnDate(q.published_at)}
           </p>
 
-          <section aria-label="প্রশ্ন" className="mt-6 rounded-xl border-l-4 border-accent bg-card p-5 shadow-sm">
-            <p className="mb-2 text-xs font-bold text-accent">প্রশ্ন</p>
+          <section aria-label="প্রশ্ন" className="surface mt-5 border-l-4 border-l-primary p-5">
+            <p className="mb-2 text-xs font-semibold text-primary">প্রশ্ন</p>
             <p className="whitespace-pre-line leading-relaxed">{q.question}</p>
           </section>
 
-          <section aria-label="উত্তর" className="mt-6 rounded-xl border bg-card p-5 shadow-sm md:p-7">
+          <section aria-label="উত্তর" className="mt-6 rounded-lg border bg-card p-5 md:p-7">
             <p className="mb-1 text-xs font-bold text-primary">উত্তর</p>
             <p lang="ar" dir="rtl" className="mb-4 font-arabic text-lg text-accent">بسم الله الرحمن الرحيم</p>
             <Markdown>{q.answer ?? ""}</Markdown>
@@ -90,7 +90,7 @@ export default async function QuestionPage({ params }: { params: P }) {
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           {related.length > 0 && (
-            <div className="rounded-xl border bg-card p-5 shadow-sm">
+            <div className="rounded-lg border bg-card p-5">
               <h2 className="mb-3 border-b pb-2 font-bold text-primary">সম্পর্কিত প্রশ্নোত্তর</h2>
               <ul className="space-y-2.5 text-sm">
                 {related.map((r) => (
@@ -99,11 +99,11 @@ export default async function QuestionPage({ params }: { params: P }) {
               </ul>
             </div>
           )}
-          <Link href="/ask" className="flex items-center gap-3 rounded-xl bg-brand-deep p-5 text-white">
-            <MessageCircleQuestion className="size-8 shrink-0 text-accent" />
+          <Link href="/ask" className="surface flex items-center gap-3 p-5 hover:bg-secondary">
+            <MessageCircleQuestion className="size-8 shrink-0 text-primary" />
             <span>
               <span className="block font-bold">আপনার প্রশ্ন আছে?</span>
-              <span className="text-xs text-white/80">নাম গোপন রেখে আলেমগণকে জিজ্ঞাসা করুন</span>
+              <span className="text-xs text-muted-foreground">নাম গোপন রেখে আলেমগণকে জিজ্ঞাসা করুন</span>
             </span>
           </Link>
         </aside>

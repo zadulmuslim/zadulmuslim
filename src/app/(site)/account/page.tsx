@@ -54,7 +54,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   ];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-8 md:py-12">
+    <section className="mx-auto max-w-6xl px-4 py-4 md:py-6">
       {welcome && <FormMessage state={{ ok: true, message: "আসসালামু আলাইকুম! আপনার ইমেইল যাচাই হয়েছে, যাদুল মুসলিমে স্বাগতম।" }} className="mb-4" />}
       {denied && <FormMessage state={{ ok: false, message: "এই পেজে প্রবেশের অনুমতি আপনার নেই।" }} className="mb-4" />}
       {email === "updated" && <FormMessage state={{ ok: true, message: "আপনার নতুন ইমেইল ঠিকানা যাচাই ও সংরক্ষণ হয়েছে।" }} className="mb-4" />}
@@ -81,8 +81,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {stats.map(({ label, value, icon: Icon }) => (
-              <li key={label} className="rounded-2xl border bg-card p-4 shadow-sm">
-                <Icon className="size-5 text-accent" aria-hidden />
+              <li key={label} className="rounded-lg border bg-card p-4">
+                <Icon className="size-5 text-muted-foreground" aria-hidden />
                 <p className="mt-2 text-2xl font-bold tabular-nums text-primary">{toBnDigits(value)}</p>
                 <p className="text-xs text-muted-foreground">{label}</p>
               </li>
@@ -97,19 +97,19 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
         <aside className="space-y-6">
           {isStaff && (
-            <Link href="/admin" className="flex items-center gap-3 rounded-2xl bg-gradient-to-br from-brand-deep to-primary p-4 text-white shadow-sm transition hover:shadow-md">
-              <span className="grid size-10 place-items-center rounded-xl bg-white/15"><LayoutDashboard className="size-5 text-accent" /></span>
+            <Link href="/admin" className="flex items-center gap-3 rounded-lg bg-gradient-to-br from-brand-deep to-primary p-4 text-white transition hover:border-primary/40">
+              <span className="grid size-10 place-items-center rounded-lg bg-white/15"><LayoutDashboard className="size-5 text-accent" /></span>
               <span><span className="block font-semibold">অ্যাডমিন প্যানেল</span><span className="block text-xs text-white/75">প্রশ্নোত্তর, প্রবন্ধ ও কনটেন্ট পরিচালনা</span></span>
             </Link>
           )}
 
           {pct < 100 && (
-            <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div className="rounded-lg border bg-card p-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold">প্রোফাইল সম্পূর্ণতা</h2>
                 <span className="text-sm font-bold text-primary">{toBnDigits(pct)}%</span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${pct}%` }} /></div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div>
               <ul className="mt-3 space-y-1.5 text-sm">
                 {checks.map((c) => (
                   <li key={c.label} className={cn("flex items-center gap-2", c.done ? "text-muted-foreground line-through" : "text-foreground")}>
@@ -120,7 +120,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </div>
           )}
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-lg border bg-card p-5">
             <h2 className="mb-3 font-bold">অ্যাকাউন্টের তথ্য</h2>
             <dl className="space-y-3 text-sm">
               <Row icon={Mail} label="ইমেইল" value={<span className="break-all">{user.email}</span>} />
@@ -130,7 +130,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </dl>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-lg border bg-card p-5">
             <h2 className="mb-1 font-bold">নিরাপত্তা</h2>
             {isStaff && <p className="mb-2 flex items-center gap-1.5 text-xs text-primary"><ShieldCheck className="size-3.5" />স্টাফ অ্যাকাউন্ট: লগইনে ইমেইল কোড যাচাই চালু আছে</p>}
             <div className="mt-2 space-y-1">
@@ -141,7 +141,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </div>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="rounded-lg border bg-card p-5">
             <h2 className="mb-2 font-bold">দ্রুত যান</h2>
             <div className="grid grid-cols-2 gap-2 text-sm">
               {[
@@ -150,7 +150,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 { href: "/prayer-times", label: "নামাজের সময়", icon: Compass },
                 { href: "/zakat", label: "যাকাত হিসাব", icon: HandCoins },
               ].map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} className="flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center transition hover:border-accent hover:bg-muted/50">
+                <Link key={href} href={href} className="flex flex-col items-center gap-1.5 rounded-lg border px-2 py-3 text-center transition hover:border-primary hover:bg-muted/50">
                   <Icon className="size-5 text-primary" aria-hidden />{label}
                 </Link>
               ))}

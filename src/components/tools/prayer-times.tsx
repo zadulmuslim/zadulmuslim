@@ -105,7 +105,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
   return (
     <div className="space-y-6">
       {/* Location bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
         <label className="flex min-w-0 flex-1 items-center gap-2">
           <MapPin className="size-5 shrink-0 text-primary" aria-hidden />
           <span className="sr-only">জেলা</span>
@@ -131,7 +131,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
 
       {/* Now / next */}
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-deep to-primary p-6 text-white shadow-md">
+        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-brand-deep to-primary p-6 text-white shadow-md">
           <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 text-[160px] leading-none text-white/5">☪</span>
           {now && status && todayTimes ? (
             <>
@@ -147,7 +147,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
               </div>
             </>
           ) : (
-            <div className="h-44 animate-pulse rounded-xl bg-white/10" />
+            <div className="h-44 animate-pulse rounded-lg bg-white/10" />
           )}
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -157,7 +157,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
             { label: "সূর্যোদয়", value: todayTimes?.sunrise, icon: Sunrise },
             { label: "সূর্যাস্ত", value: todayTimes?.maghrib, icon: Sunset },
           ].map((c) => (
-            <div key={c.label} className="rounded-2xl border bg-card p-4 shadow-sm">
+            <div key={c.label} className="rounded-lg border bg-card p-4">
               <c.icon className="size-5 text-accent" aria-hidden />
               <p className="mt-2 text-xs text-muted-foreground">{c.label}</p>
               <p className="text-lg font-bold text-primary">{c.value ? formatTime(c.value) : "—"}</p>
@@ -167,7 +167,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
       </div>
 
       {/* Day table */}
-      <section className="rounded-2xl border bg-card shadow-sm">
+      <section className="rounded-lg border bg-card">
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <button type="button" onClick={() => setOffset((o) => o - 1)} className="grid size-9 place-items-center rounded-full hover:bg-secondary" aria-label="আগের দিন"><ChevronLeft className="size-5" /></button>
           <div className="text-center">
@@ -216,10 +216,10 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
       </section>
 
       {/* Month */}
-      <section ref={monthRef} className="rounded-2xl border bg-card shadow-sm">
+      <section ref={monthRef} className="rounded-lg border bg-card">
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2 className="font-bold text-primary">{shown ? `${bnDate(new Date(Date.UTC(shown[0], shown[1] - 1, 15)), { month: "long", year: "numeric" })}-এর সময়সূচি` : "মাসিক সময়সূচি"} — {district.bn}</h2>
-          <button type="button" onClick={() => printSection(monthRef.current, `নামাজের সময়সূচি — ${district.bn}`)} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold hover:border-accent print:hidden">
+          <button type="button" onClick={() => printSection(monthRef.current, `নামাজের সময়সূচি — ${district.bn}`)} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold hover:border-primary print:hidden">
             <Printer className="size-3.5" /> প্রিন্ট / PDF
           </button>
         </div>
@@ -249,7 +249,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
         </div>
       </section>
 
-      <p className="rounded-xl border border-dashed bg-card px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+      <p className="rounded-lg border border-dashed bg-card px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         হিসাব পদ্ধতি: ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস, করাচি (ফজর ও ইশা ১৮°), আসর হানাফী মাযহাব অনুযায়ী — বাংলাদেশে প্রচলিত পদ্ধতি। জেলা সদরের অবস্থান ধরে হিসাব করা; এলাকা ও স্থানীয় মসজিদের সময়সূচির সাথে {toBnDigits(1)}–{toBnDigits(3)} মিনিট পার্থক্য হতে পারে। সতর্কতার জন্য ওয়াক্ত শুরুর কয়েক মিনিট পরে নামায আদায় করুন।
       </p>
     </div>

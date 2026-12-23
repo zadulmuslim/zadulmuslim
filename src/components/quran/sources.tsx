@@ -6,7 +6,7 @@ export async function QuranSources({ className }: { className?: string }) {
   const sources = (await getSources()).filter((s) => s.key.startsWith("quran_"));
   if (!sources.length) return null;
   return (
-    <aside className={cn("rounded-xl border border-dashed bg-card p-4 text-xs leading-relaxed text-muted-foreground", className)} aria-label="উৎস ও স্বত্ব">
+    <aside className={cn("rounded-lg border border-dashed bg-card p-4 text-xs leading-relaxed text-muted-foreground", className)} aria-label="উৎস ও স্বত্ব">
       <p className="mb-2 font-semibold text-foreground">উৎস ও স্বত্ব</p>
       <ul className="space-y-1.5">
         {sources.map((s) => (

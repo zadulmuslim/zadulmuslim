@@ -92,7 +92,7 @@ export function Captcha({ initial, resetKey, error }: { initial?: CaptchaChallen
       </label>
       <div
         className={cn(
-          "flex h-14 items-stretch overflow-hidden rounded-xl border bg-card transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
+          "flex h-14 items-stretch overflow-hidden rounded-lg border bg-card transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
           error && "border-destructive/60",
         )}
       >

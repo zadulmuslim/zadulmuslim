@@ -96,7 +96,7 @@ export function PostReactions({ type, id }: { type: TargetType; id: string | num
   const summary = !total ? null : mine ? (total === 1 ? "আপনি" : `আপনি ও আরও ${toBnDigits(total - 1)} জন`) : `${toBnDigits(total)} জন`;
 
   return (
-    <div className="mt-6 rounded-2xl border bg-card">
+    <div className="mt-6 rounded-lg border bg-card">
       {total > 0 && (
         <div className="flex items-center justify-between gap-2 border-b px-4 py-2 text-sm text-muted-foreground">
           <span
@@ -137,7 +137,7 @@ export function PostReactions({ type, id }: { type: TargetType; id: string | num
             type="button"
             disabled={!ready}
             aria-pressed={Boolean(mine)}
-            className={cn("flex w-full select-none items-center justify-center gap-2 rounded-xl py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted disabled:opacity-60", meta?.color)}
+            className={cn("flex w-full select-none items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted disabled:opacity-60", meta?.color)}
             onTouchStart={() => { longPressed.current = false; clear(); timer.current = setTimeout(() => { longPressed.current = true; setOpen(true); }, 350); }}
             onTouchEnd={clear}
             onTouchMove={clear}
@@ -152,7 +152,7 @@ export function PostReactions({ type, id }: { type: TargetType; id: string | num
             {meta ? meta.label : "লাইক"}
           </button>
         </div>
-        <a href="#comments" className="flex items-center justify-center gap-2 rounded-xl py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted">
+        <a href="#comments" className="flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted">
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
           মন্তব্য
         </a>

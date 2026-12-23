@@ -52,7 +52,7 @@ export function ActivityTabs({ questions, comments }: { questions: MyQuestion[];
   );
 
   return (
-    <div className="overflow-hidden rounded-3xl border bg-card shadow-sm">
+    <div className="surface overflow-hidden">
       <div role="tablist" className="flex border-b px-2">
         {tabBtn("questions", "আমার প্রশ্ন", questions.length, MessageCircleQuestion)}
         {tabBtn("comments", "আমার মন্তব্য", comments.length, MessagesSquare)}
@@ -63,7 +63,7 @@ export function ActivityTabs({ questions, comments }: { questions: MyQuestion[];
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-1.5">
               {Q_FILTERS.map((f) => (
-                <button key={f.key} type="button" onClick={() => setQf(f.key)} className={cn("rounded-full border px-3 py-1 text-xs font-medium", qf === f.key ? "border-primary bg-primary text-white" : "hover:border-accent")}>{f.label}</button>
+                <button key={f.key} type="button" onClick={() => setQf(f.key)} className={cn("rounded-full border px-3 py-1 text-xs font-medium", qf === f.key ? "border-primary bg-primary text-white" : "hover:border-primary")}>{f.label}</button>
               ))}
             </div>
             <Link href="/ask" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"><PenLine className="size-4" />নতুন প্রশ্ন</Link>
@@ -97,9 +97,9 @@ export function ActivityTabs({ questions, comments }: { questions: MyQuestion[];
                 return (
                   <li key={q.id}>
                     {href ? (
-                      <Link href={href} className="group block rounded-2xl border p-3.5 transition hover:border-accent hover:bg-muted/40">{body}</Link>
+                      <Link href={href} className="group block rounded-lg border p-3.5 transition hover:border-primary hover:bg-muted/40">{body}</Link>
                     ) : (
-                      <div className="rounded-2xl border border-dashed p-3.5">{body}</div>
+                      <div className="rounded-lg border border-dashed p-3.5">{body}</div>
                     )}
                   </li>
                 );
@@ -126,7 +126,7 @@ export function ActivityTabs({ questions, comments }: { questions: MyQuestion[];
                     <p className={cn("mt-1 line-clamp-2 font-semibold", href && "group-hover:text-primary")}>
                       {c.post?.title ?? "পোস্টটি আর পাওয়া যাচ্ছে না"}
                     </p>
-                    <p className="mt-2 line-clamp-3 whitespace-pre-line rounded-2xl bg-muted px-3.5 py-2 text-sm">{c.body}</p>
+                    <p className="mt-2 line-clamp-3 whitespace-pre-line rounded-lg bg-muted px-3.5 py-2 text-sm">{c.body}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1" title={dateTime(c.createdAt)}><Clock3 className="size-3.5" />{ago(c.createdAt)}</span>
                       {!c.isReply && <span className="inline-flex items-center gap-1"><MessageCircle className="size-3.5" />{c.replyCount ? `${toBnDigits(c.replyCount)}টি উত্তর` : "এখনো উত্তর নেই"}</span>}
@@ -138,9 +138,9 @@ export function ActivityTabs({ questions, comments }: { questions: MyQuestion[];
                 return (
                   <li key={c.id}>
                     {href ? (
-                      <Link href={href} className="group block rounded-2xl border p-3.5 transition hover:border-accent hover:bg-muted/40">{body}</Link>
+                      <Link href={href} className="group block rounded-lg border p-3.5 transition hover:border-primary hover:bg-muted/40">{body}</Link>
                     ) : (
-                      <div className="rounded-2xl border border-dashed p-3.5 opacity-75">{body}</div>
+                      <div className="rounded-lg border border-dashed p-3.5 opacity-75">{body}</div>
                     )}
                   </li>
                 );
@@ -159,7 +159,7 @@ function Empty({ text, href, cta }: { text: string; href: string; cta: string })
   return (
     <div className="py-10 text-center">
       <p className="mx-auto max-w-sm text-sm text-muted-foreground">{text}</p>
-      <Link href={href} className="mt-3 inline-flex rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-deep">{cta}</Link>
+      <Link href={href} className="mt-3 inline-flex rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-white hover:bg-primary/90">{cta}</Link>
     </div>
   );
 }
