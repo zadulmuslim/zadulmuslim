@@ -8,7 +8,8 @@
   "observability": { "enabled": true },
   "d1_databases": [
     { "binding": "DB", "database_name": "zadulmuslim", "database_id": "dbd1c065-3224-485f-a229-d943bf0c0e17", "migrations_dir": "migrations" },
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "zadulmuslim", "database_id": "dbd1c065-3224-485f-a229-d943bf0c0e17" }
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "zadulmuslim", "database_id": "dbd1c065-3224-485f-a229-d943bf0c0e17" },
+    { "binding": "HADITH_DB", "database_name": "zadulmuslim-hadith", "database_id": "2cdc95c1-107e-4845-ada2-f2a666b57ad9", "migrations_dir": "migrations-hadith" }
   ],
   "r2_buckets": [
     { "binding": "MEDIA_BUCKET", "bucket_name": "zadulmuslim-media" },

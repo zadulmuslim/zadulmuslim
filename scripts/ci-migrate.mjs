@@ -6,4 +6,6 @@ if (!process.env.WORKERS_CI) {
   console.log("ci-migrate: not in Workers Builds, skipping remote migrations");
   process.exit(0);
 }
-execSync("npx wrangler d1 migrations apply DB --remote", { stdio: "inherit", env: { ...process.env, CI: "true" } });
+for (const db of ["DB", "HADITH_DB"]) {
+  execSync(`npx wrangler d1 migrations apply ${db} --remote`, { stdio: "inherit", env: { ...process.env, CI: "true" } });
+}
