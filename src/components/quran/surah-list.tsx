@@ -108,7 +108,7 @@ export function SurahList({ surahs }: { surahs: S[] }) {
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((s) => (
             <li key={s.number}>
-              <Link href={href(s.number)} className="group flex items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-4 transition-shadow hover:border-primary/30 hover:shadow-[0_12px_30px_-20px_rgba(11,95,138,.6)]">
+              <Link href={href(s.number)} className="group flex items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-4 transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
                 <span className="grid size-11 shrink-0 rotate-45 place-items-center rounded-xl bg-[#e7f3fa] transition-colors group-hover:bg-primary">
                   <span className="-rotate-45 text-sm font-bold text-primary group-hover:text-white">{toBnDigits(s.number)}</span>
                 </span>

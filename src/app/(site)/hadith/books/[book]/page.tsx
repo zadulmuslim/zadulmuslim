@@ -46,7 +46,7 @@ export default async function BookPage({ params }: { params: Promise<{ book: str
         <ol className="grid gap-2.5">
           {chapters.map((c) => (
             <li key={c.num}>
-              <Link href={`/hadith/books/${b.slug}/chapter/${c.num}`} className="flex items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-3.5 transition-shadow hover:border-primary/30 hover:shadow-[0_10px_26px_-20px_rgba(11,95,138,.6)]">
+              <Link href={`/hadith/books/${b.slug}/chapter/${c.num}`} className="flex items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-3.5 transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
                 <span className="grid size-11 shrink-0 rotate-45 place-items-center rounded-xl bg-[#e7f3fa]"><span className="-rotate-45 text-[15px] font-bold text-primary">{fmtNum(c.num)}</span></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] font-semibold leading-snug text-[#0d3550]">{c.name_bn}</span>

@@ -489,7 +489,7 @@ function Menu({ items }: { items: { label: string; onClick: () => void; danger?:
         <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-lg bg-card py-1 shadow-lg ring-1 ring-border">
+        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-lg bg-card py-1 shadow-[0_2px_12px_rgba(0,0,0,0.12)] ring-1 ring-border">
           {items.map((it) => (
             <button
               key={it.label}

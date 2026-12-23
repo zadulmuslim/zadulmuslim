@@ -56,7 +56,7 @@ export function UserMenu() {
         <span className="inline-flex items-center">আমি <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden /></span>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-72 overflow-hidden rounded-lg border bg-card text-foreground shadow-[0_4px_24px_rgb(0_0_0/0.12)]">
+        <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-72 overflow-hidden rounded-lg border bg-card text-foreground shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
           <div className="flex items-center gap-3 px-4 pb-3 pt-4">
             <Avatar viewer={viewer} size={52} />
             <div className="min-w-0">

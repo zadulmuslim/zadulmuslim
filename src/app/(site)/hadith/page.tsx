@@ -32,7 +32,7 @@ export default async function HadithPage({ searchParams }: { searchParams: Promi
         <h1 className="text-[clamp(28px,7vw,44px)] font-bold">হাদীসের কিতাবসমূহ</h1>
         <p className="mx-auto mt-2 max-w-xl text-[15px] text-white/80">সিহাহ সিত্তা, মুয়াত্তা মালিক ও আরবাঈন নববী – আরবি মূল পাঠ ও বাংলা অনুবাদ, অধ্যায় ধরে।</p>
       </div>
-      <nav aria-label="হাদীস দেখার ধরন" className="relative z-10 mx-auto -mt-8 flex w-fit gap-1 rounded-full border bg-white p-1.5 shadow-lg">
+      <nav aria-label="হাদীস দেখার ধরন" className="relative z-10 mx-auto -mt-8 flex w-fit gap-1 rounded-full border bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
         <Link href="/hadith" aria-current={!topics ? "page" : undefined} className={cn("rounded-full px-5 py-2.5 text-[15px] font-bold sm:px-7", !topics ? "bg-primary text-white" : "text-[#0d3550] hover:bg-secondary")}>কিতাবভিত্তিক</Link>
         <Link href="/hadith?tab=topics" aria-current={topics ? "page" : undefined} className={cn("rounded-full px-5 py-2.5 text-[15px] font-bold sm:px-7", topics ? "bg-primary text-white" : "text-[#0d3550] hover:bg-secondary")}>বিষয়ভিত্তিক</Link>
       </nav>

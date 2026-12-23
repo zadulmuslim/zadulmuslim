@@ -27,7 +27,7 @@ function SearchSelect({ id, value, options, placeholder, onChange, searchLabel }
         <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
       {open && (
-        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 overflow-hidden rounded-xl border bg-white shadow-xl">
+        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-10 overflow-hidden rounded-xl border bg-white shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
           <label className="flex items-center gap-2 border-b px-3">
             <Search className="size-4 text-muted-foreground" aria-hidden />
             <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} aria-label={searchLabel} placeholder={searchLabel}
@@ -118,7 +118,7 @@ export function LocationPicker({ place, onClose, onSave }: { place: Place; onClo
   if (!mounted) return null;
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0b2233]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="loc-title" className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[26px] bg-white shadow-2xl sm:rounded-[26px]">
+      <div role="dialog" aria-modal="true" aria-labelledby="loc-title" className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[26px] bg-white shadow-[0_2px_12px_rgba(0,0,0,0.12)] sm:rounded-[26px]">
         {/* Head */}
         <div className="relative overflow-hidden bg-gradient-to-br from-[#0f6c9c] to-[#0d3550] px-5 pb-5 pt-5 text-white sm:px-6">
           <span aria-hidden className="absolute -right-10 -top-16 size-44 rounded-full bg-white/[.07]" />

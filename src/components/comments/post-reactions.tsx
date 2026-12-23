@@ -118,7 +118,7 @@ export function PostReactions({ type, id }: { type: TargetType; id: string | num
           onMouseLeave={() => { clear(); timer.current = setTimeout(() => setOpen(false), 250); }}
         >
           {open && (
-            <div role="toolbar" aria-label="প্রতিক্রিয়া" className="absolute bottom-full left-0 z-30 mb-1 flex gap-0.5 rounded-full bg-card p-1 shadow-lg ring-1 ring-border">
+            <div role="toolbar" aria-label="প্রতিক্রিয়া" className="absolute bottom-full left-0 z-30 mb-1 flex gap-0.5 rounded-full bg-card p-1 shadow-[0_2px_12px_rgba(0,0,0,0.12)] ring-1 ring-border">
               {REACTIONS.map((r) => (
                 <button
                   key={r.kind}

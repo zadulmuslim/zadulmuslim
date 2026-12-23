@@ -24,7 +24,7 @@ export default async function LecturePage({ params }: { params: Promise<{ slug: 
   return (
     <article className="mx-auto max-w-5xl px-4 py-8 md:py-12">
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "অডিও-ভিডিও", href: "/lectures" }, { label: l.title }]} />
-      <div className="overflow-hidden rounded-lg border bg-black shadow-md">
+      <div className="overflow-hidden rounded-lg border bg-black shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
         {l.youtube ? (
           <iframe
             className="aspect-video w-full"

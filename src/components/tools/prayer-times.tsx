@@ -131,7 +131,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
 
       {/* Now / next */}
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
-        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-brand-deep to-primary p-6 text-white shadow-md">
+        <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-brand-deep to-primary p-6 text-white shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
           <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 text-[160px] leading-none text-white/5">☪</span>
           {now && status && todayTimes ? (
             <>

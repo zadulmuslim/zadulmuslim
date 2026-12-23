@@ -78,7 +78,7 @@ export function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="fixed inset-x-2 top-[calc(var(--nav-h)+6px)] z-50 overflow-hidden rounded-xl border bg-card shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[380px]">
+        <div className="fixed inset-x-2 top-[calc(var(--nav-h)+6px)] z-50 overflow-hidden rounded-xl border bg-card shadow-[0_2px_12px_rgba(0,0,0,0.12)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[380px]">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <h2 className="text-base font-semibold">নোটিফিকেশন</h2>
             <button type="button" onClick={() => setOpen(false)} aria-label="বন্ধ করুন" className="grid size-8 place-items-center rounded-full hover:bg-muted">

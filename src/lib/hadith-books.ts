@@ -107,8 +107,11 @@ export function toCard(h: BookHadith, book: HadithBook, chapterName?: string) {
 export async function countBookHadiths(): Promise<number> {
   try {
     const db = await hdb();
-    return (await db.prepare("SELECT count(*) AS n FROM hb_hadiths").first<{ n: number }>())?.n ?? 0;
-  } catch {
+    const n = (await db.prepare("SELECT count(*) AS n FROM hb_hadiths").first<{ n: number }>())?.n ?? 0;
+    // An empty result means the page was rendered before the data was reachable (e.g. at build time).
+    if (n > 0) return n;
+  } catch {}
+  {
     return HADITH_BOOKS.reduce((s, b) => s + b.hadith_count, 0);
   }
 }

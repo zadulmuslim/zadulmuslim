@@ -166,7 +166,7 @@ export function ZakatCalculator() {
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div ref={resultRef} className="overflow-hidden rounded-lg border bg-card shadow-md">
+        <div ref={resultRef} className="overflow-hidden rounded-lg border bg-card shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
           <div className="bg-gradient-to-br from-brand-deep to-primary p-5 text-white">
             <p className="flex items-center gap-2 text-sm text-white/80"><HandCoins className="size-4 text-accent" /> আপনার যাকাত</p>
             <p className="mt-1 text-4xl font-bold tabular-nums">{taka(r.zakat)}</p>

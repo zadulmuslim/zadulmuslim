@@ -102,7 +102,7 @@ export function AdminHeader({ viewer, isAdmin, pendingCount, newMessages = 0 }: 
                 <ChevronDown className="hidden size-3.5 sm:block" />
               </button>
               {newOpen && (
-                <div role="menu" className="absolute right-0 top-11 w-56 rounded-lg border bg-card p-1.5 shadow-[0_4px_24px_rgb(0_0_0/0.12)]">
+                <div role="menu" className="absolute right-0 top-11 w-56 rounded-lg border bg-card p-1.5 shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
                   <Link role="menuitem" href="/admin/questions/new" className={menuItem}><MessageCircleQuestion className="size-4 text-muted-foreground" />নতুন প্রশ্নোত্তর</Link>
                   <Link role="menuitem" href="/admin/articles/new" className={menuItem}><FileText className="size-4 text-muted-foreground" />নতুন প্রবন্ধ</Link>
                   <Link role="menuitem" href="/admin/lectures/new" className={menuItem}><PlayCircle className="size-4 text-muted-foreground" />নতুন অডিও-ভিডিও</Link>
@@ -134,7 +134,7 @@ export function AdminHeader({ viewer, isAdmin, pendingCount, newMessages = 0 }: 
                 <ChevronDown className="hidden size-3.5 text-muted-foreground md:block" />
               </button>
               {userOpen && (
-                <div role="menu" className="absolute right-0 top-11 w-64 rounded-lg border bg-card p-1.5 shadow-[0_4px_24px_rgb(0_0_0/0.12)]">
+                <div role="menu" className="absolute right-0 top-11 w-64 rounded-lg border bg-card p-1.5 shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
                   <div className="flex items-center gap-3 border-b px-3 pb-3 pt-2">
                     <AdminAvatar viewer={viewer} size={40} />
                     <div className="min-w-0">

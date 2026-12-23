@@ -48,7 +48,7 @@ export function MegaMenu() {
       </button>
 
       {open && (
-        <div id="more-menu" className="absolute inset-x-0 top-full z-40 border-b bg-card shadow-[0_12px_32px_rgb(0_0_0/0.10)]">
+        <div id="more-menu" className="absolute inset-x-0 top-full z-40 border-b bg-card shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
           <div className="mx-auto grid max-w-6xl grid-cols-4 divide-x px-4">
             {navGroups.map((g) => {
               const links = g.columns.flatMap((c) => c.links);
