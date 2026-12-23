@@ -1,7 +1,6 @@
 # Cloudflare deployment (Workers + D1 + R2)
 
-Zadulmuslim runs entirely on Cloudflare, with Resend for email and GitHub for code.
-Supabase and Vercel are no longer used.
+Zadulmuslim runs entirely on Cloudflare, with Resend for email and GitHub for code and deploys.
 
 | Piece | Service |
 | --- | --- |
@@ -26,11 +25,14 @@ downloads to `/api/r2/get`, both with short-lived HMAC-signed URLs (fixed key, t
 | `CRON_SECRET` | ≥ 16 random chars; protects `/api/cron/cleanup-media` |
 | `RESEND_API_KEY` | From the Resend dashboard |
 
-## Deploy (Workers Builds, connected to GitHub)
+## Deploy (GitHub → Cloudflare Workers Builds)
 
+Work happens on a branch, a pull request is opened on GitHub, and merging it into `main`
+starts a Cloudflare Workers Build that applies pending D1 migrations and deploys the Worker.
+
+- Production branch: `main`
 - Build command: `npm run cf:build`
 - Deploy command: `npx wrangler deploy`
-- Non-production branches: `npx wrangler versions upload` (preview URL per branch)
 
 ## Database
 

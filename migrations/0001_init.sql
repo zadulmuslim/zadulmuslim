@@ -4,7 +4,7 @@
 
 PRAGMA foreign_keys = ON;
 
--- ── Auth (replaces Supabase Auth) ─────────────────────────────────────
+-- ── Auth ─────────────────────────────────────────────────────
 CREATE TABLE users (
   id                TEXT PRIMARY KEY,
   email             TEXT NOT NULL UNIQUE COLLATE NOCASE,

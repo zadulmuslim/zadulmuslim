@@ -3,9 +3,9 @@ import { cookies, headers } from "next/headers";
 import { getDb } from "@/lib/db";
 
 /**
- * Zadulmuslim's own authentication on D1 (replaces Supabase Auth).
+ * Zadulmuslim's own authentication on D1.
  *  - Passwords: PBKDF2-SHA256 via WebCrypto (100k iterations, per-user salt).
- *    Hashes imported from Supabase (bcrypt) are accepted once and upgraded.
+ *    Imported bcrypt hashes (accounts from the old site) are accepted once and upgraded.
  *  - Sessions: random 256-bit token in an HttpOnly cookie; only its SHA-256
  *    is stored, so a database leak cannot be replayed as a login.
  *  - Email links (confirm / reset / email change): single-use tokens, hashed.
@@ -58,7 +58,7 @@ export async function verifyPassword(password: string, stored: string | null): P
     return { ok, upgrade: ok && Number(iter) < PBKDF2_ITERATIONS };
   }
   if (/^\$2[aby]\$/.test(stored)) {
-    // Imported from Supabase Auth (bcrypt). Checked once, then re-hashed.
+    // Imported bcrypt hash from the old site. Checked once, then re-hashed.
     const { compare } = await import("bcryptjs");
     const ok = await compare(password, stored);
     return { ok, upgrade: ok };
