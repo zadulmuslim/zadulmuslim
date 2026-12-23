@@ -20,8 +20,11 @@ export function SiteHeader() {
           <div className="lg:hidden">
             <MobileNav />
           </div>
-          <Logo className="-mt-[5px] min-w-0" />
-          <div className="ml-auto flex items-center gap-0.5 lg:ml-3 lg:mr-auto">
+          {/* Phones: the logo sits centred between the menu and the search icon. */}
+          <div className="flex min-w-0 flex-1 justify-center lg:flex-none lg:justify-start">
+            <Logo className="-mt-[5px]" />
+          </div>
+          <div className="flex items-center gap-0.5 lg:ml-3 lg:mr-auto">
             <HeaderSearch />
           </div>
           <div className="hidden h-full items-center lg:flex">
