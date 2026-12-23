@@ -8,7 +8,7 @@ import { Pagination } from "@/components/admin/pagination";
 import { chapterHadiths, fmtNum, getBook, getChapters, toCard } from "@/lib/hadith-books";
 
 export const revalidate = 86400;
-const SIZE = 20;
+const SIZES = [10, 20, 50];
 
 async function load(params: Promise<{ book: string; num: string }>) {
   const { book, num } = await params;
@@ -26,11 +26,13 @@ export async function generateMetadata({ params }: { params: Promise<{ book: str
   return { title: `${d.c.name_bn} – ${d.b.name_bn}`, description: `${d.b.name_bn}, অধ্যায় ${fmtNum(d.c.num)}: ${d.c.name_bn} – ${fmtNum(d.c.count)}টি হাদীস, আরবি ও বাংলা অনুবাদ।`, alternates: { canonical: `/hadith/books/${d.b.slug}/chapter/${d.c.num}` } };
 }
 
-export default async function ChapterPage({ params, searchParams }: { params: Promise<{ book: string; num: string }>; searchParams: Promise<{ page?: string }> }) {
+export default async function ChapterPage({ params, searchParams }: { params: Promise<{ book: string; num: string }>; searchParams: Promise<{ page?: string; size?: string }> }) {
   const d = await load(params);
   if (!d) notFound();
   const { b, chapters, i, c } = d;
-  const page = Math.max(1, Number((await searchParams).page) || 1);
+  const sp = await searchParams;
+  const SIZE = SIZES.includes(Number(sp.size)) ? Number(sp.size) : 20;
+  const page = Math.max(1, Number(sp.page) || 1);
   const { rows, total } = await chapterHadiths(b.slug, c.num, page, SIZE);
   const prev = chapters[i - 1], next = chapters[i + 1];
 
@@ -46,7 +48,7 @@ export default async function ChapterPage({ params, searchParams }: { params: Pr
       <div className="mt-4 space-y-3">
         {rows.map((h) => <BookHadithCard key={h.id} h={toCard(h, b)} />)}
       </div>
-      <Pagination page={page} pageCount={Math.ceil(total / SIZE)} makeHref={(n) => `/hadith/books/${b.slug}/chapter/${c.num}?page=${n}`} />
+      <Pagination page={page} pageCount={Math.ceil(total / SIZE)} total={total} pageSize={SIZE} sizeOptions={SIZES} makeHref={(n) => `/hadith/books/${b.slug}/chapter/${c.num}?page=${n}${SIZE !== 20 ? `&size=${SIZE}` : ""}`} />
 
       <nav aria-label="অধ্যায়" className="mt-8 grid grid-cols-2 gap-3">
         {prev ? (

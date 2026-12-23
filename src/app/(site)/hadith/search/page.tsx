@@ -46,7 +46,7 @@ export default async function HadithSearchPage({ searchParams }: { searchParams:
         })}
       </ul>
       {q.trim() && rows.length === 0 && <p className="surface mt-3 px-4 py-10 text-center text-sm text-muted-foreground">কিছু পাওয়া যায়নি। অন্য শব্দ বা বানানে চেষ্টা করুন, অথবা হাদীস নম্বর লিখুন।</p>}
-      <Pagination page={page} pageCount={Math.ceil(total / SIZE)} makeHref={(n) => link({ page: String(n) })} />
+      <Pagination page={page} pageCount={Math.ceil(total / SIZE)} total={total} pageSize={SIZE} makeHref={(n) => link({ page: String(n) })} />
     </section>
   );
 }

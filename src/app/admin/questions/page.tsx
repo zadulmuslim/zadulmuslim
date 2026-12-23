@@ -83,7 +83,7 @@ export default async function AdminQuestions({ searchParams }: { searchParams: S
         deleteAction={deleteQuestion}
         emptyText="এখানে কোনো প্রশ্ন নেই।"
       />
-      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} makeHref={qs} />
+      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} total={count ?? 0} pageSize={PAGE_SIZE} makeHref={qs} />
     </>
   );
 }

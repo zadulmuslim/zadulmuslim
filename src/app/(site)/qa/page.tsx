@@ -93,7 +93,7 @@ export default async function QaIndex({ searchParams }: { searchParams: SP }) {
               <Link href="/ask" className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</Link>
             </div>
           )}
-          <Pagination page={page} pageCount={Math.ceil(count / 20)} makeHref={(p) => href({ page: String(p) })} />
+          <Pagination page={page} pageCount={Math.ceil(count / 20)} total={count} pageSize={20} makeHref={(p) => href({ page: String(p) })} />
         </section>
       </div>
     </div>

@@ -64,7 +64,7 @@ export default async function ArticlesIndex({ searchParams }: { searchParams: SP
       ) : (
         <p className="rounded-lg border bg-card px-6 py-14 text-center text-muted-foreground">{q ? "কোনো প্রবন্ধ পাওয়া যায়নি।" : "এই বিষয়ে এখনো কোনো প্রবন্ধ প্রকাশিত হয়নি।"}</p>
       )}
-      <Pagination page={page} pageCount={Math.ceil(count / 12)} makeHref={(p) => href({ page: String(p) })} />
+      <Pagination page={page} pageCount={Math.ceil(count / 12)} total={count} pageSize={12} makeHref={(p) => href({ page: String(p) })} />
     </div>
   );
 }

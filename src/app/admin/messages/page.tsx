@@ -77,7 +77,7 @@ export default async function MessagesAdmin({ searchParams }: { searchParams: Pr
           })}
         </ul>
       )}
-      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} makeHref={(n) => `/admin/messages?f=${f}&page=${n}`} />
+      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} total={count ?? 0} pageSize={PAGE_SIZE} makeHref={(n) => `/admin/messages?f=${f}&page=${n}`} />
     </>
   );
 }

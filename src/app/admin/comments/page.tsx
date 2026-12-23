@@ -99,7 +99,7 @@ export default async function CommentsAdmin({ searchParams }: { searchParams: Pr
           })}
         </ol>
       )}
-      <Pagination page={page} pageCount={pageCount} makeHref={(n) => `/admin/comments?f=${f}&page=${n}`} />
+      <Pagination page={page} pageCount={pageCount} total={count ?? 0} pageSize={PAGE_SIZE} makeHref={(n) => `/admin/comments?f=${f}&page=${n}`} />
     </>
   );
 }

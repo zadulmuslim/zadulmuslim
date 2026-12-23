@@ -80,7 +80,7 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
         deleteAction={deleteArticle}
         emptyText="কোনো প্রবন্ধ নেই। প্রথম প্রবন্ধটি লিখে শুরু করুন।"
       />
-      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} makeHref={qs} />
+      <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} total={count ?? 0} pageSize={PAGE_SIZE} makeHref={qs} />
     </>
   );
 }
