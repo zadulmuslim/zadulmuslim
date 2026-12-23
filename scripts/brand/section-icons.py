@@ -31,12 +31,17 @@ ICONS = {
 <path d="M44 30l8 8-14 14-9 1 1-9z" fill="{CORAL}" {S}/><path d="M41 33l8 8" {S}/>''',
 "lectures": f'''<rect x="22" y="6" width="20" height="30" rx="10" fill="{BLUE}" {S}/><path d="M22 18h6M22 24h6M36 18h6M36 24h6" stroke="{SKY}" stroke-width="2" stroke-linecap="round"/>
 <path d="M15 28a17 17 0 0 0 34 0" {S}/><path d="M32 45v9M23 56h18" {S}/><circle cx="32" cy="14" r="2.5" fill="{GOLD}"/>''',
-"dua": f'''<g id="h" transform="translate(-3 1) rotate(-9 24 54)"><rect x="17" y="47" width="14" height="10" rx="2.5" fill="{BLUE}" {S}/>
-<path d="M19 47V23c0-6 2.8-9.5 6.4-9.5S31.8 17 31.8 23v24z" fill="{ROSE}" {S}/>
-<path d="M19 40c-2-1.5-4.4-4.6-6.4-8.4a2.8 2.8 0 0 1 4.8-2.8L19 31.5" fill="{ROSE}" {S}/>
-<path d="M22.4 16.5V29M25.4 14V29M28.6 16.5V29" stroke="{INK}" stroke-width="1.3" stroke-linecap="round"/></g>
+"dua": f'''<g id="h" transform="translate(-2.5 0) rotate(-6 18 52)">
+<path d="M26.5 40 30.6 29.5a2.4 2.4 0 0 1 4.4 1.8L31 44" fill="#f7b98b" {S}/>
+<rect x="7.6" y="19" width="4.6" height="20" rx="2.3" fill="#f7b98b" {S}/>
+<rect x="12.2" y="14" width="4.6" height="24" rx="2.3" fill="#f7b98b" {S}/>
+<rect x="16.8" y="12.5" width="4.6" height="25" rx="2.3" fill="#f7b98b" {S}/>
+<rect x="21.4" y="15" width="4.6" height="23" rx="2.3" fill="#f7b98b" {S}/>
+<path d="M7.6 30h23.2v9.5c0 4.5-3 7.5-7 7.5h-9.6c-4 0-6.6-3-6.6-7.5z" fill="#f7b98b" {S}/>
+<path d="M13 34.5c1.5 3.5 4.5 5.5 8.5 5.8" stroke="{INK}" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="10.4" y="47" width="15.2" height="9" rx="2" fill="{GREEN}" {S}/></g>
 <use href="#h" transform="translate(64 0) scale(-1 1)"/>
-<path d="M32 5v6M22.5 8.5l2.5 4.5M41.5 8.5 39 13" stroke="{GOLD}" stroke-width="2.6" stroke-linecap="round"/>''',
+<path d="M32 3.5v6M25 6l1.8 4.4M39 6l-1.8 4.4M19.5 9.5l2 2.2M44.5 9.5l-2 2.2" stroke="{GREEN}" stroke-width="2.2" stroke-linecap="round"/>''',
 "prayer-times": f'''<circle cx="32" cy="34" r="22" fill="{SKY}" {S}/><circle cx="32" cy="34" r="16" fill="{WHITE}" {S}/>
 <path d="M32 24v10l7 5" {S} stroke-width="2.5"/><circle cx="32" cy="34" r="2" fill="{INK}"/>
 <path d="M24 10a8 8 0 0 1 16 0z" fill="{GREEN}" {S}/><path d="M32 2v4" {S}/>''',
