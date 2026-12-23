@@ -1,7 +1,7 @@
 # যাদুল মুসলিম · Zadulmuslim
 
-**ইলম, আমল ও সেবা — এক ঠিকানায়**
-কুরআন, হাদীস, ফিকহ, নামাজের সময়, দু'আ ও মাসায়েল — নির্ভরযোগ্য আলেমদের দিকনির্দেশনায়।
+**ইলম, আমল ও সেবা – এক ঠিকানায়**
+কুরআন, হাদীস, ফিকহ, নামাজের সময়, দু'আ ও মাসায়েল – নির্ভরযোগ্য আলেমদের দিকনির্দেশনায়।
 Associated platforms: ফিকহ লাইট · হিদায়াহ হাব
 
 **Stack:** Next.js 16 + TypeScript + Tailwind CSS v4 + shadcn/ui · Cloudflare Workers (OpenNext) · Cloudflare D1 · Cloudflare R2 · Resend · GitHub

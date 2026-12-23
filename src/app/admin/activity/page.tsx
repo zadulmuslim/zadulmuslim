@@ -45,15 +45,15 @@ export default async function ActivityLog({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader title="কার্যকলাপের লগ" description="কে কখন কী প্রকাশ, সম্পাদনা বা মুছেছেন — শুধু অ্যাডমিনরা দেখতে পান।" />
+      <PageHeader title="কার্যকলাপের লগ" description="কে কখন কী প্রকাশ, সম্পাদনা বা মুছেছেন – শুধু অ্যাডমিনরা দেখতে পান।" />
       <div className="mb-4 flex flex-wrap gap-1.5">
         {ENTITIES.map((e) => (
-          <Link key={e.value} href={`/admin/activity?entity=${e.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", entity === e.value ? "border-primary bg-primary text-white" : "bg-card hover:border-accent")}>
+          <Link key={e.value} href={`/admin/activity?entity=${e.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", entity === e.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
             {e.label}
           </Link>
         ))}
       </div>
-      <ol className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+      <ol className="divide-y overflow-hidden rounded-lg border bg-card">
         {(data ?? []).map((row) => {
           const href = linkFor(row.entity_type, row.entity_id) ;
           return (

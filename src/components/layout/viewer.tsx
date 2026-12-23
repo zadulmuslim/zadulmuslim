@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import type { UserRole } from "@/lib/storage/categories";
 
 /**
- * Who is looking at the public site — read in the browser (via /api/me) so
+ * Who is looking at the public site – read in the browser (via /api/me) so
  * public pages stay cacheable. Loaded once, and again on account/auth pages.
  */
 export interface Viewer {

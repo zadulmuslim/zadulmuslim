@@ -63,11 +63,11 @@ export function QuestionForm({
       </div>
 
       <aside className="space-y-4">
-        <div className="space-y-4 rounded-xl border bg-card p-4 shadow-sm">
+        <div className="space-y-4 rounded-lg border bg-card p-4">
           <div>
             <Label htmlFor="category_id">বিষয়</Label>
             <NativeSelect id="category_id" name="category_id" defaultValue={values?.category_id ?? ""}>
-              <option value="">— বিষয় বেছে নিন —</option>
+              <option value="">– বিষয় বেছে নিন –</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name_bn}</option>)}
             </NativeSelect>
           </div>
@@ -82,7 +82,7 @@ export function QuestionForm({
           </label>
         </div>
 
-        <div className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-sm">
+        <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
           <SubmitButton name="intent" value="publish" pendingText="প্রকাশ হচ্ছে…">
             {published ? "পরিবর্তন প্রকাশ করুন" : "উত্তর প্রকাশ করুন"}
           </SubmitButton>

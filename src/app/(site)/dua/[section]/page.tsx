@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {
   const n = Number((await params).section);
   const s = DUA_SECTIONS.find((x) => x.id === n);
-  return s ? { title: `${s.title} — দোয়া ও যিকির`, alternates: { canonical: `/dua/${s.id}` } } : {};
+  return s ? { title: `${s.title} – দোয়া ও যিকির`, alternates: { canonical: `/dua/${s.id}` } } : {};
 }
 
 export default async function DuaSectionPage({ params }: { params: Promise<{ section: string }> }) {

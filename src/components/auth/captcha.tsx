@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RotateCw, ShieldCheck } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CaptchaChallenge } from "@/lib/captcha-types";
 
@@ -86,17 +86,14 @@ export function Captcha({ initial, resetKey, error }: { initial?: CaptchaChallen
   if (disabled) return null;
   return (
     <div>
-      <label htmlFor="captcha_answer" className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">
-        <ShieldCheck className="size-4 text-primary" aria-hidden /> নিরাপত্তা যাচাই
-        <span className="font-normal text-muted-foreground">— অঙ্কটির ফল লিখুন</span>
-      </label>
+      <label htmlFor="captcha_answer" className="sr-only">নিরাপত্তা যাচাই: ছবির অঙ্কটির ফল লিখুন</label>
       <div
         className={cn(
-          "flex h-14 items-stretch overflow-hidden rounded-lg border bg-card transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
+          "flex h-14 items-stretch overflow-hidden rounded-lg border border-input bg-card transition-[border-color,box-shadow] hover:border-muted-foreground/60 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary",
           error && "border-destructive/60",
         )}
       >
-        <div className="flex min-w-0 flex-1 items-center justify-center bg-[#fbf9f3]">
+        <div className="flex w-[38%] max-w-[190px] shrink-0 items-center justify-center border-r bg-muted">
           {challenge ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -109,7 +106,7 @@ export function Captcha({ initial, resetKey, error }: { initial?: CaptchaChallen
               className="h-full w-full select-none object-contain"
             />
           ) : failed ? (
-            <span className="text-xs text-muted-foreground">লোড হয়নি — ডানের বোতামে চাপুন</span>
+            <span className="text-xs text-muted-foreground">লোড হয়নি – ডানের বোতামে চাপুন</span>
           ) : (
             <span className="h-3 w-24 animate-pulse rounded bg-muted" aria-label="লোড হচ্ছে" />
           )}
@@ -124,16 +121,16 @@ export function Captcha({ initial, resetKey, error }: { initial?: CaptchaChallen
           autoComplete="off"
           maxLength={4}
           required
-          placeholder="উত্তর"
+          placeholder="যোগফল"
           aria-invalid={Boolean(error)}
-          className="w-20 shrink-0 border-x bg-transparent px-2 text-center text-lg font-semibold tracking-wide placeholder:text-sm placeholder:font-normal placeholder:text-muted-foreground focus:outline-none sm:w-24"
+          className="min-w-0 flex-1 bg-transparent px-4 text-[15px] font-semibold tracking-wide placeholder:font-normal placeholder:text-muted-foreground focus:outline-none"
         />
         <button
           type="button"
           onClick={reload}
           aria-label="নতুন প্রশ্ন"
           title="নতুন প্রশ্ন"
-          className="flex w-12 shrink-0 items-center justify-center text-primary transition hover:bg-muted active:bg-muted"
+          className="flex w-12 shrink-0 items-center justify-center border-l text-muted-foreground transition hover:bg-muted hover:text-primary active:bg-muted"
         >
           <RotateCw key={spin} className={cn("size-5", spin > 0 && "animate-[spin_600ms_ease-in-out_1]")} aria-hidden />
         </button>

@@ -45,7 +45,7 @@ export function ImagePicker({ name, category, initial }: { name: string; categor
           type="button"
           onClick={() => input.current?.click()}
           disabled={progress !== null}
-          className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm text-muted-foreground hover:border-accent hover:text-primary"
+          className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm text-muted-foreground hover:border-primary hover:text-primary"
         >
           {progress !== null ? <><Loader2 className="size-6 animate-spin" />{progress}%</> : <><ImagePlus className="size-6" />ছবি বেছে নিন</>}
         </button>

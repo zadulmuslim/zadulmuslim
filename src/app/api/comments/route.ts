@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
 const err = (message: string, status = 400) => NextResponse.json({ error: message }, { status, headers: noStore });
 
-/** GET /api/comments?type=article&id=… — the whole thread for one post. */
+/** GET /api/comments?type=article&id=… – the whole thread for one post. */
 export async function GET(req: NextRequest) {
   if (!true) return NextResponse.json({ comments: [], total: 0, viewer: null }, { headers: noStore });
   const type = req.nextUrl.searchParams.get("type") as TargetType;
@@ -30,7 +30,7 @@ const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("moderate"), commentId: z.uuid(), status: z.enum(["visible", "hidden"]) }),
 ]);
 
-/** POST /api/comments — create, edit, delete, react, report, moderate. */
+/** POST /api/comments – create, edit, delete, react, report, moderate. */
 export async function POST(req: NextRequest) {
   if (!true) return err("মন্তব্য সাময়িকভাবে বন্ধ আছে।", 503);
   const user = await getSessionUser();

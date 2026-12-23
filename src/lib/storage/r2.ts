@@ -10,7 +10,7 @@ import type { MediaVisibility } from "./categories";
  *
  * Browser uploads and private downloads go through short-lived, HMAC-signed
  * URLs on our own domain (/api/r2/put, /api/r2/get) that stream to/from the
- * bucket — the same guarantees as S3 presigned URLs: fixed key, type and size.
+ * bucket – the same guarantees as S3 presigned URLs: fixed key, type and size.
  */
 
 interface R2ObjectLike { size: number; httpMetadata?: { contentType?: string }; body?: ReadableStream; arrayBuffer(): Promise<ArrayBuffer> }

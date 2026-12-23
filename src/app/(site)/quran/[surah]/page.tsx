@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ surah: st
   const n = Number((await params).surah);
   const s = (await getSurahs()).find((x) => x.number === n);
   if (!s) return {};
-  const title = `সূরা ${s.name_bn} (${s.name_ar}) — বাংলা অর্থসহ`;
+  const title = `সূরা ${s.name_bn} (${s.name_ar}) – বাংলা অর্থসহ`;
   return {
     title,
     description: `সূরা ${s.name_bn}: ${s.meaning_bn}। ${toBnDigits(s.ayah_count)} আয়াত, ${s.revelation === "meccan" ? "মাক্কী" : "মাদানী"}। আরবি টেক্সট ও বাংলা অনুবাদ, টীকাসহ।`,

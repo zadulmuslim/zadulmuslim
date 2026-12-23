@@ -7,11 +7,11 @@ export const siteConfig = {
   name: "Zadulmuslim",
   nameBn: "যাদুল মুসলিম",
   slug: "zadulmuslim",
-  tagline: "ইলম, আমল ও সেবা — এক ঠিকানায়",
+  tagline: "ইলম, আমল ও সেবা – এক ঠিকানায়",
   description:
-    "কুরআন, হাদীস, ফিকহ, নামাজের সময়, দু'আ ও মাসায়েল — নির্ভরযোগ্য আলেমদের দিকনির্দেশনায়।",
+    "কুরআন, হাদীস, ফিকহ, নামাজের সময়, দু'আ ও মাসায়েল – নির্ভরযোগ্য আলেমদের দিকনির্দেশনায়।",
   descriptionEn:
-    "Zadulmuslim — Quran, Hadith, Fiqh, prayer times, du'a and Islamic Q&A in Bengali, guided by trusted scholars.",
+    "Zadulmuslim – Quran, Hadith, Fiqh, prayer times, du'a and Islamic Q&A in Bengali, guided by trusted scholars.",
   /** Associated platform names kept alongside the main brand. */
   associatedPlatforms: ["ফিকহ লাইট", "হিদায়াহ হাব"] as const,
   footerAbout: "কুরআন ও সুন্নাহর আলোয় বাংলা ভাষাভাষী উম্মাহর সেবায়।",
@@ -172,7 +172,7 @@ export const navGroups: NavGroup[] = [
         ],
       },
     ],
-    feature: { title: "আপনার প্রশ্ন আছে?", body: "নাম গোপন রেখে প্রশ্ন পাঠান — আলেমগণ কুরআন-সুন্নাহর আলোকে উত্তর দেবেন।", href: "/ask", cta: "প্রশ্ন করুন" },
+    feature: { title: "আপনার প্রশ্ন আছে?", body: "নাম গোপন রেখে প্রশ্ন পাঠান – আলেমগণ কুরআন-সুন্নাহর আলোকে উত্তর দেবেন।", href: "/ask", cta: "প্রশ্ন করুন" },
   },
   {
     label: "প্রবন্ধ",

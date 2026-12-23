@@ -21,7 +21,7 @@ const CREATE = [
 
 function Count({ n }: { n: number }) {
   if (!n) return null;
-  return <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[11px] font-bold text-brand-deep">{toBnDigits(n)}</span>;
+  return <span className="ml-auto rounded-full bg-primary px-1.5 py-px text-[11px] font-semibold text-white">{toBnDigits(n)}</span>;
 }
 
 /** Admin panel footer: shortcuts, items needing attention, account and support. */
@@ -30,12 +30,12 @@ export function AdminFooter({ viewer, pendingQuestions, reportedComments, newMes
   const link = "flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-muted-foreground transition hover:bg-card hover:text-primary";
 
   return (
-    <footer className="mt-16 overflow-hidden rounded-2xl border bg-secondary/40">
+    <footer className="surface mt-12 overflow-hidden">
       <div className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-4 md:p-6">
         <div>
           <Link href="/admin" className="text-lg font-bold text-primary">{siteConfig.nameBn}</Link>
           <p className="text-xs text-muted-foreground">অ্যাডমিন প্যানেল</p>
-          <div className="mt-4 flex items-center gap-2 rounded-xl border bg-card px-3 py-2 text-sm">
+          <div className="mt-4 flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
             <UserRound className="size-4 shrink-0 text-primary" aria-hidden />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{viewer.name}</span>
@@ -50,7 +50,7 @@ export function AdminFooter({ viewer, pendingQuestions, reportedComments, newMes
         </div>
 
         <div>
-          <h2 className="mb-2 px-2 text-xs font-bold uppercase tracking-wide text-foreground">দ্রুত তৈরি করুন</h2>
+          <h2 className="mb-2 px-2 text-[13px] font-semibold text-foreground">দ্রুত তৈরি করুন</h2>
           <ul>
             {CREATE.map(({ href, label, icon: Icon }) => (
               <li key={href}>
@@ -61,7 +61,7 @@ export function AdminFooter({ viewer, pendingQuestions, reportedComments, newMes
         </div>
 
         <div>
-          <h2 className="mb-2 px-2 text-xs font-bold uppercase tracking-wide text-foreground">মনোযোগ প্রয়োজন</h2>
+          <h2 className="mb-2 px-2 text-[13px] font-semibold text-foreground">মনোযোগ প্রয়োজন</h2>
           <ul>
             <li>
               <Link href="/admin/questions?status=pending" className={link}>
@@ -85,7 +85,7 @@ export function AdminFooter({ viewer, pendingQuestions, reportedComments, newMes
         </div>
 
         <div>
-          <h2 className="mb-2 px-2 text-xs font-bold uppercase tracking-wide text-foreground">অ্যাকাউন্ট ও সহায়তা</h2>
+          <h2 className="mb-2 px-2 text-[13px] font-semibold text-foreground">অ্যাকাউন্ট ও সহায়তা</h2>
           <ul>
             <li><Link href="/account" className={link}><UserRound className="size-4" aria-hidden />আমার অ্যাকাউন্ট</Link></li>
             <li><Link href="/account/password" className={link}><KeyRound className="size-4" aria-hidden />পাসওয়ার্ড পরিবর্তন</Link></li>

@@ -37,9 +37,9 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
       <MediaUploader categories={uploadable} />
 
       <div className="my-5 flex flex-wrap gap-1.5">
-        <Link href="/admin/media" className={cn("rounded-full border px-3 py-1 text-xs", !category ? "border-primary bg-primary text-white" : "bg-card hover:border-accent")}>সব</Link>
+        <Link href="/admin/media" className={cn("rounded-full border px-3 py-1 text-xs", !category ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>সব</Link>
         {MEDIA_CATEGORIES.map((c) => (
-          <Link key={c} href={`/admin/media?category=${c}`} className={cn("rounded-full border px-3 py-1 text-xs", category === c ? "border-primary bg-primary text-white" : "bg-card hover:border-accent")}>
+          <Link key={c} href={`/admin/media?category=${c}`} className={cn("rounded-full border px-3 py-1 text-xs", category === c ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
             {CATEGORY_RULES[c].labelBn}
           </Link>
         ))}
@@ -51,7 +51,7 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
             const url = m.public_url ?? `/api/media/${m.id}/download?inline=1`;
             const Icon = m.mime_type.startsWith("audio/") ? FileAudio : m.mime_type.startsWith("video/") ? FileVideo : FileText;
             return (
-              <li key={m.id} className="overflow-hidden rounded-xl border bg-card shadow-sm">
+              <li key={m.id} className="overflow-hidden rounded-lg border bg-card">
                 <a href={url} target="_blank" rel="noreferrer" className="block aspect-video bg-secondary/50">
                   {m.mime_type.startsWith("image/") && m.public_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -75,7 +75,7 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
           })}
         </ul>
       ) : (
-        <p className="rounded-xl border bg-card px-5 py-12 text-center text-sm text-muted-foreground">কোনো ফাইল নেই।</p>
+        <p className="rounded-lg border bg-card px-5 py-12 text-center text-sm text-muted-foreground">কোনো ফাইল নেই।</p>
       )}
       <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} makeHref={(p) => `/admin/media?${category ? `category=${category}&` : ""}page=${p}`} />
     </>

@@ -47,27 +47,30 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   };
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="hidden bg-brand-deep lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r-4 lg:border-accent">
-        <div className="px-5 py-5">
-          <Link href="/admin" className="block">
-            <span className="block text-lg font-bold text-white">{siteConfig.nameBn}</span>
-            <span className="block text-xs text-accent">অ্যাডমিন প্যানেল</span>
+    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+      <aside className="hidden border-r bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+        <div className="flex h-14 items-center border-b px-5">
+          <Link href="/admin" className="flex items-center gap-2.5">
+            <span className="grid size-8 place-items-center rounded-md bg-primary text-sm font-bold text-white" aria-hidden>যা</span>
+            <span className="leading-tight">
+              <span className="block text-[15px] font-bold">{siteConfig.nameBn}</span>
+              <span className="block text-[11.5px] text-muted-foreground">অ্যাডমিন প্যানেল</span>
+            </span>
           </Link>
         </div>
-        <nav aria-label="অ্যাডমিন মেনু" className="min-h-0 flex-1 overflow-y-auto px-3">
+        <nav aria-label="অ্যাডমিন মেনু" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
           <AdminNav isAdmin={isAdmin} pendingCount={count ?? 0} newMessages={newMessages} />
         </nav>
-        <div className="border-t border-white/15 px-5 py-4">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-white/75 hover:text-white">
+        <div className="border-t px-5 py-3">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-primary">
             <ExternalLink className="size-3.5" /> পাবলিক সাইট দেখুন
           </Link>
         </div>
       </aside>
       <div className="flex min-h-screen min-w-0 flex-col">
         <AdminHeader viewer={viewer} isAdmin={isAdmin} pendingCount={count ?? 0} newMessages={newMessages} />
-        <main id="main" className="flex min-w-0 flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
-          <div className="min-h-[calc(100vh-14rem)] flex-1">{children}</div>
+        <main id="main" className="flex min-w-0 flex-1 flex-col px-3 py-4 sm:px-5 md:px-8 md:py-6">
+          <div className="mx-auto w-full max-w-6xl flex-1">{children}</div>
           <AdminFooter viewer={viewer} pendingQuestions={count ?? 0} reportedComments={reported} newMessages={newMessages} />
         </main>
       </div>

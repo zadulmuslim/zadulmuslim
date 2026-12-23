@@ -10,7 +10,7 @@ import { toBnDigits } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "প্রশ্ন জিজ্ঞাসা করুন",
-  description: "নাম গোপন রেখে আপনার শরয়ী প্রশ্ন পাঠান — বিজ্ঞ আলেমগণ কুরআন-সুন্নাহর আলোকে উত্তর দেবেন।",
+  description: "নাম গোপন রেখে আপনার শরয়ী প্রশ্ন পাঠান – বিজ্ঞ আলেমগণ কুরআন-সুন্নাহর আলোকে উত্তর দেবেন।",
   alternates: { canonical: "/ask" },
 };
 
@@ -22,7 +22,7 @@ export default async function AskPage() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="surface p-6 md:p-8">
           <h1 className="text-2xl font-bold text-primary md:text-3xl">আপনার প্রশ্ন জিজ্ঞাসা করুন</h1>
-          <p className="mb-6 mt-1 text-sm text-muted-foreground">উত্তর দেওয়ার আগে আলেমগণ প্রশ্নটি যাচাই করবেন। প্রশ্ন পাঠানোর আগে <a href="/qa" className="text-primary underline">প্রশ্নোত্তর</a> অংশে খুঁজে দেখুন — হয়তো উত্তর আগেই দেওয়া আছে।</p>
+          <p className="mb-6 mt-1 text-sm text-muted-foreground">উত্তর দেওয়ার আগে আলেমগণ প্রশ্নটি যাচাই করবেন। প্রশ্ন পাঠানোর আগে <a href="/qa" className="text-primary underline">প্রশ্নোত্তর</a> অংশে খুঁজে দেখুন – হয়তো উত্তর আগেই দেওয়া আছে।</p>
           <AskForm captcha={issueChallenge()} categories={categories} defaultEmail={user?.email ?? undefined} defaultName={user?.displayName ?? undefined} />
         </section>
         <aside className="space-y-4">

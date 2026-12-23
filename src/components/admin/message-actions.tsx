@@ -16,7 +16,7 @@ export function MessageActions({ id, status, email, subject }: { id: string; sta
       if (res.error) await dialog.alert({ title: "সম্ভব হয়নি", message: res.error });
       router.refresh();
     });
-  const btn = "inline-flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs font-medium hover:border-accent disabled:opacity-50";
+  const btn = "inline-flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs font-medium hover:border-primary disabled:opacity-50";
   const reply = `mailto:${email}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
   return (
     <div className="flex flex-wrap gap-1.5">

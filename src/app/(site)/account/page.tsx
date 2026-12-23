@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "আমার অ্যাকাউ�
 const fmt = (iso: string | null | undefined, withTime = false) =>
   iso
     ? new Date(iso).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric", ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}) })
-    : "—";
+    : "–";
 
 export default async function AccountPage({ searchParams }: { searchParams: Promise<{ denied?: string; password?: string; welcome?: string; email?: string; notice?: string }> }) {
   const user = await requireUser("/account");

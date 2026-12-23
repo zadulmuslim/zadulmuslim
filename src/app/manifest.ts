@@ -3,7 +3,7 @@ import { siteConfig } from "@/config/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${siteConfig.nameBn} — ${siteConfig.name}`,
+    name: `${siteConfig.nameBn} – ${siteConfig.name}`,
     short_name: siteConfig.nameBn,
     description: siteConfig.description,
     lang: "bn",

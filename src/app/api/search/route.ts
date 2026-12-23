@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { search, SEARCH_TYPES, type SearchType } from "@/lib/search";
 
-/** GET /api/search?q=…&type=quran,hadith&limit=4&offset=0 — JSON for the live search UI. */
+/** GET /api/search?q=…&type=quran,hadith&limit=4&offset=0 – JSON for the live search UI. */
 export async function GET(req: NextRequest) {
   const p = req.nextUrl.searchParams;
   const q = (p.get("q") ?? "").slice(0, 100);

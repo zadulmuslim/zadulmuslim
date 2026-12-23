@@ -8,8 +8,8 @@ import { getHadithCategories, listHadiths } from "@/lib/hadith";
 import { toBnDigits } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "হাদীস — বাংলা অনুবাদ ও ব্যাখ্যা",
-  description: "সহীহ ও হাসান হাদীসের আরবি মূল পাঠ, বাংলা অনুবাদ, ব্যাখ্যা ও শিক্ষা — বিষয়ভিত্তিক সংকলন।",
+  title: "হাদীস – বাংলা অনুবাদ ও ব্যাখ্যা",
+  description: "সহীহ ও হাসান হাদীসের আরবি মূল পাঠ, বাংলা অনুবাদ, ব্যাখ্যা ও শিক্ষা – বিষয়ভিত্তিক সংকলন।",
   alternates: { canonical: "/hadith" },
 };
 
@@ -27,7 +27,7 @@ export default async function HadithPage({ searchParams }: { searchParams: Promi
       <div className="mb-8 surface overflow-hidden px-6 pb-6 ">
         <div className="cover-band -mx-6 mb-5 h-12" aria-hidden />
         <h1 className="text-3xl font-bold">হাদীস</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">রাসূলুল্লাহ ﷺ-এর বাণী — আরবি মূল পাঠ, বাংলা অনুবাদ, মান নির্ণয়, ব্যাখ্যা ও শিক্ষাসহ বিষয়ভিত্তিক সংকলন।</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">রাসূলুল্লাহ ﷺ-এর বাণী – আরবি মূল পাঠ, বাংলা অনুবাদ, মান নির্ণয়, ব্যাখ্যা ও শিক্ষাসহ বিষয়ভিত্তিক সংকলন।</p>
         <form action="/hadith" className="mt-5 flex max-w-xl items-center gap-2 rounded-full bg-muted p-1.5 pl-4">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <label htmlFor="hq" className="sr-only">হাদীস খুঁজুন</label>
@@ -38,7 +38,7 @@ export default async function HadithPage({ searchParams }: { searchParams: Promi
 
       {results ? (
         <div>
-          <p className="mb-3 text-sm text-muted-foreground">“{q}” — {toBnDigits(results.count)}টি হাদীস পাওয়া গেছে · <Link href="/hadith" className="text-primary underline">সব বিষয়</Link></p>
+          <p className="mb-3 text-sm text-muted-foreground">“{q}” – {toBnDigits(results.count)}টি হাদীস পাওয়া গেছে · <Link href="/hadith" className="text-primary underline">সব বিষয়</Link></p>
           {results.rows.length ? <HadithList rows={results.rows} /> : <p className="rounded-lg border bg-card px-4 py-10 text-center text-sm text-muted-foreground">কোনো হাদীস পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</p>}
           <Pagination page={page} pageCount={Math.ceil(results.count / 20)} makeHref={(n) => `/hadith?q=${encodeURIComponent(q)}&page=${n}`} />
         </div>

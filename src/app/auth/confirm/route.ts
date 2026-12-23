@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
       if (old?.email) {
         await sendEmail({
           to: old.email,
-          subject: "আপনার ইমেইল ঠিকানা পরিবর্তন হয়েছে — যাদুল মুসলিম",
+          subject: "আপনার ইমেইল ঠিকানা পরিবর্তন হয়েছে – যাদুল মুসলিম",
           html: brandedEmail({
             heading: "ইমেইল ঠিকানা পরিবর্তন হয়েছে",
             paragraphs: ["আপনার যাদুল মুসলিম অ্যাকাউন্টের ইমেইল ঠিকানা পরিবর্তন করা হয়েছে। এটি আপনি না করে থাকলে অবিলম্বে আমাদের সঙ্গে যোগাযোগ করুন।"],

@@ -4,7 +4,7 @@ const BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়া�
 
 /** "৯ অক্টোবর ২০২৬" in Asia/Dhaka. */
 export function formatBnDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "–";
   const d = new Date(new Date(iso).toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
   return `${toBnDigits(d.getDate())} ${BN_MONTHS[d.getMonth()]} ${toBnDigits(d.getFullYear())}`;
 }

@@ -24,7 +24,7 @@ export default function ZakatPage() {
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "যাকাত ক্যালকুলেটর" }]} />
       <h1 className="text-3xl font-bold text-primary">যাকাত ক্যালকুলেটর</h1>
       <p className="mb-6 mt-1 max-w-2xl text-muted-foreground">
-        আপনার সম্পদের পরিমাণ লিখুন — যাকাত ফরয কি না এবং কত টাকা দিতে হবে তা সাথে সাথে দেখাবে। স্বর্ণ ও রূপার দাম{" "}
+        আপনার সম্পদের পরিমাণ লিখুন – যাকাত ফরয কি না এবং কত টাকা দিতে হবে তা সাথে সাথে দেখাবে। স্বর্ণ ও রূপার দাম{" "}
         <a href="https://www.bajus.org/gold-price" target="_blank" rel="noreferrer" className="font-semibold text-primary underline">বাজুসের ওয়েবসাইটে</a> দেখে নিন।
       </p>
       <ZakatCalculator />

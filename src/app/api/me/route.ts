@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-/** Who is signed in — read by the header so public pages stay cacheable. */
+/** Who is signed in – read by the header so public pages stay cacheable. */
 export async function GET() {
   const user = await getSessionUser().catch(() => null);
   const headers = { "Cache-Control": "private, no-store" };

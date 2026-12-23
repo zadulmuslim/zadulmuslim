@@ -160,7 +160,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
             <div key={c.label} className="rounded-lg border bg-card p-4">
               <c.icon className="size-5 text-accent" aria-hidden />
               <p className="mt-2 text-xs text-muted-foreground">{c.label}</p>
-              <p className="text-lg font-bold text-primary">{c.value ? formatTime(c.value) : "—"}</p>
+              <p className="text-lg font-bold text-primary">{c.value ? formatTime(c.value) : "–"}</p>
             </div>
           ))}
         </div>
@@ -218,8 +218,8 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
       {/* Month */}
       <section ref={monthRef} className="rounded-lg border bg-card">
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-          <h2 className="font-bold text-primary">{shown ? `${bnDate(new Date(Date.UTC(shown[0], shown[1] - 1, 15)), { month: "long", year: "numeric" })}-এর সময়সূচি` : "মাসিক সময়সূচি"} — {district.bn}</h2>
-          <button type="button" onClick={() => printSection(monthRef.current, `নামাজের সময়সূচি — ${district.bn}`)} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold hover:border-primary print:hidden">
+          <h2 className="font-bold text-primary">{shown ? `${bnDate(new Date(Date.UTC(shown[0], shown[1] - 1, 15)), { month: "long", year: "numeric" })}-এর সময়সূচি` : "মাসিক সময়সূচি"} – {district.bn}</h2>
+          <button type="button" onClick={() => printSection(monthRef.current, `নামাজের সময়সূচি – ${district.bn}`)} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold hover:border-primary print:hidden">
             <Printer className="size-3.5" /> প্রিন্ট / PDF
           </button>
         </div>
@@ -250,7 +250,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
       </section>
 
       <p className="rounded-lg border border-dashed bg-card px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        হিসাব পদ্ধতি: ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস, করাচি (ফজর ও ইশা ১৮°), আসর হানাফী মাযহাব অনুযায়ী — বাংলাদেশে প্রচলিত পদ্ধতি। জেলা সদরের অবস্থান ধরে হিসাব করা; এলাকা ও স্থানীয় মসজিদের সময়সূচির সাথে {toBnDigits(1)}–{toBnDigits(3)} মিনিট পার্থক্য হতে পারে। সতর্কতার জন্য ওয়াক্ত শুরুর কয়েক মিনিট পরে নামায আদায় করুন।
+        হিসাব পদ্ধতি: ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস, করাচি (ফজর ও ইশা ১৮°), আসর হানাফী মাযহাব অনুযায়ী – বাংলাদেশে প্রচলিত পদ্ধতি। জেলা সদরের অবস্থান ধরে হিসাব করা; এলাকা ও স্থানীয় মসজিদের সময়সূচির সাথে {toBnDigits(1)}–{toBnDigits(3)} মিনিট পার্থক্য হতে পারে। সতর্কতার জন্য ওয়াক্ত শুরুর কয়েক মিনিট পরে নামায আদায় করুন।
       </p>
     </div>
   );

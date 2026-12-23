@@ -6,7 +6,7 @@ import { errorResponse, noStore, uuidParam } from "@/lib/api/http";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** GET /api/media/:id — metadata the viewer is allowed to see. */
+/** GET /api/media/:id – metadata the viewer is allowed to see. */
 export async function GET(_request: Request, ctx: Ctx) {
   try {
     const id = uuidParam.parse((await ctx.params).id);
@@ -16,7 +16,7 @@ export async function GET(_request: Request, ctx: Ctx) {
   }
 }
 
-/** DELETE /api/media/:id — remove from R2 and PostgreSQL (owner or editor/admin). */
+/** DELETE /api/media/:id – remove from R2 and PostgreSQL (owner or editor/admin). */
 export async function DELETE(_request: Request, ctx: Ctx) {
   try {
     const id = uuidParam.parse((await ctx.params).id);

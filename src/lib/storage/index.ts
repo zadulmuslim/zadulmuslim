@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Public surface of the storage module. Import from "@/lib/storage" only —
+ * Public surface of the storage module. Import from "@/lib/storage" only –
  * never import "./r2" from features, pages or API routes.
  */
 export {

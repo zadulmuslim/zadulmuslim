@@ -22,7 +22,7 @@ export function printSection(el: HTMLElement | null, title: string): void {
 
   doc.open();
   doc.write(`<!DOCTYPE html><html lang="bn" class="${document.documentElement.className}"><head><meta charset="utf-8">
-<base href="${location.origin}/"><title>${esc(title)} — যাদুল মুসলিম</title>${styles}
+<base href="${location.origin}/"><title>${esc(title)} – যাদুল মুসলিম</title>${styles}
 <style>
   @page { margin: 14mm; }
   html, body { background: #fff !important; }

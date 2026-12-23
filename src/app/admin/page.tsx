@@ -52,7 +52,7 @@ export default async function AdminDashboard() {
       />
 
       {isAdmin && !emailConfigured() && (
-        <p role="alert" className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p role="alert" className="mb-5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <strong>ইমেইল সেবা চালু নেই।</strong> ইমেইল সেবা চালু না হওয়া পর্যন্ত স্টাফদের দুই-ধাপ লগইন যাচাই ও পাঠকদের ইমেইল নোটিফিকেশন বন্ধ থাকবে।
         </p>
       )}
@@ -61,21 +61,21 @@ export default async function AdminDashboard() {
         {stats.map((s) => {
           const body = (
             <>
-              <p className={`text-3xl font-bold ${s.highlight ? "text-accent" : "text-primary"}`}>{toBnDigits(s.value)}</p>
+              <p className={`text-[28px] font-bold leading-tight ${s.highlight ? "text-primary" : "text-foreground"}`}>{toBnDigits(s.value)}</p>
               <p className="text-sm text-muted-foreground">{s.label}</p>
             </>
           );
-          const cls = "rounded-xl border bg-card p-5 shadow-sm";
+          const cls = "rounded-lg border bg-card p-5";
           return s.href ? (
-            <Link key={s.label} href={s.href} className={`${cls} transition hover:border-accent hover:shadow-md`}>{body}</Link>
+            <Link key={s.label} href={s.href} className={`${cls} transition hover:border-primary hover:border-primary/40`}>{body}</Link>
           ) : (
             <div key={s.label} className={cls}>{body}</div>
           );
         })}
       </div>
 
-      <section className="mt-8 rounded-xl border bg-card shadow-sm">
-        <h2 className="border-b px-5 py-3 font-bold text-primary">উত্তরের অপেক্ষায় (পুরোনো আগে)</h2>
+      <section className="mt-8 rounded-lg border bg-card">
+        <h2 className="border-b px-5 py-3 font-semibold">উত্তরের অপেক্ষায় (পুরোনো আগে)</h2>
         {recent.data?.length ? (
           <ul className="divide-y">
             {recent.data.map((q) => (
@@ -94,9 +94,9 @@ export default async function AdminDashboard() {
         )}
       </section>
       {isAdmin && (
-        <section className="mt-6 rounded-xl border bg-card shadow-sm">
+        <section className="mt-6 rounded-lg border bg-card">
           <div className="flex items-center justify-between border-b px-5 py-3">
-            <h2 className="font-bold text-primary">সাম্প্রতিক কার্যকলাপ</h2>
+            <h2 className="font-semibold">সাম্প্রতিক কার্যকলাপ</h2>
             <Link href="/admin/activity" className="text-xs text-muted-foreground hover:text-primary">সব দেখুন</Link>
           </div>
           {activity.data?.length ? (

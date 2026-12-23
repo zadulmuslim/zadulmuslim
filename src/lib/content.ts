@@ -3,7 +3,7 @@ import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { bnSearchVariants } from "@/lib/format";
 
-/** Public content queries (published only — RLS enforces it too). */
+/** Public content queries (published only – RLS enforces it too). */
 
 export const QA_COLUMNS = "id, slug, title, question, answer, published_at, answered_at, category_id, question_categories(name_bn, slug)" as const;
 

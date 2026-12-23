@@ -1,9 +1,9 @@
 /**
  * A small PostgREST-style query builder over Cloudflare D1 (SQLite).
  *
- * It keeps the familiar chain the app already used —
+ * It keeps the familiar chain the app already used –
  *   db.from("articles").select("id, title, article_categories(name_bn)").eq("status", "published").order("published_at", { ascending: false }).range(0, 9)
- * — and returns `{ data, error, count }`. Only the features the app needs are
+ * – and returns `{ data, error, count }`. Only the features the app needs are
  * implemented: column lists, to-one embeds, eq/neq/in/is/not/gt/gte/lt/lte/like/ilike,
  * or(…) with PostgREST syntax, order, range/limit, single/maybeSingle, insert/update/
  * upsert/delete with returning, exact counts, and hadith category containment.

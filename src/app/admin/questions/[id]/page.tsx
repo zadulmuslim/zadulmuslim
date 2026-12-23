@@ -44,8 +44,8 @@ export default async function EditQuestion({ params, searchParams }: { params: P
         confirmText="এই প্রশ্নোত্তরটি স্থায়ীভাবে মুছে ফেলবেন?"
       />
       {(asker?.email || q.asker_id) && (
-        <div className="mb-5 rounded-xl border border-dashed bg-secondary/40 px-4 py-3 text-sm">
-          <p className="text-xs font-semibold text-muted-foreground">প্রশ্নকারী — শুধু সম্পাদকরা দেখেন, কখনো প্রকাশ করবেন না</p>
+        <div className="mb-5 rounded-lg border border-dashed bg-secondary/40 px-4 py-3 text-sm">
+          <p className="text-xs font-semibold text-muted-foreground">প্রশ্নকারী – শুধু সম্পাদকরা দেখেন, কখনো প্রকাশ করবেন না</p>
           <p className="mt-1">
             {asker?.name ?? "নাম দেননি"}
             {asker?.email && <> · <a href={`mailto:${asker.email}`} className="text-primary hover:underline">{asker.email}</a></>}

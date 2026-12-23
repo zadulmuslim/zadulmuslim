@@ -10,13 +10,13 @@ import { safeNextPath } from "@/lib/auth/redirect";
 
 export const metadata: Metadata = {
   title: "যোগাযোগ",
-  description: "যাদুল মুসলিমের সঙ্গে যোগাযোগ করুন — পরামর্শ, ভুল সংশোধন, প্রযুক্তিগত সমস্যা বা সহযোগিতার প্রস্তাব।",
+  description: "যাদুল মুসলিমের সঙ্গে যোগাযোগ করুন – পরামর্শ, ভুল সংশোধন, প্রযুক্তিগত সমস্যা বা সহযোগিতার প্রস্তাব।",
   alternates: { canonical: "/contact" },
 };
 
 const FAQ = [
   {
-    q: "শরঈ মাসআলা জানতে চাই — এখানে লিখব?",
+    q: "শরঈ মাসআলা জানতে চাই – এখানে লিখব?",
     a: <>না, মাসআলা-সংক্রান্ত প্রশ্ন <Link href="/ask" className="font-semibold text-primary hover:underline">প্রশ্ন করুন</Link> পাতা থেকে পাঠান। সেখান থেকে আলেমগণ প্রশ্ন যাচাই করে উত্তর দেন এবং উত্তর হলে ইমেইলে জানানো হয়।</>,
   },
   {
@@ -43,7 +43,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHero crumb="যোগাযোগ" title="যোগাযোগ করুন" subtitle="পরামর্শ, ভুল সংশোধন, প্রযুক্তিগত সমস্যা বা সহযোগিতার প্রস্তাব — যেকোনো বিষয়ে আমাদের লিখুন। আপনার মতামত এই প্ল্যাটফর্মকে আরও উপকারী করে তোলে।" />
+      <PageHero crumb="যোগাযোগ" title="যোগাযোগ করুন" subtitle="পরামর্শ, ভুল সংশোধন, প্রযুক্তিগত সমস্যা বা সহযোগিতার প্রস্তাব – যেকোনো বিষয়ে আমাদের লিখুন। আপনার মতামত এই প্ল্যাটফর্মকে আরও উপকারী করে তোলে।" />
       <section className="mx-auto mt-4 max-w-6xl px-4 pb-14">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="rounded-lg border bg-card p-5 sm:p-8">
@@ -74,7 +74,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <Link href="/ask" className="surface block p-5 transition hover:border-primary/40">
               <MessageCircleQuestion className="size-6 text-primary" aria-hidden />
               <p className="mt-2 font-bold">শরঈ প্রশ্ন আছে?</p>
-              <p className="mt-1 text-sm text-muted-foreground">মাসআলা জানতে “প্রশ্ন করুন” পাতা ব্যবহার করুন — আলেমগণ যাচাই করে উত্তর দেবেন।</p>
+              <p className="mt-1 text-sm text-muted-foreground">মাসআলা জানতে “প্রশ্ন করুন” পাতা ব্যবহার করুন – আলেমগণ যাচাই করে উত্তর দেবেন।</p>
               <span className="mt-3 inline-flex rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</span>
             </Link>
 

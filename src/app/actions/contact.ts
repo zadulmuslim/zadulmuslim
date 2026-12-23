@@ -72,7 +72,7 @@ export async function sendContactMessage(_prev: FormState, formData: FormData): 
     }),
     sendEmail({
       to: d.email,
-      subject: "আপনার বার্তা পেয়েছি — যাদুল মুসলিম",
+      subject: "আপনার বার্তা পেয়েছি – যাদুল মুসলিম",
       html: brandedEmail({
         heading: "আপনার বার্তা আমাদের কাছে পৌঁছেছে",
         paragraphs: [
@@ -81,7 +81,7 @@ export async function sendContactMessage(_prev: FormState, formData: FormData): 
         ],
         button: { label: "যাদুল মুসলিমে যান", url: siteConfig.url },
       }),
-      text: `প্রিয় ${d.name}, আপনার বার্তা (“${d.subject}”) আমরা পেয়েছি। ইনশাআল্লাহ যত দ্রুত সম্ভব উত্তর দেব।\n\n— ${siteConfig.nameBn}`,
+      text: `প্রিয় ${d.name}, আপনার বার্তা (“${d.subject}”) আমরা পেয়েছি। ইনশাআল্লাহ যত দ্রুত সম্ভব উত্তর দেব।\n\n– ${siteConfig.nameBn}`,
     }),
   ]);
   revalidatePath("/admin/messages");

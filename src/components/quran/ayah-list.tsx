@@ -42,7 +42,7 @@ function AyahItem({ surah, a, showBn, size, juzStart }: { surah: number; a: A; s
 
   async function copy(kind: "text" | "link") {
     const url = `${window.location.origin}/quran/${surah}#a-${a.ayah}`;
-    const text = kind === "link" ? url : `${a.text_ar}\n\n${a.text_bn ?? ""}\n\n— সূরা ${toBnDigits(surah)}, আয়াত ${toBnDigits(a.ayah)}\n${url}`;
+    const text = kind === "link" ? url : `${a.text_ar}\n\n${a.text_bn ?? ""}\n\n– সূরা ${toBnDigits(surah)}, আয়াত ${toBnDigits(a.ayah)}\n${url}`;
     try {
       if (kind === "link" && navigator.share) await navigator.share({ url, title: `কুরআন ${surah}:${a.ayah}` });
       else await navigator.clipboard.writeText(text);

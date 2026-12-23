@@ -1,4 +1,4 @@
--- Zadulmuslim (যাদুল মুসলিম) — reference categories from the approved design.
+-- Zadulmuslim (যাদুল মুসলিম) – reference categories from the approved design.
 insert into public.article_categories (slug, name_bn, description_bn, sort_order) values
   ('aqidah',       'আকিদা ও ঈমান',   'ঈমানের মৌলিক বিষয়, আহলুস সুন্নাহর আকিদা ও সংশয় নিরসন।', 1),
   ('fiqh',         'ফিকহ ও মাযহাব',  'হানাফী ফিকহের পরিচিতি, উসূল, দলীল ও ইখতিলাফের আদব।', 2),

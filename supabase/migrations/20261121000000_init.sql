@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────────────
--- Zadulmuslim (যাদুল মুসলিম) — initial schema
+-- Zadulmuslim (যাদুল মুসলিম) – initial schema
 -- Supabase PostgreSQL = relational data + Supabase Auth users.
 -- Files live in Cloudflare R2; this database stores only their metadata
 -- (object key, URL, MIME type, size, owner, visibility). No binary data,

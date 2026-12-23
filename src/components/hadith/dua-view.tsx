@@ -16,7 +16,7 @@ export async function DuaView({ sectionId }: { sectionId?: number }) {
         <div className="cover-band -mx-6 mb-5 h-12" aria-hidden />
         <p lang="ar" dir="rtl" className="font-arabic text-2xl text-accent">ٱدْعُونِيٓ أَسْتَجِبْ لَكُمْ</p>
         <h1 className="mt-2 text-3xl font-bold">দোয়া ও যিকির</h1>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">সহীহ হাদীসে বর্ণিত দোয়া ও যিকির — আরবি মূল পাঠ, বাংলা অর্থ ও সূত্রসহ।</p>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">সহীহ হাদীসে বর্ণিত দোয়া ও যিকির – আরবি মূল পাঠ, বাংলা অর্থ ও সূত্রসহ।</p>
       </div>
 
       <nav aria-label="দোয়ার বিভাগ" className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">

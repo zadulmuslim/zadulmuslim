@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "ব্যবহারের শর্তাবলি",
-  description: "যাদুল মুসলিম ব্যবহারের নিয়ম — বিষয়বস্তুর প্রকৃতি, অ্যাকাউন্ট, প্রশ্ন ও মন্তব্যের আচরণবিধি, মেধাস্বত্ব ও দায় সীমাবদ্ধতা।",
+  description: "যাদুল মুসলিম ব্যবহারের নিয়ম – বিষয়বস্তুর প্রকৃতি, অ্যাকাউন্ট, প্রশ্ন ও মন্তব্যের আচরণবিধি, মেধাস্বত্ব ও দায় সীমাবদ্ধতা।",
   alternates: { canonical: "/terms" },
 };
 
@@ -29,7 +29,7 @@ export default function TermsPage() {
         {
           id: "acceptance",
           heading: "শর্ত মেনে নেওয়া",
-          body: <p>সাইট পড়া, অ্যাকাউন্ট খোলা, প্রশ্ন জমা দেওয়া বা মন্তব্য করা — যেকোনোভাবে {name} ব্যবহার করলে আপনি এই শর্তাবলি ও আমাদের <Link href="/privacy" className="font-semibold text-primary hover:underline">গোপনীয়তা নীতি</Link> মেনে নিচ্ছেন। শর্তে সম্মত না হলে অনুগ্রহ করে সাইট ব্যবহার থেকে বিরত থাকুন।</p>,
+          body: <p>সাইট পড়া, অ্যাকাউন্ট খোলা, প্রশ্ন জমা দেওয়া বা মন্তব্য করা – যেকোনোভাবে {name} ব্যবহার করলে আপনি এই শর্তাবলি ও আমাদের <Link href="/privacy" className="font-semibold text-primary hover:underline">গোপনীয়তা নীতি</Link> মেনে নিচ্ছেন। শর্তে সম্মত না হলে অনুগ্রহ করে সাইট ব্যবহার থেকে বিরত থাকুন।</p>,
         },
         {
           id: "nature",
@@ -112,7 +112,7 @@ export default function TermsPage() {
         {
           id: "liability",
           heading: "দায় সীমাবদ্ধতা",
-          body: <p>তথ্য নির্ভুল রাখতে ও সাইট নিরবচ্ছিন্নভাবে চালু রাখতে সর্বোচ্চ চেষ্টা করা হয়; তবু কোনো ভুল, সাময়িক বিঘ্ন বা তথ্য ব্যবহারের ফলে সৃষ্ট ক্ষতির জন্য {name} দায়ী থাকবে না। কোনো ভুল চোখে পড়লে <Link href="/contact?topic=correction" className="font-semibold text-primary hover:underline">জানান</Link> — যাচাই করে সংশোধন করা হবে ইনশাআল্লাহ।</p>,
+          body: <p>তথ্য নির্ভুল রাখতে ও সাইট নিরবচ্ছিন্নভাবে চালু রাখতে সর্বোচ্চ চেষ্টা করা হয়; তবু কোনো ভুল, সাময়িক বিঘ্ন বা তথ্য ব্যবহারের ফলে সৃষ্ট ক্ষতির জন্য {name} দায়ী থাকবে না। কোনো ভুল চোখে পড়লে <Link href="/contact?topic=correction" className="font-semibold text-primary hover:underline">জানান</Link> – যাচাই করে সংশোধন করা হবে ইনশাআল্লাহ।</p>,
         },
         {
           id: "law",
