@@ -25,7 +25,7 @@ export function hijriParts(d: Date, timeZone = "Asia/Dhaka", offsetDays = 0): Hi
 export const HIJRI_BD_OFFSET_DAYS = -1;
 
 /** "১৪ রজব, ১৪৪৮ হিজরি" */
-export function hijriBn(d: Date, timeZone = "Asia/Dhaka"): string {
-  const h = hijriParts(d, timeZone, HIJRI_BD_OFFSET_DAYS);
+export function hijriBn(d: Date, timeZone = "Asia/Dhaka", offsetDays = HIJRI_BD_OFFSET_DAYS): string {
+  const h = hijriParts(d, timeZone, offsetDays);
   return `${bnDigits(h.day)} ${h.monthName}, ${bnDigits(h.year)} হিজরি`;
 }
