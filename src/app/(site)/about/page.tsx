@@ -36,7 +36,7 @@ const OFFER = [
   { href: "/articles", icon: FileText, title: "প্রবন্ধ", text: "গবেষণাধর্মী ও সহজবোধ্য লেখা – আকিদা, ইবাদত, পরিবার ও সমাজ।" },
   { href: "/prayer-times", icon: Clock, title: "নামাজের সময়", text: "৬৪ জেলার নির্ভুল সময়সূচি, সাহরি-ইফতার ও মাসিক তালিকা।" },
   { href: "/zakat", icon: HandCoins, title: "যাকাত হিসাব", text: "সম্পদ লিখলেই নিসাব যাচাই ও যাকাতের পরিমাণ।" },
-  { href: "/lectures", icon: PlayCircle, title: "বয়ান", text: "নির্ভরযোগ্য আলেমদের অডিও-ভিডিও আলোচনা।" },
+  { href: "/lectures", icon: PlayCircle, title: "অডিও-ভিডিও", text: "নির্ভরযোগ্য আলেমদের অডিও-ভিডিও আলোচনা।" },
   { href: "/library", icon: Library, title: "লাইব্রেরি", text: "দ্বীনি বই পড়া ও ডাউনলোডের সংগ্রহশালা।" },
 ];
 
@@ -55,7 +55,7 @@ export default async function AboutPage() {
         { label: "হাদীস", value: c.hadiths },
         { label: "প্রশ্নোত্তর", value: c.qa },
         { label: "প্রবন্ধ", value: c.articles },
-        ...(c.lectures ? [{ label: "বয়ান", value: c.lectures }] : []),
+        ...(c.lectures ? [{ label: "অডিও-ভিডিও", value: c.lectures }] : []),
         ...(c.books ? [{ label: "বই", value: c.books }] : []),
       ]
     : [];

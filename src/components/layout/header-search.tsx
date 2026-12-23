@@ -38,13 +38,23 @@ export function HeaderSearch() {
 
   return (
     <>
+      {/* Phones: icon only. */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label="সার্চ করুন"
+        className="grid size-9 place-items-center rounded-full text-foreground/80 hover:bg-muted hover:text-foreground lg:hidden"
+      >
+        <Search className="size-[21px]" aria-hidden />
+      </button>
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label="সার্চ করুন (/)"
         title="সার্চ করুন (/)"
-        className="flex h-9 w-full min-w-0 items-center gap-2 rounded-md bg-[#e8eef3] px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-[#dfe7ee] lg:w-[260px] xl:w-[300px]"
+        className="hidden h-9 min-w-0 items-center gap-2 rounded-md bg-[#e8eef3] px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-[#dfe7ee] lg:flex lg:w-[260px] xl:w-[300px]"
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">কুরআন, হাদীস, মাসআলা খুঁজুন</span>

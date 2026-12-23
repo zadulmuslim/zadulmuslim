@@ -51,7 +51,7 @@ export async function saveLecture(_prev: FormState, formData: FormData): Promise
 
   const db = await getDb();
   const existing = d.id ? (await db.from("lectures").select("published_at").eq("id", d.id).maybeSingle()).data : null;
-  if (d.id && !existing) return { ok: false, message: "বয়ানটি পাওয়া যায়নি।" };
+  if (d.id && !existing) return { ok: false, message: "অডিও-ভিডিওটি পাওয়া যায়নি।" };
   const status = STATUS[d.intent];
   const minutes = Number(d.duration_min.replace(/[০-৯]/g, (c) => String(c.charCodeAt(0) - 0x09e6)));
   const row = {
@@ -72,16 +72,16 @@ export async function saveLecture(_prev: FormState, formData: FormData): Promise
   let id = d.id;
   if (id) {
     const { error } = await db.from("lectures").update(row).eq("id", id);
-    if (error) return dbError(error, "বয়ান");
+    if (error) return dbError(error, "অডিও-ভিডিও");
   } else {
     const { data, error } = await db.from("lectures").insert(row).select("id").single();
-    if (error || !data) return dbError(error, "বয়ান");
+    if (error || !data) return dbError(error, "অডিও-ভিডিও");
     id = data.id;
   }
   await logActivity(auth.user, { action: `lecture.${d.id ? d.intent : "create"}`, entity: "lecture", entityId: id, summary: `${d.intent === "publish" ? "প্রকাশ" : "খসড়া"}: ${d.title}` });
   for (const p of ["/admin/lectures", "/lectures", `/lectures/${row.slug}`, "/"]) revalidatePath(p);
   if (!d.id) redirect(`/admin/lectures/${id}?saved=1`);
-  return { ok: true, message: d.intent === "publish" ? "বয়ান প্রকাশিত হয়েছে।" : "খসড়া সংরক্ষিত হয়েছে।" };
+  return { ok: true, message: d.intent === "publish" ? "অডিও-ভিডিও প্রকাশিত হয়েছে।" : "খসড়া সংরক্ষিত হয়েছে।" };
 }
 
 export async function deleteLecture(formData: FormData): Promise<void> {

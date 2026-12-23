@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronRight, LayoutGrid, PenLine } from "lucide-react";
 import { navGroups } from "@/config/site";
-import { iconFor } from "./nav-icons";
+import { SectionIcon } from "./nav-icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -62,12 +62,11 @@ export function MegaMenu() {
                   {tools.length > 0 ? (
                     <ul className="mt-4 space-y-1">
                       {tools.map((l) => {
-                        const Icon = iconFor(l.href);
                         return (
                           <li key={l.href + l.label}>
                             <Link href={l.href} className="group flex items-start gap-3 rounded-md p-2 -mx-2 hover:bg-secondary">
-                              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-primary group-hover:bg-card">
-                                <Icon className="size-[18px]" aria-hidden />
+                              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-secondary group-hover:bg-card">
+                                <SectionIcon href={l.href} className="size-7" />
                               </span>
                               <span className="min-w-0">
                                 <span className="block text-sm font-medium leading-snug">{l.label}</span>

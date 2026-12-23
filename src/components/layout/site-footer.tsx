@@ -15,7 +15,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 pt-8 md:grid md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-8 md:pb-8 md:pt-10">
         {/* Brand */}
         <div>
-          <Logo wordmark="always" />
+          <Logo wordmark="always" tagline />
           <p className="mt-3 max-w-sm text-[14px] leading-relaxed">{siteConfig.footerAbout}</p>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] md:flex-col">
             <li>

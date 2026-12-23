@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { hijriBn } from "@/lib/hijri";
 
 /** Today's Hijri and Gregorian date in Bengali (rendered in the browser so it is always current). */
 export function HijriDate({ className }: { className?: string }) {
@@ -7,9 +8,8 @@ export function HijriDate({ className }: { className?: string }) {
   useEffect(() => {
     try {
       const now = new Date();
-      const hijri = new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(now);
-      const greg = new Intl.DateTimeFormat("bn-BD", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
-      setText(`${greg} · ${hijri.replace(/যুগ|AH/g, "").trim()} হিজরি`);
+      const greg = new Intl.DateTimeFormat("bn-BD", { timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now);
+      setText(`${hijriBn(now)}, ${greg}`);
     } catch {
       setText(null);
     }

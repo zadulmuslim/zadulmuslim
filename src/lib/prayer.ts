@@ -1,3 +1,4 @@
+import { hijriBn } from "@/lib/hijri";
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes, SunnahTimes } from "adhan";
 import { toBnDigits } from "@/lib/utils";
 
@@ -115,12 +116,5 @@ export function bnDate(d: Date, opts: Intl.DateTimeFormatOptions = { weekday: "l
 }
 
 export function hijriDate(d: Date) {
-  try {
-    return new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" })
-      .format(d)
-      .replace(/\s*যুগ\s*/g, "")
-      .trim() + " হিজরি";
-  } catch {
-    return "";
-  }
+  return hijriBn(d, TZ);
 }

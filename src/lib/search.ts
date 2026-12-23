@@ -16,7 +16,7 @@ export const TYPE_LABEL: Record<SearchType, string> = {
   hadith: "হাদীস",
   qa: "প্রশ্নোত্তর",
   articles: "প্রবন্ধ",
-  lectures: "বয়ান",
+  lectures: "অডিও-ভিডিও",
   books: "বই",
 };
 
@@ -58,7 +58,7 @@ const PAGE_SHORTCUTS: { keys: string[]; title: string; href: string; hint: strin
   { keys: ["সীরাত", "নবীজির জীবনী", "রাসূলের জীবনী"], title: "সীরাত", href: "/seerah", hint: "রাসূলুল্লাহ ﷺ-এর জীবনী" },
   { keys: ["জীবনী", "সাহাবী", "খলীফা", "খলিফা"], title: "জীবনী", href: "/biography", hint: "সাহাবী ও মনীষীদের জীবনী" },
   { keys: ["প্রশ্ন করুন", "প্রশ্ন করব", "জানতে চাই", "মাসআলা জানতে"], title: "প্রশ্ন করুন", href: "/ask", hint: "আলেমদের কাছে প্রশ্ন পাঠান" },
-  { keys: ["বয়ান", "ভিডিও", "ওয়াজ", "লেকচার"], title: "বয়ান ও ভিডিও", href: "/lectures", hint: "বয়ান, দরস, হামদ-নাত" },
+  { keys: ["বয়ান", "ভিডিও", "ওয়াজ", "লেকচার"], title: "অডিও-ভিডিও", href: "/lectures", hint: "বয়ান, দরস, হামদ-নাত" },
   { keys: ["বই", "লাইব্রেরি", "পিডিএফ", "pdf"], title: "লাইব্রেরি", href: "/library", hint: "ইসলামী বই" },
   { keys: ["আয়াতুল কুরসী", "আয়াতুল কুরসি", "আয়াতুল কুরসি"], title: "আয়াতুল কুরসী (২:২৫৫)", href: "/quran/2#a-255", hint: "সূরা আল-বাকারা, আয়াত ২৫৫" },
 ];

@@ -23,7 +23,7 @@ export default async function LecturePage({ params }: { params: Promise<{ slug: 
   const more = (await listLectures(undefined, 7)).filter((x) => x.id !== l.id).slice(0, 6);
   return (
     <article className="mx-auto max-w-5xl px-4 py-8 md:py-12">
-      <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "বয়ান", href: "/lectures" }, { label: l.title }]} />
+      <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "অডিও-ভিডিও", href: "/lectures" }, { label: l.title }]} />
       <div className="overflow-hidden rounded-lg border bg-black shadow-md">
         {l.youtube ? (
           <iframe
@@ -53,7 +53,7 @@ export default async function LecturePage({ params }: { params: Promise<{ slug: 
       <Comments type="lecture" id={l.id} />
       {more.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-4 text-lg font-bold text-primary">আরও বয়ান</h2>
+          <h2 className="mb-4 text-lg font-bold text-primary">আরও অডিও-ভিডিও</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{more.map((x) => <LectureCard key={x.id} l={x} />)}</div>
         </section>
       )}

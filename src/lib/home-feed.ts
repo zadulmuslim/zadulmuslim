@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "@/lib/db";
+import { toBnDigits } from "@/lib/utils";
 
 export interface FeedItem {
   kind: "qa" | "article";
@@ -106,5 +107,54 @@ export async function getDailyAyah(date = new Date()) {
     surah, ayah, surahName: s?.name_bn ?? "",
     textAr: a.text_ar,
     textBn: (a.text_bn ?? "").replace(/\s*\[[০-৯0-9]+\]/g, "").trim(),
+  };
+}
+
+export interface DailyPick {
+  title: string;
+  arabic?: string | null;
+  body: string;
+  source: string;
+  href: string;
+}
+
+export interface DailyAmal {
+  ayah: DailyPick | null;
+  hadith: DailyPick | null;
+  dua: DailyPick | null;
+  masala: DailyPick | null;
+  article: DailyPick | null;
+}
+
+/** "আজকের আমল": one ayah, hadith, du'a, masala and article per day, the same for everyone. */
+export async function getDailyAmal(date = new Date()): Promise<DailyAmal> {
+  const day = Math.floor((date.getTime() + 6 * 3_600_000) / 86_400_000); // changes at midnight in Dhaka
+  const db = await getDb();
+  const one = async <T,>(sql: string, ...args: unknown[]) => (await db.d1.prepare(sql).bind(...args).first<T>()) ?? null;
+  type H = { id: number; title_bn: string; hadeeth_bn: string; hadeeth_ar: string | null; attribution_bn: string | null; grade_bn: string | null };
+  const count = async (sql: string) => (await one<{ n: number }>(sql))?.n ?? 0;
+
+  const [ayah, nh, nd, nq, na] = await Promise.all([
+    getDailyAyah(date),
+    count("SELECT count(*) AS n FROM hadiths"),
+    count("SELECT count(*) AS n FROM hadith_category_map WHERE category_id = 313"),
+    count("SELECT count(*) AS n FROM questions WHERE status = 'answered' AND is_public = 1"),
+    count("SELECT count(*) AS n FROM articles WHERE status = 'published'"),
+  ]);
+  const [h, d, q, a] = await Promise.all([
+    nh ? one<H>("SELECT id, title_bn, hadeeth_bn, hadeeth_ar, attribution_bn, grade_bn FROM hadiths ORDER BY id LIMIT 1 OFFSET ?", (day * 7) % nh) : null,
+    nd ? one<H>("SELECT h.id, h.title_bn, h.hadeeth_bn, h.hadeeth_ar, h.attribution_bn, h.grade_bn FROM hadiths h JOIN hadith_category_map m ON m.hadith_id = h.id WHERE m.category_id = 313 ORDER BY h.id LIMIT 1 OFFSET ?", day % nd) : null,
+    nq ? one<{ slug: string; title: string; answer: string | null; question: string }>("SELECT slug, title, answer, question FROM questions WHERE status = 'answered' AND is_public = 1 ORDER BY published_at LIMIT 1 OFFSET ?", day % nq) : null,
+    na ? one<{ slug: string; title: string; excerpt: string | null; body: string | null; author_name: string | null }>("SELECT slug, title, excerpt, body, author_name FROM articles WHERE status = 'published' ORDER BY published_at LIMIT 1 OFFSET ?", day % na) : null,
+  ]);
+  const hadithPick = (x: H | null, base: string): DailyPick | null =>
+    x && { title: x.title_bn, arabic: x.hadeeth_ar, body: plainText(x.hadeeth_bn, 420), source: [x.attribution_bn, x.grade_bn].filter(Boolean).join(" | "), href: `${base}${x.id}` };
+
+  return {
+    ayah: ayah && { title: `সূরা ${ayah.surahName}, আয়াত ${toBnDigits(ayah.ayah)}`, arabic: ayah.textAr, body: ayah.textBn, source: `সূরা ${ayah.surahName}`, href: `/quran/${ayah.surah}#a-${ayah.ayah}` },
+    hadith: hadithPick(h, "/hadith/"),
+    dua: hadithPick(d, "/hadith/"),
+    masala: q && { title: q.title, body: plainText(q.answer || q.question, 360), source: "আলেম প্যানেল", href: `/qa/${q.slug}` },
+    article: a && { title: a.title, body: plainText(a.excerpt || a.body, 300), source: a.author_name?.trim() || "যাদুল মুসলিম সম্পাদনা পরিষদ", href: `/articles/${a.slug}` },
   };
 }

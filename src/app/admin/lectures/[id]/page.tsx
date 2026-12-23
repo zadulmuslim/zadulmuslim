@@ -9,7 +9,7 @@ import { LectureForm } from "@/components/admin/library-forms";
 import { mediaRefs } from "@/lib/media-lookup";
 import { formatBnDate } from "@/lib/format";
 
-export const metadata: Metadata = { title: "বয়ান সম্পাদনা" };
+export const metadata: Metadata = { title: "অডিও-ভিডিও সম্পাদনা" };
 
 export default async function EditLecture({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
   const { id } = await params;
@@ -22,14 +22,14 @@ export default async function EditLecture({ params, searchParams }: { params: Pr
   const pick = (mid: string | null) => (mid && m[mid]) || null;
   return (
     <>
-      <PageHeader title="বয়ান সম্পাদনা" />
+      <PageHeader title="অডিও-ভিডিও সম্পাদনা" />
       <EditStatusBar
         id={l.id}
         status={l.status}
         details={[`হালনাগাদ: ${formatBnDate(l.updated_at)}`, ...(l.published_at ? [`প্রকাশ: ${formatBnDate(l.published_at)}`] : [])]}
         viewHref={l.status === "published" ? `/lectures/${l.slug}` : null}
         deleteAction={deleteLecture}
-        confirmText="এই বয়ানটি মুছে ফেলবেন?"
+        confirmText="এই অডিও-ভিডিওটি মুছে ফেলবেন?"
       />
       <LectureForm
         key={l.updated_at}

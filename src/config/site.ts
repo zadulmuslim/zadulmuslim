@@ -7,7 +7,7 @@ export const siteConfig = {
   name: "Zadulmuslim",
   nameBn: "যাদুল মুসলিম",
   slug: "zadulmuslim",
-  tagline: "ইলম, আমল ও সেবা – এক ঠিকানায়",
+  tagline: "ইসলামী জ্ঞানের আলোয় জীবনের পাথেয়",
   description:
     "কুরআন, হাদীস, ফিকহ, নামাজের সময়, দু'আ ও মাসায়েল – নির্ভরযোগ্য আলেমদের দিকনির্দেশনায়।",
   descriptionEn:
@@ -34,7 +34,7 @@ export const mainNav = [
   { label: "জীবনী", href: "/biography" },
   { label: "প্রবন্ধ", href: "/articles" },
   { label: "প্রশ্নোত্তর", href: "/qa" },
-  { label: "বয়ান", href: "/lectures" },
+  { label: "অডিও-ভিডিও", href: "/lectures" },
   { label: "দু'আ", href: "/dua" },
   { label: "যাকাত ক্যালকুলেশন", href: "/zakat" },
   { label: "নামাজের সময়", href: "/prayer-times" },
@@ -53,7 +53,7 @@ export const quickLinks = [
   { label: "নামাজের সময়", href: "/prayer-times", icon: "🕌" },
   // Shown on phones only (fills the 3-column grid to four full rows).
   { label: "যাকাত হিসাব", href: "/zakat", icon: "💰", mobileOnly: true },
-  { label: "বয়ান", href: "/lectures", icon: "🎙️", mobileOnly: true },
+  { label: "অডিও-ভিডিও", href: "/lectures", icon: "🎙️", mobileOnly: true },
   { label: "অনুসন্ধান", href: "/search", icon: "🔎", mobileOnly: true },
 ] as const;
 
@@ -87,7 +87,7 @@ export const footerColumns = [
       { label: "নামাজের সময়", href: "/prayer-times" },
       { label: "দু'আ", href: "/dua" },
       { label: "যাকাত ক্যালকুলেশন", href: "/zakat" },
-      { label: "বয়ান", href: "/lectures" },
+      { label: "অডিও-ভিডিও", href: "/lectures" },
       { label: "আমার অ্যাকাউন্ট", href: "/account" },
     ],
   },
@@ -146,7 +146,7 @@ export const navGroups: NavGroup[] = [
         ],
       },
     ],
-    feature: { title: "বয়ান ও ভিডিও", body: "নির্ভরযোগ্য আলেমদের বয়ান, দরস ও হামদ-নাত।", href: "/lectures", cta: "বয়ান দেখুন" },
+    feature: { title: "অডিও-ভিডিও", body: "নির্ভরযোগ্য আলেমদের বয়ান, দরস ও হামদ-নাত।", href: "/lectures", cta: "বয়ান দেখুন" },
   },
   {
     label: "প্রশ্নোত্তর",
@@ -214,7 +214,7 @@ export const navGroups: NavGroup[] = [
         title: "হিসাব",
         links: [
           { label: "যাকাত ক্যালকুলেশন", href: "/zakat", description: "সহজে যাকাতের হিসাব", icon: "🧮" },
-          { label: "বয়ান", href: "/lectures", description: "অডিও ও ভিডিও", icon: "🎧" },
+          { label: "অডিও-ভিডিও", href: "/lectures", description: "বয়ান, দরস, হামদ ও নাত", icon: "🎧" },
         ],
       },
     ],

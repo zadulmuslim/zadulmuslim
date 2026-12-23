@@ -51,7 +51,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="hidden border-r bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="flex h-14 items-center border-b px-5">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-md bg-primary text-sm font-bold text-white" aria-hidden>যা</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/logo-mark.svg" alt="" width={32} height={32} className="size-8" />
             <span className="leading-tight">
               <span className="block text-[15px] font-bold">{siteConfig.nameBn}</span>
               <span className="block text-[11.5px] text-muted-foreground">অ্যাডমিন প্যানেল</span>

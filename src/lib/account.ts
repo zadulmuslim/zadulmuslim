@@ -13,7 +13,7 @@ export interface MyComment {
   post: { href: string; title: string; type: string } | null;
 }
 
-const TYPE_LABEL: Record<string, string> = { question: "প্রশ্নোত্তর", article: "প্রবন্ধ", hadith: "হাদীস", lecture: "বয়ান" };
+const TYPE_LABEL: Record<string, string> = { question: "প্রশ্নোত্তর", article: "প্রবন্ধ", hadith: "হাদীস", lecture: "অডিও-ভিডিও" };
 
 /** The member's own comments (with links to the posts) and activity counts. */
 export async function getMyActivity(userId: string): Promise<{ comments: MyComment[]; commentCount: number; reactionCount: number }> {

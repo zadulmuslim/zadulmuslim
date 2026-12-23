@@ -12,7 +12,7 @@ const TYPES = [
   { v: "hadith", label: "হাদীস", icon: ScrollText },
   { v: "qa", label: "প্রশ্নোত্তর", icon: MessageCircleQuestion },
   { v: "articles", label: "প্রবন্ধ", icon: FileText },
-  { v: "lectures", label: "বয়ান", icon: PlayCircle },
+  { v: "lectures", label: "অডিও-ভিডিও", icon: PlayCircle },
   { v: "books", label: "বই", icon: Library },
 ] as const;
 type T = (typeof TYPES)[number]["v"];

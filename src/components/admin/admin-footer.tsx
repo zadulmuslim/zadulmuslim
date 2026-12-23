@@ -15,7 +15,7 @@ interface Props {
 const CREATE = [
   { href: "/admin/questions/new", label: "নতুন প্রশ্নোত্তর", icon: MessageCircleQuestion },
   { href: "/admin/articles/new", label: "নতুন প্রবন্ধ", icon: FileText },
-  { href: "/admin/lectures/new", label: "নতুন বয়ান", icon: PlayCircle },
+  { href: "/admin/lectures/new", label: "নতুন অডিও-ভিডিও", icon: PlayCircle },
   { href: "/admin/books/new", label: "নতুন বই", icon: BookMarked },
 ];
 

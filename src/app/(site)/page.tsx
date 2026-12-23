@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { siteConfig, legalLinks } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { getHomepageData } from "@/lib/content";
-import { getDailyAyah, getHomeFeed } from "@/lib/home-feed";
-import { IdentityCard } from "@/components/home/feed/identity-card";
-import { Composer } from "@/components/home/feed/composer";
+import { getDailyAmal, getHomeFeed } from "@/lib/home-feed";
 import { FeedCard } from "@/components/home/feed/feed-card";
-import { TodayCard } from "@/components/home/feed/today-card";
-import { iconFor } from "@/components/layout/nav-icons";
+import { PrayerNow } from "@/components/home/prayer-now";
+import { DailyAmal } from "@/components/home/daily-amal";
+import { SearchTrigger } from "@/components/search/open-search";
+import { SectionIcon } from "@/components/layout/nav-icons";
 import { toBnDigits } from "@/lib/utils";
 
 /** Refreshed every 5 minutes and immediately when content is published. */
@@ -27,95 +27,148 @@ const jsonLd = {
 };
 
 const SECTIONS = [
-  { label: "কুরআন", href: "/quran" },
+  { label: "আল কুরআন", href: "/quran" },
   { label: "হাদীস", href: "/hadith" },
+  { label: "প্রশ্নোত্তর", href: "/qa" },
+  { label: "নামাজের সময়", href: "/prayer-times" },
+  { label: "দু'আ ও যিকির", href: "/dua" },
+  { label: "প্রবন্ধ", href: "/articles" },
+  { label: "অডিও-ভিডিও", href: "/lectures" },
   { label: "সীরাত", href: "/seerah" },
   { label: "জীবনী", href: "/biography" },
-  { label: "দু'আ", href: "/dua" },
-  { label: "বয়ান", href: "/lectures" },
   { label: "লাইব্রেরি", href: "/library" },
   { label: "যাকাত হিসাব", href: "/zakat" },
+  { label: "প্রশ্ন করুন", href: "/ask" },
+];
+
+const POPULAR = [
+  { label: "আয়াতুল কুরসী", href: "/quran/2#a-255" },
+  { label: "সূরা ইয়াসীন", href: "/quran/36" },
+  { label: "সকাল-সন্ধ্যার যিকির", href: "/dua" },
+  { label: "সূরা মুলক", href: "/quran/67" },
 ];
 
 export default async function HomePage() {
-  const [feed, ayah, data] = await Promise.all([getHomeFeed(14), getDailyAyah(), getHomepageData()]);
-  const topics = (data?.questionCategories ?? []).slice(0, 8);
+  const [feed, amal, data] = await Promise.all([getHomeFeed(10), getDailyAmal(), getHomepageData()]);
   const stats = data?.stats;
+  const topics = (data?.questionCategories ?? []).slice(0, 10);
+  const figures = [
+    { n: 6236, label: "আয়াত, অনুবাদসহ" },
+    { n: 1925, label: "সহীহ ও হাসান হাদীস" },
+    { n: stats?.questions ?? 0, label: "প্রশ্নের উত্তর" },
+    { n: stats?.articles ?? 0, label: "প্রবন্ধ" },
+  ];
 
   return (
-    <div className="edge-mobile mx-auto max-w-6xl px-0 py-2 sm:px-4 sm:py-4 md:py-6">
+    <div className="pb-4">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 className="sr-only">{siteConfig.nameBn}: {siteConfig.tagline}</h1>
 
-      <div className="grid gap-4 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)_300px] xl:gap-6">
-        {/* Left rail */}
-        <aside className="hidden space-y-3 md:block">
-          <IdentityCard />
-          <nav aria-labelledby="sections-title" className="surface py-2">
-            <h2 id="sections-title" className="px-4 pb-1 pt-1 text-xs font-semibold text-muted-foreground">বিভাগ</h2>
-            <ul>
-              {SECTIONS.map((s) => {
-                const Icon = iconFor(s.href);
-                return (
-                  <li key={s.href}>
-                    <Link href={s.href} className="flex items-center gap-2.5 px-4 py-1.5 text-sm font-medium hover:bg-muted">
-                      <Icon className="size-4 text-muted-foreground" aria-hidden />{s.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+      {/* Hero */}
+      <section className="cover-band relative">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 pb-8 pt-7 sm:pb-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-10 lg:pb-14 lg:pt-14">
+          <div className="text-white">
+            <p className="text-sm font-medium text-[#f3cf8c]">{siteConfig.nameBn}</p>
+            <h1 className="mt-2 text-[28px] font-bold leading-[1.35] sm:text-4xl lg:text-[44px] lg:leading-[1.3]">{siteConfig.tagline}</h1>
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base">
+              কুরআন, সহীহ হাদীস, আলেমদের উত্তর দেওয়া মাসআলা ও প্রবন্ধ, এক জায়গায়, নির্ভরযোগ্য সূত্রসহ।
+            </p>
+            <SearchTrigger
+              placeholder="আয়াত, হাদীস, মাসআলা খুঁজুন"
+              className="mt-5 flex h-12 max-w-xl cursor-text items-center rounded-full bg-white p-1 shadow-lg outline-none ring-white/40 focus-visible:ring-4"
+            />
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+              <span className="text-white/70">জনপ্রিয়:</span>
+              {POPULAR.map((p) => (
+                <Link key={p.href} href={p.href} className="rounded-full bg-white/10 px-3 py-1 text-white ring-1 ring-white/20 hover:bg-white/20">{p.label}</Link>
+              ))}
+            </p>
+          </div>
+          <PrayerNow />
+        </div>
+      </section>
+
+      {/* Sections */}
+      <section aria-labelledby="sections-title" className="mx-auto max-w-6xl px-0 sm:px-4">
+        <div className="surface relative -mt-4 rounded-none border-x-0 px-3 py-5 sm:-mt-6 sm:rounded-2xl sm:border-x sm:px-6">
+          <h2 id="sections-title" className="mb-4 px-1 text-xl font-bold text-[#0d3550]">বিভাগসমূহ</h2>
+          <ul className="grid grid-cols-4 gap-x-1 gap-y-4 sm:grid-cols-6 sm:gap-3">
+            {SECTIONS.map((s) => (
+              <li key={s.href}>
+                <Link href={s.href} className="group flex flex-col items-center gap-2 rounded-xl px-1 py-2 text-center hover:bg-secondary">
+                  <span className="grid size-14 place-items-center rounded-2xl bg-[#f3f7fa] ring-1 ring-[#e3ebf1] transition-transform group-hover:-translate-y-0.5 sm:size-16">
+                    <SectionIcon href={s.href} className="size-9 sm:size-10" />
+                  </span>
+                  <span className="text-[12.5px] font-medium leading-tight sm:text-sm">{s.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div className="edge-mobile mx-auto mt-3 grid max-w-6xl gap-3 sm:mt-5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
+        <div className="min-w-0 space-y-3 sm:space-y-5">
+          <DailyAmal data={amal} />
+
+          {/* Latest */}
+          <section aria-labelledby="latest-title" className="space-y-2 sm:space-y-3">
+            <div className="flex items-center justify-between px-4 sm:px-1">
+              <h2 id="latest-title" className="text-xl font-bold text-[#0d3550]">সাম্প্রতিক প্রকাশনা</h2>
+              <Link href="/qa" className="text-sm font-semibold text-primary hover:underline">সব দেখুন</Link>
+            </div>
+            {feed.length ? (
+              feed.map((item) => <FeedCard key={`${item.kind}-${item.id}`} item={item} />)
+            ) : (
+              <p className="surface px-4 py-10 text-center text-sm text-muted-foreground">নতুন প্রশ্নোত্তর ও প্রবন্ধ শীঘ্রই প্রকাশিত হবে।</p>
+            )}
+            <div className="grid grid-cols-2 gap-3 px-3 sm:px-0">
+              <Link href="/qa" className="surface py-2.5 text-center text-sm font-semibold text-primary hover:bg-secondary">সব প্রশ্নোত্তর</Link>
+              <Link href="/articles" className="surface py-2.5 text-center text-sm font-semibold text-primary hover:bg-secondary">সব প্রবন্ধ</Link>
+            </div>
+          </section>
+        </div>
+
+        <aside className="space-y-3 sm:space-y-5">
+          {/* Ask */}
+          <section aria-labelledby="ask-title" className="surface overflow-hidden">
+            <div className="flex gap-3 px-4 pt-4 sm:px-5">
+              <SectionIcon href="/ask" className="size-12" />
+              <div>
+                <h2 id="ask-title" className="text-lg font-bold leading-snug text-[#0d3550]">আপনার প্রশ্ন আলেমগণকে করুন</h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">দলিলসহ উত্তর দেন অভিজ্ঞ আলেমগণ। চাইলে প্রশ্ন গোপন রাখতে পারবেন।</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 px-4 pb-4 pt-3 sm:px-5">
+              <Link href="/ask" className="rounded-full bg-primary py-2 text-center text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</Link>
+              <Link href="/qa" className="rounded-full border border-primary py-2 text-center text-sm font-semibold text-primary hover:bg-secondary">উত্তরগুলো দেখুন</Link>
+            </div>
+          </section>
+
+          {/* Figures */}
+          <section aria-labelledby="figures-title" className="surface px-4 py-4 sm:px-5">
+            <h2 id="figures-title" className="text-base font-bold text-[#0d3550]">যাদুল মুসলিমে এখন</h2>
+            <dl className="mt-3 grid grid-cols-2 gap-2">
+              {figures.map((f) => (
+                <div key={f.label} className="rounded-xl bg-[#f3f7fa] px-3 py-2.5">
+                  <dd className="text-xl font-bold tabular-nums text-primary">{toBnDigits(f.n)}</dd>
+                  <dt className="text-xs text-muted-foreground">{f.label}</dt>
+                </div>
+              ))}
+            </dl>
+          </section>
+
           {topics.length > 0 && (
-            <nav aria-labelledby="topics-title" className="surface px-4 py-3">
-              <h2 id="topics-title" className="text-xs font-semibold text-muted-foreground">প্রশ্নের বিষয়</h2>
-              <ul className="mt-1.5 space-y-1 text-sm">
+            <nav aria-labelledby="topics-title" className="surface px-4 py-4 sm:px-5">
+              <h2 id="topics-title" className="text-base font-bold text-[#0d3550]">প্রশ্নের বিষয়</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {topics.map((t) => (
-                  <li key={t.slug}><Link href={`/qa?category=${t.slug}`} className="text-foreground/90 hover:text-primary hover:underline">{t.name_bn}</Link></li>
+                  <li key={t.slug}>
+                    <Link href={`/qa?category=${t.slug}`} className="block rounded-full border px-3 py-1 text-[13px] hover:border-primary hover:text-primary">{t.name_bn}</Link>
+                  </li>
                 ))}
               </ul>
-              <Link href="/qa" className="mt-2 inline-block text-sm font-semibold text-primary hover:underline">সব বিষয়</Link>
             </nav>
           )}
-        </aside>
-
-        {/* Feed */}
-        <section className="min-w-0 space-y-2 sm:space-y-3" aria-label="সাম্প্রতিক প্রশ্নোত্তর ও প্রবন্ধ">
-          <Composer />
-          <div className="lg:hidden"><TodayCard ayah={ayah} /></div>
-          <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground" role="presentation">
-            <span className="h-px flex-1 bg-input" />সাম্প্রতিক প্রকাশনা<span className="h-px flex-1 bg-input" />
-          </div>
-          {feed.length ? (
-            feed.map((item) => <FeedCard key={`${item.kind}-${item.id}`} item={item} />)
-          ) : (
-            <p className="surface px-4 py-10 text-center text-sm text-muted-foreground">নতুন প্রশ্নোত্তর ও প্রবন্ধ শীঘ্রই প্রকাশিত হবে।</p>
-          )}
-          <div className="grid grid-cols-2 gap-3 px-3 sm:px-0">
-            <Link href="/qa" className="surface py-2.5 text-center text-sm font-semibold text-primary hover:bg-secondary">সব প্রশ্নোত্তর</Link>
-            <Link href="/articles" className="surface py-2.5 text-center text-sm font-semibold text-primary hover:bg-secondary">সব প্রবন্ধ</Link>
-          </div>
-        </section>
-
-        {/* Right rail */}
-        <aside className="hidden space-y-3 lg:block">
-          <TodayCard ayah={ayah} />
-          {stats && (
-            <section aria-labelledby="stats-title" className="surface px-4 py-3">
-              <h2 id="stats-title" className="text-base font-semibold">যাদুল মুসলিমে এখন</h2>
-              <dl className="mt-2 grid grid-cols-2 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">উত্তর দেওয়া প্রশ্ন</dt><dd className="text-right font-semibold tabular-nums">{toBnDigits(stats.questions)}</dd>
-                <dt className="text-muted-foreground">প্রবন্ধ</dt><dd className="text-right font-semibold tabular-nums">{toBnDigits(stats.articles)}</dd>
-                <dt className="text-muted-foreground">হাদীস</dt><dd className="text-right font-semibold tabular-nums">{toBnDigits(1925)}</dd>
-                <dt className="text-muted-foreground">আয়াত (অনুবাদসহ)</dt><dd className="text-right font-semibold tabular-nums">{toBnDigits(6236)}</dd>
-              </dl>
-              <Link href="/ask" className="mt-3 block rounded-full border border-primary py-1.5 text-center text-sm font-semibold text-primary hover:bg-secondary">প্রশ্ন পাঠান</Link>
-            </section>
-          )}
-          <nav aria-label="সাইটের তথ্য" className="px-4 text-center text-xs leading-6 text-muted-foreground">
-            {legalLinks.map((l) => <Link key={l.href} href={l.href} className="mx-1.5 hover:text-primary hover:underline">{l.label}</Link>)}
-            <p className="mt-1">© {siteConfig.copyrightYear} {siteConfig.nameBn}</p>
-          </nav>
         </aside>
       </div>
     </div>

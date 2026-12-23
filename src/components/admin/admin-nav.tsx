@@ -8,7 +8,7 @@ const ITEMS = [
   { href: "/admin", label: "ড্যাশবোর্ড", icon: LayoutDashboard, exact: true },
   { href: "/admin/questions", label: "প্রশ্নোত্তর", icon: MessageCircleQuestion },
   { href: "/admin/articles", label: "প্রবন্ধ", icon: FileText },
-  { href: "/admin/lectures", label: "বয়ান", icon: PlayCircle },
+  { href: "/admin/lectures", label: "অডিও-ভিডিও", icon: PlayCircle },
   { href: "/admin/books", label: "লাইব্রেরি", icon: BookMarked },
   { href: "/admin/comments", label: "মন্তব্য", icon: MessagesSquare },
   { href: "/admin/messages", label: "বার্তা", icon: Inbox },
