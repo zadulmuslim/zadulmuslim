@@ -19,7 +19,7 @@ export function SurahList({ surahs }: { surahs: S[] }) {
   return (
     <div>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="flex h-11 flex-1 items-center gap-2 rounded-full border bg-card px-4 focus-within:ring-2 focus-within:ring-ring">
+        <label className="flex h-11 w-full shrink-0 items-center gap-2 rounded-full border bg-card px-4 focus-within:ring-2 focus-within:ring-ring sm:flex-1">
           <Search className="size-4 text-muted-foreground" aria-hidden />
           <span className="sr-only">সূরা খুঁজুন</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="সূরার নাম বা নম্বর লিখুন…" className="h-full min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
