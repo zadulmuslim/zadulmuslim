@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${siteConfig.nameBn} – ${siteConfig.name}`,
     short_name: siteConfig.nameBn,
-    description: siteConfig.description,
+    description: `${siteConfig.tagline} – ${siteConfig.description}`,
     lang: "bn",
     start_url: "/",
     display: "standalone",
