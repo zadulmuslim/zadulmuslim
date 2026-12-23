@@ -64,53 +64,60 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Hero */}
-      <section className="cover-band relative">
-        <div className="mx-auto max-w-6xl px-4 pb-10 pt-9 sm:pb-12 sm:pt-12 lg:pb-16 lg:pt-16">
-          <div className="mx-auto max-w-3xl text-center text-white">
-            <h1 className="text-[clamp(30px,8.6vw,58px)] font-bold leading-[1.3]">
+      <section className="hero-light border-b border-[#e1ecf3]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-8 pt-8 sm:pb-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-x-12 lg:gap-y-6 lg:pb-14 lg:pt-14">
+          <div className="text-center lg:col-start-1 lg:row-start-1 lg:self-end lg:text-left">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#dbe7ef] bg-white px-4 py-1.5 text-[13px] font-medium text-[#0d3550] shadow-sm">
+              <span className="size-2 rounded-full bg-[#2f9e6b]" aria-hidden />
+              নির্ভরযোগ্য সূত্রে ইসলামী জ্ঞান
+            </p>
+            <h1 className="mt-5 text-[clamp(32px,9vw,58px)] font-bold leading-[1.28] text-[#0d3550]">
               <span className="block">ইসলামী জ্ঞানের আলোয়</span>
-              <span className="block text-[#f3cf8c]">জীবনের পাথেয়</span>
+              <span className="relative inline-block text-primary">
+                জীবনের পাথেয়
+                <svg aria-hidden viewBox="0 0 200 12" preserveAspectRatio="none" className="absolute -bottom-1 left-0 h-2.5 w-full text-[#e6b740]">
+                  <path d="M3 8c50-6 140-7 194-2" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                </svg>
+              </span>
               <span className="sr-only">: {siteConfig.nameBn}</span>
             </h1>
-            <p className="mx-auto mt-3 max-w-xl text-[15px] sm:max-w-2xl leading-relaxed text-white/80 sm:text-[17px]">
-              কুরআন, সহীহ হাদীস, আলেমদের উত্তর দেওয়া মাসআলা ও প্রবন্ধ, এক জায়গায়, নির্ভরযোগ্য সূত্রসহ।
+            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-[17px] lg:mx-0">
+              কুরআন, সহীহ হাদীস, আলেমদের উত্তর দেওয়া মাসআলা ও প্রবন্ধ, নামাজের সময়, দু&apos;আ ও আরও অনেক কিছু, এক জায়গায়।
             </p>
+          </div>
+
+          <PrayerNow className="mx-auto w-full max-w-xl lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-center" />
+
+          <div className="mx-auto w-full max-w-xl lg:col-start-1 lg:row-start-2 lg:mx-0 lg:self-start">
             <SearchTrigger
-              placeholder="আয়াত, হাদীস, মাসআলা খুঁজুন"
-              className="mx-auto mt-6 flex h-12 max-w-xl cursor-text items-center rounded-full bg-white p-1 text-left shadow-lg outline-none ring-white/40 focus-visible:ring-4 sm:h-14"
+              placeholder="কুরআন, হাদীস বা যেকোনো বিষয় খুঁজুন"
+              className="flex h-14 cursor-text items-center rounded-full border border-[#dbe7ef] bg-white p-1.5 text-left shadow-[0_10px_30px_-18px_rgba(11,95,138,.5)] outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
             />
-            <div className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <p className="mx-auto flex w-max items-center gap-1 whitespace-nowrap text-[12.5px] sm:gap-2 sm:text-[13px]">
-                <span className="hidden text-white/70 sm:inline">জনপ্রিয়:</span>
+            <div className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+              <p className="mx-auto flex w-max items-center gap-1 whitespace-nowrap text-[12px] sm:gap-2 sm:text-[13px] lg:mx-0">
+                <span className="hidden text-muted-foreground sm:inline">জনপ্রিয়:</span>
                 {POPULAR.map((p) => (
-                  <Link key={p.href} href={p.href} className="rounded-full bg-white/10 px-2 py-1 text-white ring-1 ring-white/20 hover:bg-white/20 sm:px-3">{p.label}</Link>
+                  <Link key={p.href} href={p.href} className="rounded-full border border-[#dbe7ef] bg-white px-2 py-1 text-[#0d3550] hover:border-primary hover:text-primary sm:px-3">{p.label}</Link>
                 ))}
               </p>
             </div>
-          </div>
-          <div className="mx-auto mt-7 max-w-xl sm:mt-9">
-            <PrayerNow />
           </div>
         </div>
       </section>
 
       {/* Sections */}
-      <section aria-labelledby="sections-title" className="mx-auto max-w-6xl px-0 sm:px-4">
-        <div className="surface relative -mt-4 rounded-none border-x-0 px-3 py-5 sm:-mt-6 sm:rounded-2xl sm:border-x sm:px-6">
-          <h2 id="sections-title" className="sr-only">বিভাগসমূহ</h2>
-          <ul className="grid grid-cols-4 gap-x-1 gap-y-4 sm:grid-cols-6 sm:gap-3">
-            {SECTIONS.map((s) => (
-              <li key={s.href}>
-                <Link href={s.href} className="group flex flex-col items-center gap-2 rounded-xl px-1 py-2 text-center hover:bg-secondary">
-                  <span className="grid size-14 place-items-center rounded-2xl bg-[#f3f7fa] ring-1 ring-[#e3ebf1] transition-transform group-hover:-translate-y-0.5 sm:size-16">
-                    <SectionIcon href={s.href} className="size-9 sm:size-10" />
-                  </span>
-                  <span className="text-[12.5px] font-medium leading-tight sm:text-sm">{s.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section aria-labelledby="sections-title" className="mx-auto max-w-6xl px-3 pt-5 sm:px-4 sm:pt-7">
+        <h2 id="sections-title" className="sr-only">বিভাগসমূহ</h2>
+        <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6 lg:gap-4">
+          {SECTIONS.map((s) => (
+            <li key={s.href}>
+              <Link href={s.href} className="group flex h-full flex-col items-center gap-2.5 rounded-2xl border border-[#e1ebf2] bg-white px-2 pb-3.5 pt-4 text-center transition-shadow hover:border-primary/30 hover:shadow-[0_10px_28px_-18px_rgba(11,95,138,.55)]">
+                <SectionIcon href={s.href} className="size-12 transition-transform group-hover:scale-105 lg:size-14" />
+                <span className="text-[13.5px] font-semibold leading-tight text-[#0d3550] sm:text-[14.5px]">{s.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="edge-mobile mx-auto mt-3 grid max-w-6xl gap-3 sm:mt-5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
