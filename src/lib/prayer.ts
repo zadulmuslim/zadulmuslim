@@ -34,19 +34,33 @@ export interface DayTimes {
 }
 
 /** Calendar date (y, m, d) as it is in Bangladesh for a given instant. */
+/** Calculation methods offered in the location picker (adhan presets). */
+export type MethodKey = "karachi" | "mwl" | "ummalqura" | "dubai" | "qatar" | "kuwait" | "isna" | "singapore" | "turkey" | "egypt" | "moonsighting";
+const METHODS: Record<MethodKey, () => ReturnType<typeof CalculationMethod.Karachi>> = {
+  karachi: CalculationMethod.Karachi, mwl: CalculationMethod.MuslimWorldLeague, ummalqura: CalculationMethod.UmmAlQura,
+  dubai: CalculationMethod.Dubai, qatar: CalculationMethod.Qatar, kuwait: CalculationMethod.Kuwait, isna: CalculationMethod.NorthAmerica,
+  singapore: CalculationMethod.Singapore, turkey: CalculationMethod.Turkey, egypt: CalculationMethod.Egyptian, moonsighting: CalculationMethod.MoonsightingCommittee,
+};
+
+/** Calendar date [y, m, d] of an instant in a time zone. */
+export function ymdIn(d: Date, timeZone: string): [number, number, number] {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d).split("-");
+  return [Number(parts[0]), Number(parts[1]), Number(parts[2])];
+}
+
 export function dhakaYmd(d: Date): [number, number, number] {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d).split("-");
   return [Number(parts[0]), Number(parts[1]), Number(parts[2])];
 }
 
-export function computeDay(lat: number, lng: number, y: number, m: number, d: number): DayTimes {
+export function computeDay(lat: number, lng: number, y: number, m: number, d: number, method: MethodKey = "karachi"): DayTimes {
   const coords = new Coordinates(lat, lng);
-  const params = CalculationMethod.Karachi();
+  const params = METHODS[method]();
   params.madhab = Madhab.Hanafi;
   // adhan uses the date's calendar day; noon UTC avoids any timezone edge.
   const date = new Date(Date.UTC(y, m - 1, d, 6));
   const t = new PrayerTimes(coords, date, params);
-  const shafiParams = CalculationMethod.Karachi();
+  const shafiParams = METHODS[method]();
   shafiParams.madhab = Madhab.Shafi;
   const shafi = new PrayerTimes(coords, date, shafiParams);
   const next = new PrayerTimes(coords, new Date(Date.UTC(y, m - 1, d + 1, 6)), params);
