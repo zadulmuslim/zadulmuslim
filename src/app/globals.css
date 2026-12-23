@@ -29,7 +29,7 @@
 
   --brand-deep: #0d3550;      /* the few dark surfaces (admin, banners) */
   --brand-gold-soft: #f6ead2;
-  --nav-h: 4.25rem;
+  --nav-h: 4rem;
 }
 
 @theme inline {
