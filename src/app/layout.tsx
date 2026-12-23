@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/hind-siliguri/400.css";
-import "@fontsource/hind-siliguri/500.css";
-import "@fontsource/hind-siliguri/600.css";
-import "@fontsource/hind-siliguri/700.css";
+import "@fontsource/noto-serif-bengali/400.css";
+import "@fontsource/noto-serif-bengali/500.css";
+import "@fontsource/noto-serif-bengali/600.css";
+import "@fontsource/noto-serif-bengali/700.css";
 import "@fontsource/amiri/400.css";
 import "./globals.css";
 import { Suspense } from "react";

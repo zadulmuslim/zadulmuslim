@@ -1,5 +1,5 @@
 import {
-  BookOpen, BookOpenText, Calculator, Clock, HandHeart, Headphones, Home, Library, MessagesSquare, Moon, Newspaper, ScrollText, UserRound,
+  BookOpen, BookOpenText, Calculator, Clock, HandHeart, Headphones, Home, Library, MessagesSquare, Moon, Newspaper, ScrollText, Search, UserRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -17,6 +17,7 @@ export const SECTION_ICON: Record<string, LucideIcon> = {
   "/dua": HandHeart,
   "/prayer-times": Clock,
   "/zakat": Calculator,
+  "/search": Search,
 };
 
 export const iconFor = (href: string): LucideIcon => SECTION_ICON[href.split("?")[0]!] ?? BookOpenText;

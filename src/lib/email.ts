@@ -49,7 +49,7 @@ export function brandedEmail({ heading, paragraphs, button }: { heading: string;
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:22px auto;"><tr><td align="center" style="border-radius:999px;background:#e0a43a;"><a href="${esc(button.url)}" target="_blank" style="display:inline-block;padding:13px 30px;font-size:16px;font-weight:700;color:#0c3b5a;text-decoration:none;border-radius:999px;">${esc(button.label)}</a></td></tr></table>`
     : "";
   return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;background:#f8f5ee;font-family:'Hind Siliguri','Noto Sans Bengali',Arial,sans-serif;color:#1c2b36;">
+<body style="margin:0;background:#f8f5ee;font-family:'Noto Serif Bengali','Noto Sans Bengali',Georgia,serif;color:#1c2b36;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f5ee;"><tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
 <tr><td style="background:#0c3b5a;border-radius:16px 16px 0 0;border-bottom:4px solid #e0a43a;padding:20px 26px;">

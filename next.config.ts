@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
     // Profile photos go through a Server Action; they are compressed in the
     // browser first, this is just headroom above the 1 MB default.
     serverActions: { bodySizeLimit: "3mb" },
+    // Build-time rendering reads the local D1 copy; one page at a time avoids
+    // SQLITE_BUSY between Miniflare instances, and a retry covers the rest.
+    staticGenerationMaxConcurrency: 1,
+    staticGenerationRetryCount: 3,
+    cpus: 1,
   },
   images: {
     remotePatterns: r2Host ? [{ protocol: "https", hostname: r2Host }] : [],

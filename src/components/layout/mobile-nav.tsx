@@ -55,7 +55,7 @@ export function MobileNav() {
         aria-modal="true"
         aria-label="মেনু"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[88%] max-w-sm flex-col bg-background transition-[transform,visibility,box-shadow] duration-300 motion-reduce:transition-none",
+          "fixed inset-0 z-50 flex w-full flex-col bg-background transition-[transform,visibility,box-shadow] duration-300 motion-reduce:transition-none",
           open ? "visible translate-x-0 shadow-2xl" : "invisible -translate-x-full shadow-none",
         )}
       >
