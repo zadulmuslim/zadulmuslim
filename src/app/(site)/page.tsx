@@ -65,32 +65,39 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section className="cover-band relative">
-        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 pb-8 pt-7 sm:pb-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-10 lg:pb-14 lg:pt-14">
-          <div className="text-white">
-            <p className="text-sm font-medium text-[#f3cf8c]">{siteConfig.nameBn}</p>
-            <h1 className="mt-2 whitespace-nowrap text-[clamp(18px,5.3vw,42px)] font-bold leading-[1.35]">{siteConfig.tagline}</h1>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-9 sm:pb-12 sm:pt-12 lg:pb-16 lg:pt-16">
+          <div className="mx-auto max-w-3xl text-center text-white">
+            <h1 className="text-[clamp(30px,8.6vw,58px)] font-bold leading-[1.3]">
+              <span className="block">ইসলামী জ্ঞানের আলোয়</span>
+              <span className="block text-[#f3cf8c]">জীবনের পাথেয়</span>
+              <span className="sr-only">: {siteConfig.nameBn}</span>
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-[15px] sm:max-w-2xl leading-relaxed text-white/80 sm:text-[17px]">
               কুরআন, সহীহ হাদীস, আলেমদের উত্তর দেওয়া মাসআলা ও প্রবন্ধ, এক জায়গায়, নির্ভরযোগ্য সূত্রসহ।
             </p>
             <SearchTrigger
               placeholder="আয়াত, হাদীস, মাসআলা খুঁজুন"
-              className="mt-5 flex h-12 max-w-xl cursor-text items-center rounded-full bg-white p-1 shadow-lg outline-none ring-white/40 focus-visible:ring-4"
+              className="mx-auto mt-6 flex h-12 max-w-xl cursor-text items-center rounded-full bg-white p-1 text-left shadow-lg outline-none ring-white/40 focus-visible:ring-4 sm:h-14"
             />
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-              <span className="text-white/70">জনপ্রিয়:</span>
-              {POPULAR.map((p) => (
-                <Link key={p.href} href={p.href} className="rounded-full bg-white/10 px-3 py-1 text-white ring-1 ring-white/20 hover:bg-white/20">{p.label}</Link>
-              ))}
-            </p>
+            <div className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <p className="mx-auto flex w-max items-center gap-1 whitespace-nowrap text-[12.5px] sm:gap-2 sm:text-[13px]">
+                <span className="hidden text-white/70 sm:inline">জনপ্রিয়:</span>
+                {POPULAR.map((p) => (
+                  <Link key={p.href} href={p.href} className="rounded-full bg-white/10 px-2 py-1 text-white ring-1 ring-white/20 hover:bg-white/20 sm:px-3">{p.label}</Link>
+                ))}
+              </p>
+            </div>
           </div>
-          <PrayerNow />
+          <div className="mx-auto mt-7 max-w-xl sm:mt-9">
+            <PrayerNow />
+          </div>
         </div>
       </section>
 
       {/* Sections */}
       <section aria-labelledby="sections-title" className="mx-auto max-w-6xl px-0 sm:px-4">
         <div className="surface relative -mt-4 rounded-none border-x-0 px-3 py-5 sm:-mt-6 sm:rounded-2xl sm:border-x sm:px-6">
-          <h2 id="sections-title" className="mb-4 px-1 text-xl font-bold text-[#0d3550]">বিভাগসমূহ</h2>
+          <h2 id="sections-title" className="sr-only">বিভাগসমূহ</h2>
           <ul className="grid grid-cols-4 gap-x-1 gap-y-4 sm:grid-cols-6 sm:gap-3">
             {SECTIONS.map((s) => (
               <li key={s.href}>
