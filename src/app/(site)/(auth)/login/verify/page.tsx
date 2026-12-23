@@ -5,7 +5,6 @@ import { OtpForm } from "@/components/auth/otp-form";
 import { getSessionUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { maskEmail, OTP_TTL_MIN, pendingCode } from "@/lib/auth/otp";
-import { hasSupabaseAdmin } from "@/lib/env";
 import { signOut } from "@/app/actions/auth";
 
 export const metadata: Metadata = { title: "লগইন যাচাই", robots: { index: false } };
@@ -17,7 +16,7 @@ export default async function VerifyLoginPage({ searchParams }: { searchParams: 
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
   if (!user.needsOtp) redirect(next);
 
-  const pending = user.sessionId && hasSupabaseAdmin() ? await pendingCode(user.sessionId) : { active: false, waitSeconds: 0 };
+  const pending = user.sessionId && true ? await pendingCode(user.sessionId) : { active: false, waitSeconds: 0 };
   return (
     <AuthCard
       title="লগইন যাচাই করুন"

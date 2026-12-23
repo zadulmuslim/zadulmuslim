@@ -2,8 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import { roleAtLeast } from "@/lib/storage/categories";
 import { cleanBody, COMMENT_COLS, commentDTO, loadThread, TARGETS, targetExists, type TargetType } from "@/lib/comments";
 import { logActivity } from "@/lib/audit";
@@ -14,7 +13,7 @@ const err = (message: string, status = 400) => NextResponse.json({ error: messag
 
 /** GET /api/comments?type=article&id=… — the whole thread for one post. */
 export async function GET(req: NextRequest) {
-  if (!hasSupabaseAdmin()) return NextResponse.json({ comments: [], total: 0, viewer: null }, { headers: noStore });
+  if (!true) return NextResponse.json({ comments: [], total: 0, viewer: null }, { headers: noStore });
   const type = req.nextUrl.searchParams.get("type") as TargetType;
   const id = req.nextUrl.searchParams.get("id") ?? "";
   if (!TARGETS.includes(type) || !id || id.length > 64) return err("invalid target");
@@ -33,13 +32,13 @@ const action = z.discriminatedUnion("action", [
 
 /** POST /api/comments — create, edit, delete, react, report, moderate. */
 export async function POST(req: NextRequest) {
-  if (!hasSupabaseAdmin()) return err("মন্তব্য সাময়িকভাবে বন্ধ আছে।", 503);
+  if (!true) return err("মন্তব্য সাময়িকভাবে বন্ধ আছে।", 503);
   const user = await getSessionUser();
   if (!user) return err("মন্তব্য করতে লগইন করুন।", 401);
   const parsed = action.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return err(parsed.error.issues[0]?.message ?? "অনুরোধটি সঠিক নয়।");
   const a = parsed.data;
-  const db = createAdminClient();
+  const db = (await getDb());
   const isStaff = roleAtLeast(user.role, "editor");
 
   if (a.action === "create") {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/guards";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
 import { Pagination } from "@/components/admin/pagination";
 import { CommentModeration } from "@/components/admin/comment-moderation";
@@ -25,7 +25,7 @@ export default async function CommentsAdmin({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const f = FILTERS.some((x) => x.value === sp.f) ? sp.f! : "all";
   const page = Math.max(1, Number(sp.page) || 1);
-  const db = createAdminClient();
+  const db = (await getDb());
 
   const { data: reports } = await db.from("comment_reports").select("comment_id, reason").limit(2000);
   const reportMap = new Map<string, string[]>();

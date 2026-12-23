@@ -10,11 +10,12 @@ import { getSurahs, getSurahWithAyahs, splitBasmala } from "@/lib/quran";
 import { toBnDigits } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 
-export const revalidate = false;
-export const dynamicParams = false;
+// Rendered on first visit and cached (D1 is not reachable at build time).
+export const revalidate = 2592000;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return Array.from({ length: 114 }, (_, i) => ({ surah: String(i + 1) }));
+  return [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ surah: string }> }): Promise<Metadata> {
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ surah: st
 
 export default async function SurahPage({ params }: { params: Promise<{ surah: string }> }) {
   const n = Number((await params).surah);
+  if (!Number.isInteger(n) || n < 1 || n > 114) notFound();
   const [data, surahs] = await Promise.all([getSurahWithAyahs(n), getSurahs()]);
   if (!data) notFound();
   const { surah, ayahs } = data;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileAudio, FileText, FileVideo } from "lucide-react";
 import { getSessionUser } from "@/lib/auth/session";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { CATEGORY_RULES, MEDIA_CATEGORIES, roleAtLeast, isMediaCategory } from "@/lib/storage/categories";
 import { PageHeader } from "@/components/admin/page-header";
 import { Pagination } from "@/components/admin/pagination";
@@ -21,8 +21,8 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
   const user = await getSessionUser();
   const uploadable = MEDIA_CATEGORIES.filter((c) => roleAtLeast(user?.role, CATEGORY_RULES[c].minRole));
 
-  const supabase = await createClient();
-  let query = supabase
+  const db = await getDb();
+  let query = db
     .from("media")
     .select("id, category, visibility, public_url, mime_type, size_bytes, original_filename, created_at", { count: "exact" })
     .eq("status", "ready")

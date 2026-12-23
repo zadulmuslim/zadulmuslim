@@ -1,8 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/db";
 import { actionUser } from "@/lib/auth/action-guard";
 import { canAssign, canManageUser } from "@/lib/auth/permissions";
 import { logActivity } from "@/lib/audit";
@@ -10,7 +9,7 @@ import { ROLE_LABEL_BN, type UserRole } from "@/lib/storage/categories";
 import type { FormState } from "@/components/ui/form-message";
 
 async function targetOf(id: string) {
-  const { data } = await createAdminClient().from("profiles").select("id, role, display_name").eq("id", id).maybeSingle();
+  const { data } = await (await getDb()).from("profiles").select("id, role, display_name").eq("id", id).maybeSingle();
   return data;
 }
 
@@ -27,7 +26,7 @@ export async function setUserRole(_prev: FormState, formData: FormData): Promise
   }
 
   // The user's own session: the database trigger enforces the same rules.
-  const { error } = await (await createClient()).from("profiles").update({ role: parsed.data.role }).eq("id", parsed.data.id);
+  const { error } = await (await getDb()).from("profiles").update({ role: parsed.data.role }).eq("id", parsed.data.id);
   if (error) return { ok: false, message: "পরিবর্তন করা যায়নি।" };
 
   await logActivity(auth.user, {
@@ -52,16 +51,16 @@ export async function deleteUser(_prev: FormState, formData: FormData): Promise<
     return { ok: false, message: target.role === "admin" ? "অ্যাডমিনকে কেবল সুপার অ্যাডমিন মুছতে পারেন।" : "এই ব্যবহারকারীকে মোছার অনুমতি নেই।" };
   }
 
-  const admin = createAdminClient();
-  const { data: authUser } = await admin.auth.admin.getUserById(target.id);
-  const { error } = await admin.auth.admin.deleteUser(target.id);
+  const admin = (await getDb());
+  const { data: authUser } = await admin.from("users").select("email").eq("id", target.id).maybeSingle();
+  const { error } = await admin.from("users").delete().eq("id", target.id);
   if (error) return { ok: false, message: "মুছে ফেলা যায়নি।" };
 
   await logActivity(auth.user, {
     action: "user.delete",
     entity: "user",
     entityId: target.id,
-    summary: `${target.display_name ?? ""} (${authUser?.user?.email ?? "ইমেইল অজানা"}) মুছে ফেলা হয়েছে`,
+    summary: `${target.display_name ?? ""} (${authUser?.email ?? "ইমেইল অজানা"}) মুছে ফেলা হয়েছে`,
   });
   revalidatePath("/admin/users");
   revalidatePath("/admin");

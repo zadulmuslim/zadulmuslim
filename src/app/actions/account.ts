@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import type { FormState } from "@/components/ui/form-message";
 
@@ -28,8 +28,8 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message };
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("profiles").update(parsed.data).eq("id", user.id);
+  const db = await getDb();
+  const { error } = await db.from("profiles").update(parsed.data).eq("id", user.id);
   if (error) return { ok: false, message: "সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।" };
   revalidatePath("/account");
   return { ok: true, message: "প্রোফাইল সংরক্ষিত হয়েছে।" };

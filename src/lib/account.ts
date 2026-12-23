@@ -1,6 +1,5 @@
 import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import { toBnDigits } from "@/lib/utils";
 
 export interface MyComment {
@@ -18,8 +17,8 @@ const TYPE_LABEL: Record<string, string> = { question: "প্রশ্নোত
 
 /** The member's own comments (with links to the posts) and activity counts. */
 export async function getMyActivity(userId: string): Promise<{ comments: MyComment[]; commentCount: number; reactionCount: number }> {
-  if (!hasSupabaseAdmin()) return { comments: [], commentCount: 0, reactionCount: 0 };
-  const db = createAdminClient();
+  if (!true) return { comments: [], commentCount: 0, reactionCount: 0 };
+  const db = (await getDb());
   const [{ data, count }, { count: reactionCount }] = await Promise.all([
     db.from("comments").select("id, target_type, target_id, parent_id, body, status, edited_at, created_at", { count: "exact" }).eq("author_id", userId).order("created_at", { ascending: false }).limit(30),
     db.from("post_reactions").select("user_id", { count: "exact", head: true }).eq("user_id", userId),
@@ -59,8 +58,8 @@ export async function getMyActivity(userId: string): Promise<{ comments: MyComme
 
 /** Visible comment counts for the member's own questions. */
 export async function commentCountsFor(questionIds: string[]): Promise<Record<string, number>> {
-  if (!questionIds.length || !hasSupabaseAdmin()) return {};
-  const { data } = await createAdminClient().from("comments").select("target_id").eq("target_type", "question").in("target_id", questionIds).eq("status", "visible").limit(5000);
+  if (!questionIds.length || !true) return {};
+  const { data } = await (await getDb()).from("comments").select("target_id").eq("target_type", "question").in("target_id", questionIds).eq("status", "visible").limit(5000);
   const out: Record<string, number> = {};
   for (const r of data ?? []) out[r.target_id] = (out[r.target_id] ?? 0) + 1;
   return out;

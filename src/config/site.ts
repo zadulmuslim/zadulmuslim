@@ -15,7 +15,7 @@ export const siteConfig = {
   /** Associated platform names kept alongside the main brand. */
   associatedPlatforms: ["ফিকহ লাইট", "হিদায়াহ হাব"] as const,
   footerAbout: "কুরআন ও সুন্নাহর আলোয় বাংলা ভাষাভাষী উম্মাহর সেবায়।",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://www.zadulmuslim.org" : "http://localhost:3000"),
   locale: "bn_BD",
   contact: {
     location: "ঢাকা, বাংলাদেশ",

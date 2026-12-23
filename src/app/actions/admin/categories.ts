@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { actionUser } from "@/lib/auth/action-guard";
 import { logActivity } from "@/lib/audit";
 import { slugify } from "@/lib/format";
@@ -34,18 +34,18 @@ export async function saveCategory(_prev: FormState, formData: FormData): Promis
 
   // ASCII slugs keep URLs short (?category=fiqh); fall back to a Bengali slug.
   const slug = slugify(d.slug || d.name_bn) || `category-${Date.now()}`;
-  const supabase = await createClient();
+  const db = await getDb();
   const base = { name_bn: d.name_bn, slug, sort_order: d.sort_order };
   let error: { code?: string } | null = null;
   if (d.type === "article") {
     const row = { ...base, description_bn: d.description_bn || null };
     ({ error } = d.id
-      ? await supabase.from("article_categories").update(row).eq("id", d.id)
-      : await supabase.from("article_categories").insert(row));
+      ? await db.from("article_categories").update(row).eq("id", d.id)
+      : await db.from("article_categories").insert(row));
   } else {
     ({ error } = d.id
-      ? await supabase.from("question_categories").update(base).eq("id", d.id)
-      : await supabase.from("question_categories").insert(base));
+      ? await db.from("question_categories").update(base).eq("id", d.id)
+      : await db.from("question_categories").insert(base));
   }
   if (error) return { ok: false, message: error.code === "23505" ? "এই স্লাগ দিয়ে আগেই একটি বিষয় আছে।" : "সংরক্ষণ করা যায়নি।" };
 
@@ -64,10 +64,10 @@ export async function deleteCategory(formData: FormData): Promise<void> {
   if (!auth.user) throw new Error(auth.error);
   const type = z.enum(["question", "article"]).parse(formData.get("type"));
   const id = z.uuid().parse(formData.get("id"));
-  const supabase = await createClient();
-  const { data } = await supabase.from(TABLE[type]).select("name_bn").eq("id", id).maybeSingle();
+  const db = await getDb();
+  const { data } = await db.from(TABLE[type]).select("name_bn").eq("id", id).maybeSingle();
   // Posts in this category keep existing; their category becomes empty (FK on delete set null).
-  await supabase.from(TABLE[type]).delete().eq("id", id);
+  await db.from(TABLE[type]).delete().eq("id", id);
   await logActivity(auth.user, { action: "category.delete", entity: "category", entityId: id, summary: `বিষয় মুছে ফেলা হয়েছে: ${data?.name_bn ?? ""}` });
   revalidate();
 }

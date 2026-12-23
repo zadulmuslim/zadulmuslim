@@ -1,5 +1,7 @@
 # File storage — Cloudflare R2
 
+> **Note (Dec 2026):** the site now runs on Cloudflare Workers + D1 + R2 bindings; Supabase and Vercel are gone. Where this page mentions them, [CLOUDFLARE.md](CLOUDFLARE.md) is the current reference.
+
 All files for Zadulmuslim live in **Cloudflare R2**. PostgreSQL stores only metadata in `public.media`.
 
 ## The abstraction

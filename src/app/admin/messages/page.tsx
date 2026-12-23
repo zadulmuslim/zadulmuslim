@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/guards";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
 import { Pagination } from "@/components/admin/pagination";
 import { MessageActions } from "@/components/admin/message-actions";
@@ -28,7 +28,7 @@ export default async function MessagesAdmin({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const f = FILTERS.some((x) => x.value === sp.f) ? sp.f! : "inbox";
   const page = Math.max(1, Number(sp.page) || 1);
-  const db = createAdminClient();
+  const db = (await getDb());
 
   let q = db.from("contact_messages").select("*", { count: "exact" }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   q = f === "inbox" ? q.in("status", ["new", "read"]) : q.eq("status", f);

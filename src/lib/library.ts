@@ -1,5 +1,5 @@
 import "server-only";
-import { publicDb } from "@/lib/supabase/public";
+import { getDb } from "@/lib/db";
 import { mediaRefs, type MediaRef } from "@/lib/media-lookup";
 import { youtubeId, youtubeThumb } from "@/lib/youtube";
 
@@ -9,7 +9,7 @@ export const KIND_LABEL: Record<LectureKind, string> = { video: "ভিডিও
 export interface LectureCard { id: string; slug: string; title: string; speaker: string | null; kind: LectureKind; duration_seconds: number | null; thumb: string | null; published_at: string | null }
 
 export async function listLectures(kind?: LectureKind, limit = 60): Promise<LectureCard[]> {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   let q = db.from("lectures").select("id, slug, title, speaker, kind, duration_seconds, external_video_url, thumbnail_media_id, published_at").eq("status", "published").order("published_at", { ascending: false }).limit(limit);
   if (kind) q = q.eq("kind", kind);
@@ -23,7 +23,7 @@ export async function listLectures(kind?: LectureKind, limit = 60): Promise<Lect
 }
 
 export async function getLecture(slug: string) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const { data: l } = await db.from("lectures").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
   if (!l) return null;
@@ -35,7 +35,7 @@ export async function getLecture(slug: string) {
 export interface BookCard { id: string; slug: string; title: string; author_name: string | null; subject: string | null; cover: string | null }
 
 export async function listBooks(subject?: string): Promise<BookCard[]> {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   let q = db.from("books").select("id, slug, title, author_name, subject, cover_media_id").eq("status", "published").order("published_at", { ascending: false }).limit(300);
   if (subject) q = q.eq("subject", subject);
@@ -46,14 +46,14 @@ export async function listBooks(subject?: string): Promise<BookCard[]> {
 }
 
 export async function bookSubjects(): Promise<string[]> {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("books").select("subject").eq("status", "published").not("subject", "is", null).limit(1000);
   return [...new Set((data ?? []).map((b) => b.subject!))].sort();
 }
 
 export async function getBook(slug: string) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const { data: b } = await db.from("books").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
   if (!b) return null;

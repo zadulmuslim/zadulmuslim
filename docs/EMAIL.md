@@ -1,5 +1,7 @@
 # Auth emails — যাদুল মুসলিম branding
 
+> **Note (Dec 2026):** the site now runs on Cloudflare Workers + D1 + R2 bindings; Supabase and Vercel are gone. Where this page mentions them, [CLOUDFLARE.md](CLOUDFLARE.md) is the current reference.
+
 Branded Bengali templates live in `supabase/templates/`. Subjects are in `supabase/templates/subjects.txt`.
 
 | Supabase template | File | Link type |

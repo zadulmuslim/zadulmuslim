@@ -1,13 +1,13 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/db";
 import { brandedEmail, emailConfigured, sendEmail } from "@/lib/email";
 import { normalizeDigits, safeEqual, sign } from "./secret";
 
 /**
  * Two-step login for staff (editor, admin, super_admin): after the password,
- * a 6-digit code is emailed. The code is tied to the Supabase session; only
- * after it is entered does the database (app_role) grant staff powers.
+ * a 6-digit code is emailed. The code is tied to the login session; only
+ * after it is entered does getSessionUser() grant staff powers.
  */
 
 export const OTP_TTL_MIN = 10;
@@ -17,21 +17,11 @@ const MAX_ATTEMPTS = 5;
 
 const hash = (sessionId: string, code: string) => sign("login-otp", `${sessionId}:${code}`);
 
-/** session_id claim from a Supabase access token. */
-export function sessionIdFromAccessToken(token: string): string | null {
-  try {
-    const payload = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8"));
-    return typeof payload.session_id === "string" ? payload.session_id : null;
-  } catch {
-    return null;
-  }
-}
-
 /** Two-step login is on whenever email can be sent. */
 export const staffOtpEnabled = () => emailConfigured();
 
 export async function markSessionVerified(sessionId: string, userId: string): Promise<boolean> {
-  const db = createAdminClient();
+  const db = (await getDb());
   const { error } = await db.from("staff_sessions").upsert({ session_id: sessionId, user_id: userId });
   await db.from("login_otps").delete().eq("session_id", sessionId);
   if (error) console.error("[otp] verify session", error.message);
@@ -39,7 +29,7 @@ export async function markSessionVerified(sessionId: string, userId: string): Pr
 }
 
 export async function pendingCode(sessionId: string): Promise<{ active: boolean; waitSeconds: number }> {
-  const { data } = await createAdminClient().from("login_otps").select("expires_at, last_sent_at").eq("session_id", sessionId).maybeSingle();
+  const { data } = await (await getDb()).from("login_otps").select("expires_at, last_sent_at").eq("session_id", sessionId).maybeSingle();
   if (!data || new Date(data.expires_at).getTime() < Date.now()) return { active: false, waitSeconds: 0 };
   const wait = RESEND_COOLDOWN_S - Math.floor((Date.now() - new Date(data.last_sent_at).getTime()) / 1000);
   return { active: true, waitSeconds: Math.max(0, wait) };
@@ -48,7 +38,7 @@ export async function pendingCode(sessionId: string): Promise<{ active: boolean;
 export type SendResult = { ok: true } | { ok: false; message: string };
 
 export async function sendLoginCode(u: { sessionId: string; userId: string; email: string; name?: string | null }): Promise<SendResult> {
-  const db = createAdminClient();
+  const db = (await getDb());
   const { data: existing } = await db.from("login_otps").select("sends, last_sent_at, expires_at").eq("session_id", u.sessionId).maybeSingle();
   const live = existing && new Date(existing.expires_at).getTime() > Date.now();
   if (live) {
@@ -94,7 +84,7 @@ export async function sendLoginCode(u: { sessionId: string; userId: string; emai
 export type VerifyResult = "ok" | "invalid" | "expired" | "locked";
 
 export async function checkLoginCode(sessionId: string, userId: string, input: string): Promise<VerifyResult> {
-  const db = createAdminClient();
+  const db = (await getDb());
   const code = normalizeDigits(input);
   const { data: row } = await db.from("login_otps").select("code_hash, expires_at, attempts, user_id").eq("session_id", sessionId).maybeSingle();
   if (!row || row.user_id !== userId || new Date(row.expires_at).getTime() < Date.now()) return "expired";

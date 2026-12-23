@@ -1,36 +1,33 @@
 import "server-only";
-import {
-  DeleteObjectCommand,
-  GetObjectCommand,
-  HeadObjectCommand,
-  PutObjectCommand,
-  S3Client,
-  S3ServiceException,
-} from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { r2Env } from "@/lib/env";
+import { safeEqual, sign } from "@/lib/auth/secret";
 import type { MediaVisibility } from "./categories";
 
 /**
- * Low-level Cloudflare R2 adapter (S3-compatible API).
- * Only this file talks to R2 directly; everything else goes through
- * `media-service.ts`. Credentials never leave the server.
+ * Cloudflare R2 through Worker bindings (no access keys).
+ * Only this file talks to R2; everything else goes through `media-service.ts`.
+ *
+ * Browser uploads and private downloads go through short-lived, HMAC-signed
+ * URLs on our own domain (/api/r2/put, /api/r2/get) that stream to/from the
+ * bucket — the same guarantees as S3 presigned URLs: fixed key, type and size.
  */
 
-let client: S3Client | null = null;
+interface R2ObjectLike { size: number; httpMetadata?: { contentType?: string }; body?: ReadableStream; arrayBuffer(): Promise<ArrayBuffer> }
+interface R2BucketLike {
+  put(key: string, value: ReadableStream | ArrayBuffer | Uint8Array | string, opts?: { httpMetadata?: Record<string, string>; customMetadata?: Record<string, string> }): Promise<unknown>;
+  get(key: string, opts?: { range?: { offset: number; length: number } }): Promise<(R2ObjectLike & { body: ReadableStream }) | null>;
+  head(key: string): Promise<R2ObjectLike | null>;
+  delete(key: string): Promise<void>;
+}
 
-function r2(): S3Client {
-  if (client) return client;
-  const env = r2Env();
-  client = new S3Client({
-    region: "auto",
-    endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-    credentials: { accessKeyId: env.R2_ACCESS_KEY_ID, secretAccessKey: env.R2_SECRET_ACCESS_KEY },
-    // R2 does not support the SDK's default CRC32 checksums on presigned PUTs.
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    responseChecksumValidation: "WHEN_REQUIRED",
-  });
-  return client;
+async function bucket(name: string): Promise<R2BucketLike> {
+  const { env } = await getCloudflareContext({ async: true });
+  const e = env as Record<string, unknown>;
+  const cfg = r2Env();
+  const binding = name === cfg.R2_PRIVATE_BUCKET_NAME ? e.PRIVATE_BUCKET : name === cfg.R2_BUCKET_NAME ? e.MEDIA_BUCKET : null;
+  if (!binding) throw new Error(`No R2 binding for bucket ${name}`);
+  return binding as R2BucketLike;
 }
 
 /** Which bucket holds an object of the given visibility. */
@@ -47,92 +44,65 @@ export function publicUrlFor(key: string): string {
   return `${base}/${key.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-export async function putObject(params: {
-  bucket: string;
-  key: string;
-  body: Uint8Array;
-  contentType: string;
-  cacheControl?: string;
-  metadata?: Record<string, string>;
-}): Promise<void> {
-  await r2().send(
-    new PutObjectCommand({
-      Bucket: params.bucket,
-      Key: params.key,
-      Body: params.body,
-      ContentType: params.contentType,
-      ContentLength: params.body.byteLength,
-      CacheControl: params.cacheControl,
-      Metadata: params.metadata,
-    }),
-  );
+export async function putObject(params: { bucket: string; key: string; body: Uint8Array; contentType: string; cacheControl?: string; metadata?: Record<string, string> }): Promise<void> {
+  await (await bucket(params.bucket)).put(params.key, params.body, {
+    httpMetadata: { contentType: params.contentType, ...(params.cacheControl ? { cacheControl: params.cacheControl } : {}) },
+    customMetadata: params.metadata,
+  });
 }
 
-/**
- * Presigned PUT so the browser uploads straight to R2 (avoids Vercel's
- * ~4.5 MB request-body limit). Content-Type and Content-Length are part of
- * the signature, so the client cannot swap the type or exceed the size.
- */
-export async function presignPut(params: {
-  bucket: string;
-  key: string;
-  contentType: string;
-  contentLength: number;
-  cacheControl?: string;
-  expiresIn?: number;
-}): Promise<{ url: string; headers: Record<string, string>; expiresIn: number }> {
+// ── Signed upload/download URLs ──
+export interface SignedPut { b: string; k: string; t: string; l: number; c: string; e: number }
+export interface SignedGet { b: string; k: string; d: string; e: number }
+
+const putPayload = (p: SignedPut) => [p.b, p.k, p.t, p.l, p.c, p.e].join("\n");
+const getPayload = (p: SignedGet) => [p.b, p.k, p.d, p.e].join("\n");
+
+export async function presignPut(params: { bucket: string; key: string; contentType: string; contentLength: number; cacheControl?: string; expiresIn?: number }): Promise<{ url: string; headers: Record<string, string>; expiresIn: number }> {
   const expiresIn = params.expiresIn ?? 600;
-  const url = await getSignedUrl(
-    r2(),
-    new PutObjectCommand({
-      Bucket: params.bucket,
-      Key: params.key,
-      ContentType: params.contentType,
-      ContentLength: params.contentLength,
-      CacheControl: params.cacheControl,
-    }),
-    { expiresIn, signableHeaders: new Set(["content-type", "content-length"]) },
-  );
-  const headers: Record<string, string> = { "Content-Type": params.contentType };
-  if (params.cacheControl) headers["Cache-Control"] = params.cacheControl;
-  return { url, headers, expiresIn };
+  const p: SignedPut = { b: params.bucket, k: params.key, t: params.contentType, l: params.contentLength, c: params.cacheControl ?? "", e: Math.floor(Date.now() / 1000) + expiresIn };
+  const q = new URLSearchParams({ b: p.b, k: p.k, t: p.t, l: String(p.l), c: p.c, e: String(p.e), s: sign("r2-put", putPayload(p)) });
+  return { url: `/api/r2/put?${q}`, headers: { "Content-Type": params.contentType }, expiresIn };
 }
 
-/** Short-lived signed GET for private / restricted downloads. */
-export async function presignGet(params: {
-  bucket: string;
-  key: string;
-  expiresIn?: number;
-  contentDisposition?: string;
-}): Promise<string> {
-  return getSignedUrl(
-    r2(),
-    new GetObjectCommand({
-      Bucket: params.bucket,
-      Key: params.key,
-      ResponseContentDisposition: params.contentDisposition,
-    }),
-    { expiresIn: params.expiresIn ?? 300 },
-  );
+export async function presignGet(params: { bucket: string; key: string; expiresIn?: number; contentDisposition?: string }): Promise<string> {
+  const p: SignedGet = { b: params.bucket, k: params.key, d: params.contentDisposition ?? "", e: Math.floor(Date.now() / 1000) + (params.expiresIn ?? 300) };
+  const q = new URLSearchParams({ b: p.b, k: p.k, d: p.d, e: String(p.e), s: sign("r2-get", getPayload(p)) });
+  return `/api/r2/get?${q}`;
 }
 
-export async function headObject(bucket: string, key: string): Promise<{ size: number; contentType: string | undefined } | null> {
-  try {
-    const res = await r2().send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
-    return { size: res.ContentLength ?? 0, contentType: res.ContentType };
-  } catch (err) {
-    if (err instanceof S3ServiceException && (err.$metadata.httpStatusCode === 404 || err.name === "NotFound")) return null;
-    throw err;
-  }
+export function verifySignedPut(q: URLSearchParams): SignedPut | null {
+  const p: SignedPut = { b: q.get("b") ?? "", k: q.get("k") ?? "", t: q.get("t") ?? "", l: Number(q.get("l")), c: q.get("c") ?? "", e: Number(q.get("e")) };
+  if (!p.b || !p.k || !Number.isFinite(p.l) || p.e < Date.now() / 1000) return null;
+  return safeEqual(q.get("s") ?? "", sign("r2-put", putPayload(p))) ? p : null;
+}
+
+export function verifySignedGet(q: URLSearchParams): SignedGet | null {
+  const p: SignedGet = { b: q.get("b") ?? "", k: q.get("k") ?? "", d: q.get("d") ?? "", e: Number(q.get("e")) };
+  if (!p.b || !p.k || p.e < Date.now() / 1000) return null;
+  return safeEqual(q.get("s") ?? "", sign("r2-get", getPayload(p))) ? p : null;
+}
+
+/** Streams a request body into the bucket (used by /api/r2/put). */
+export async function putStream(p: SignedPut, body: ReadableStream): Promise<void> {
+  await (await bucket(p.b)).put(p.k, body, { httpMetadata: { contentType: p.t, ...(p.c ? { cacheControl: p.c } : {}) } });
+}
+
+export async function getStream(bucketName: string, key: string) {
+  return (await bucket(bucketName)).get(key);
+}
+
+export async function headObject(bucketName: string, key: string): Promise<{ size: number; contentType: string | undefined } | null> {
+  const obj = await (await bucket(bucketName)).head(key);
+  return obj ? { size: obj.size, contentType: obj.httpMetadata?.contentType } : null;
 }
 
 /** First `bytes` bytes of an object (for magic-byte verification). */
-export async function readObjectHead(bucket: string, key: string, bytes = 64): Promise<Uint8Array> {
-  const res = await r2().send(new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=0-${bytes - 1}` }));
-  return res.Body ? await res.Body.transformToByteArray() : new Uint8Array();
+export async function readObjectHead(bucketName: string, key: string, bytes = 64): Promise<Uint8Array> {
+  const obj = await (await bucket(bucketName)).get(key, { range: { offset: 0, length: bytes } });
+  return obj ? new Uint8Array(await obj.arrayBuffer()) : new Uint8Array();
 }
 
-export async function deleteObject(bucket: string, key: string): Promise<void> {
-  // S3 semantics: deleting a missing key succeeds, so this is idempotent.
-  await r2().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+export async function deleteObject(bucketName: string, key: string): Promise<void> {
+  await (await bucket(bucketName)).delete(key);
 }

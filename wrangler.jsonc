@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zadulmuslim",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "zadulmuslim", "database_id": "dbd1c065-3224-485f-a229-d943bf0c0e17", "migrations_dir": "migrations" },
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "zadulmuslim", "database_id": "dbd1c065-3224-485f-a229-d943bf0c0e17" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA_BUCKET", "bucket_name": "zadulmuslim-media" },
+    { "binding": "PRIVATE_BUCKET", "bucket_name": "zadulmuslim-private" },
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "zadulmuslim-cache" }
+  ],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "zadulmuslim" }],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://www.zadulmuslim.org",
+    "R2_BUCKET_NAME": "zadulmuslim-media",
+    "R2_PRIVATE_BUCKET_NAME": "zadulmuslim-private",
+    "R2_PUBLIC_URL": "https://media.zadulmuslim.org",
+    "EMAIL_FROM": "যাদুল মুসলিম <no-reply@zadulmuslim.org>",
+    "GOOGLE_AUTH_ENABLED": "true",
+    "GOOGLE_CLIENT_ID": "624640286850-3g8so2v9vcqv0d5o8kml50uahd5eefgn.apps.googleusercontent.com"
+  },
+  "triggers": { "crons": ["17 3 * * *"] }
+}

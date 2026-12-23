@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { actionUser } from "@/lib/auth/action-guard";
 import { slugify } from "@/lib/format";
 import { logActivity } from "@/lib/audit";
@@ -40,8 +40,8 @@ export async function saveArticle(_prev: FormState, formData: FormData): Promise
     return { ok: false, message: "প্রকাশ করার আগে প্রবন্ধের মূল লেখা দিন।", fieldErrors: { body: ["লেখা খুব ছোট।"] } };
   }
 
-  const supabase = await createClient();
-  const existing = d.id ? (await supabase.from("articles").select("published_at, author_id").eq("id", d.id).maybeSingle()).data : null;
+  const db = await getDb();
+  const existing = d.id ? (await db.from("articles").select("published_at, author_id").eq("id", d.id).maybeSingle()).data : null;
   if (d.id && !existing) return { ok: false, message: "প্রবন্ধটি পাওয়া যায়নি।" };
 
   const status = d.intent === "publish" ? "published" : d.intent === "archive" ? "archived" : "draft";
@@ -61,10 +61,10 @@ export async function saveArticle(_prev: FormState, formData: FormData): Promise
 
   let id = d.id;
   if (id) {
-    const { error } = await supabase.from("articles").update(row).eq("id", id);
+    const { error } = await db.from("articles").update(row).eq("id", id);
     if (error) return dbError(error);
   } else {
-    const { data, error } = await supabase.from("articles").insert(row).select("id").single();
+    const { data, error } = await db.from("articles").insert(row).select("id").single();
     if (error || !data) return dbError(error);
     id = data.id;
   }
@@ -72,7 +72,7 @@ export async function saveArticle(_prev: FormState, formData: FormData): Promise
   // Link inline images uploaded while editing (keeps the media ↔ article relation).
   const inline = d.inline_media_ids.split(",").filter((x) => z.uuid().safeParse(x).success);
   if (inline.length) {
-    await supabase.from("article_media").upsert(inline.map((media_id, position) => ({ article_id: id!, media_id, position })), { ignoreDuplicates: true });
+    await db.from("article_media").upsert(inline.map((media_id, position) => ({ article_id: id!, media_id, position })), { ignoreDuplicates: true });
   }
 
   await logActivity(auth.user, {
@@ -95,9 +95,9 @@ export async function deleteArticle(formData: FormData): Promise<void> {
   const auth = await actionUser("editor");
   if (!auth.user) throw new Error(auth.error);
   const id = z.uuid().parse(formData.get("id"));
-  const supabase = await createClient();
-  const { data: old } = await supabase.from("articles").select("title, slug").eq("id", id).maybeSingle();
-  await supabase.from("articles").delete().eq("id", id);
+  const db = await getDb();
+  const { data: old } = await db.from("articles").select("title, slug").eq("id", id).maybeSingle();
+  await db.from("articles").delete().eq("id", id);
   await logActivity(auth.user, { action: "article.delete", entity: "article", entityId: id, summary: `মুছে ফেলা হয়েছে: ${old?.title ?? ""}` });
   revalidatePath("/articles");
   revalidatePath("/");
@@ -120,30 +120,30 @@ export async function bulkArticles(_prev: FormState, formData: FormData): Promis
   if (!ids.length) return { ok: false, message: "কোনো প্রবন্ধ বাছাই করা হয়নি।" };
   if (!op.success) return { ok: false, message: "একটি কাজ বেছে নিন।" };
 
-  const supabase = await createClient();
+  const db = await getDb();
   let done = 0;
   let skipped = 0;
   if (op.data === "delete") {
-    const { count } = await supabase.from("articles").delete({ count: "exact" }).in("id", ids);
+    const { count } = await db.from("articles").delete({ count: "exact" }).in("id", ids);
     done = count ?? 0;
   } else if (op.data === "category") {
     const cat = z.uuid().safeParse(formData.get("category_id"));
     if (!cat.success) return { ok: false, message: "বিষয় বেছে নিন।" };
-    const { count } = await supabase.from("articles").update({ category_id: cat.data }, { count: "exact" }).in("id", ids);
+    const { count } = await db.from("articles").update({ category_id: cat.data }, { count: "exact" }).in("id", ids);
     done = count ?? 0;
   } else if (op.data === "publish") {
-    const { data: rows } = await supabase.from("articles").select("id, body, published_at").in("id", ids);
+    const { data: rows } = await db.from("articles").select("id, body, published_at").in("id", ids);
     const now = new Date().toISOString();
     for (const r of rows ?? []) {
       if (r.body.trim().length < 50) {
         skipped++;
         continue;
       }
-      await supabase.from("articles").update({ status: "published", published_at: r.published_at ?? now }).eq("id", r.id);
+      await db.from("articles").update({ status: "published", published_at: r.published_at ?? now }).eq("id", r.id);
       done++;
     }
   } else {
-    const { count } = await supabase.from("articles").update({ status: op.data === "archive" ? "archived" : "draft" }, { count: "exact" }).in("id", ids);
+    const { count } = await db.from("articles").update({ status: op.data === "archive" ? "archived" : "draft" }, { count: "exact" }).in("id", ids);
     done = count ?? 0;
   }
 

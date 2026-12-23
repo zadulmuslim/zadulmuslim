@@ -70,9 +70,7 @@ export default function PrivacyPage() {
             <>
               <p>আমরা কোনো বিজ্ঞাপনদাতা বা তৃতীয় পক্ষের কাছে আপনার তথ্য বিক্রি বা হস্তান্তর করি না। সাইট চালাতে শুধু নিচের বিশ্বস্ত সেবাদাতারা আমাদের পক্ষে তথ্য প্রক্রিয়া করে:</p>
               <ul>
-                <li><strong>Supabase</strong> — ডাটাবেস ও লগইন ব্যবস্থা।</li>
-                <li><strong>Cloudflare R2</strong> — ছবি, অডিও ও বইয়ের ফাইল সংরক্ষণ।</li>
-                <li><strong>Vercel</strong> — ওয়েবসাইট হোস্টিং।</li>
+                <li><strong>Cloudflare</strong> — ওয়েবসাইট হোস্টিং, ডাটাবেস (D1) ও ফাইল সংরক্ষণ (R2)।</li>
                 <li><strong>Resend</strong> — ইমেইল পাঠানো।</li>
                 <li><strong>Google</strong> — শুধু আপনি Google দিয়ে লগইন করলে।</li>
               </ul>

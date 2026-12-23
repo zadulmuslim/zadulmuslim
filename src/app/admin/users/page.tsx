@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Search, ShieldCheck } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/guards";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import { assignableRoles, canManageUser } from "@/lib/auth/permissions";
 import { ROLE_LABEL_BN, type UserRole } from "@/lib/storage/categories";
 import { PageHeader } from "@/components/admin/page-header";
@@ -26,7 +25,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 100);
   const roleFilter = ROLE_FILTERS.some((r) => r.value === sp.role) ? sp.role! : "all";
 
-  if (!hasSupabaseAdmin()) {
+  if (!true) {
     return (
       <>
         <PageHeader title="ব্যবহারকারী ও ভূমিকা" />
@@ -35,10 +34,10 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
     );
   }
 
-  const admin = createAdminClient();
-  // Small sites: load up to 1,000 accounts and filter here (Auth has no search API).
-  const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  const users = list?.users ?? [];
+  const admin = (await getDb());
+  // Small sites: load up to 1,000 accounts and filter here.
+  const { data: list } = await admin.from("users").select("id, email, created_at, last_sign_in_at, email_verified_at").order("created_at", { ascending: false }).limit(1000);
+  const users = (list ?? []).map((u) => ({ ...u, email_confirmed_at: u.email_verified_at }));
   const { data: profiles } = await admin.from("profiles").select("id, display_name, role").in("id", users.map((u) => u.id));
   const byId = new Map((profiles ?? []).map((p) => [p.id, p]));
 

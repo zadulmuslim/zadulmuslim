@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/auth/session";
 import { deleteMedia, toPublicMedia, uploadFromServer, StorageError } from "@/lib/storage";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/db";
 import { ConfigError } from "@/lib/env";
 
 type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -23,7 +23,7 @@ export async function updateProfilePhoto(formData: FormData): Promise<ActionResu
     if (!(file instanceof File)) throw new StorageError("ফাইল পাওয়া যায়নি।");
     const media = await uploadFromServer(user, { category: "profile", file });
 
-    const admin = createAdminClient();
+    const admin = (await getDb());
     const { error: setErr } = await admin.from("profiles").update({ avatar_media_id: media.id }).eq("id", media.owner_id!);
     if (setErr) throw setErr;
 

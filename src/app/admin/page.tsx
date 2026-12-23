@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FilePlus2, MessageSquarePlus, Upload } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -11,20 +11,20 @@ import { emailConfigured } from "@/lib/email";
 
 export default async function AdminDashboard() {
   const user = await getSessionUser();
-  const supabase = await createClient();
+  const db = await getDb();
   const count = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
 
   const isAdmin = !!user && ["admin", "super_admin"].includes(user.role);
   const [pending, answered, published, drafts, media, members, recent, activity] = await Promise.all([
-    count(supabase.from("questions").select("id", { count: "exact", head: true }).eq("status", "pending")),
-    count(supabase.from("questions").select("id", { count: "exact", head: true }).eq("status", "answered")),
-    count(supabase.from("articles").select("id", { count: "exact", head: true }).eq("status", "published")),
-    count(supabase.from("articles").select("id", { count: "exact", head: true }).eq("status", "draft")),
-    count(supabase.from("media").select("id", { count: "exact", head: true }).eq("status", "ready")),
-    count(supabase.from("profiles").select("id", { count: "exact", head: true })),
-    supabase.from("questions").select("id, title, status, created_at").in("status", ["pending", "in_review"]).order("created_at", { ascending: true }).limit(6),
+    count(db.from("questions").select("id", { count: "exact", head: true }).eq("status", "pending")),
+    count(db.from("questions").select("id", { count: "exact", head: true }).eq("status", "answered")),
+    count(db.from("articles").select("id", { count: "exact", head: true }).eq("status", "published")),
+    count(db.from("articles").select("id", { count: "exact", head: true }).eq("status", "draft")),
+    count(db.from("media").select("id", { count: "exact", head: true }).eq("status", "ready")),
+    count(db.from("profiles").select("id", { count: "exact", head: true })),
+    db.from("questions").select("id, title, status, created_at").in("status", ["pending", "in_review"]).order("created_at", { ascending: true }).limit(6),
     isAdmin
-      ? supabase.from("audit_log").select("id, actor_name, summary, created_at").order("created_at", { ascending: false }).limit(6)
+      ? db.from("audit_log").select("id, actor_name, summary, created_at").order("created_at", { ascending: false }).limit(6)
       : Promise.resolve({ data: [] as { id: number; actor_name: string | null; summary: string | null; created_at: string }[] }),
   ]);
 

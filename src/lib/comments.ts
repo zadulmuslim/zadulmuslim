@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth/session";
 import { roleAtLeast } from "@/lib/storage/categories";
 
@@ -31,7 +31,7 @@ const MAX_LOAD = 1000;
 
 /** The target must exist and be publicly visible. */
 export async function targetExists(type: TargetType, id: string): Promise<boolean> {
-  const db = createAdminClient();
+  const db = (await getDb());
   switch (type) {
     case "question": {
       if (!z.uuid().safeParse(id).success) return false;
@@ -61,7 +61,7 @@ const COLS = "id, parent_id, author_id, body, status, edited_at, created_at";
 
 /** Display name, avatar and staff badge for a set of authors. */
 async function authorsOf(ids: string[]) {
-  const db = createAdminClient();
+  const db = (await getDb());
   const { data: profiles } = ids.length ? await db.from("profiles").select("id, display_name, role, avatar_media_id").in("id", ids) : { data: [] };
   const avatarIds = (profiles ?? []).map((p) => p.avatar_media_id).filter((x): x is string => Boolean(x));
   const { data: media } = avatarIds.length ? await db.from("media").select("id, public_url").in("id", avatarIds) : { data: [] };
@@ -89,7 +89,7 @@ function toDTO(c: Row, authors: Awaited<ReturnType<typeof authorsOf>>, viewerId:
 
 /** Whole thread (top-level comments and replies) for one post. */
 export async function loadThread(type: TargetType, id: string, viewer: SessionUser | null): Promise<ThreadDTO> {
-  const db = createAdminClient();
+  const db = (await getDb());
   const canModerate = Boolean(viewer && roleAtLeast(viewer.role, "editor"));
   let q = db.from("comments").select(COLS).eq("target_type", type).eq("target_id", id).order("created_at", { ascending: true }).limit(MAX_LOAD);
   if (!canModerate) q = q.eq("status", "visible");
@@ -111,7 +111,7 @@ export { COLS as COMMENT_COLS };
 
 /** Reaction counts for a post, and the viewer's own reaction. */
 export async function postReactions(type: TargetType, id: string, viewerId: string | null) {
-  const db = createAdminClient();
+  const db = (await getDb());
   const { data } = await db.from("post_reactions").select("user_id, kind").eq("target_type", type).eq("target_id", id).limit(20000);
   const counts: Partial<Record<Reaction, number>> = {};
   let mine: Reaction | null = null;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
 import { RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -14,8 +14,8 @@ export const metadata: Metadata = { title: "লাইব্রেরি" };
 
 export default async function AdminBooks({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
-  const supabase = await createClient();
-  const { data } = await supabase.from("books").select("id, title, slug, author_name, subject, status, updated_at").order("updated_at", { ascending: false }).limit(300);
+  const db = await getDb();
+  const { data } = await db.from("books").select("id, title, slug, author_name, subject, status, updated_at").order("updated_at", { ascending: false }).limit(300);
   return (
     <>
       <PageHeader title="লাইব্রেরি" description="বই যোগ করুন — প্রচ্ছদ ও PDF ফাইলসহ।" />

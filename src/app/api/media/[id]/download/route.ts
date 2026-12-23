@@ -13,7 +13,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ id: string 
     const id = uuidParam.parse((await ctx.params).id);
     const inline = new URL(request.url).searchParams.get("inline") === "1";
     const url = await getAccessUrl(await getSessionUser(), id, { download: !inline });
-    return NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "private, no-store" } });
+    return NextResponse.redirect(new URL(url, request.url), { status: 302, headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     return errorResponse(err);
   }

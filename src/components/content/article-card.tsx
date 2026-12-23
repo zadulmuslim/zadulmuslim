@@ -10,8 +10,8 @@ export interface ArticleCardData {
   author_name: string | null;
   reading_minutes: number | null;
   published_at: string | null;
-  article_categories: { name_bn: string; slug: string } | null;
-  media: { public_url: string | null; alt_text: string | null } | null;
+  article_categories?: { name_bn: string; slug: string } | null;
+  media?: { public_url: string | null; alt_text: string | null } | null;
 }
 
 export function ArticleCard({ a }: { a: ArticleCardData }) {

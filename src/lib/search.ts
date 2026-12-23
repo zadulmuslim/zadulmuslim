@@ -1,5 +1,5 @@
 import "server-only";
-import { publicDb } from "@/lib/supabase/public";
+import { getDb } from "@/lib/db";
 import { bnSearchVariants } from "@/lib/format";
 import { getSurahs } from "@/lib/quran";
 import { toBnDigits } from "@/lib/utils";
@@ -100,7 +100,7 @@ async function shortcuts(q: string): Promise<Shortcut[]> {
 const orIlike = (cols: string[], q: string) => bnSearchVariants(q).flatMap((v) => cols.map((c) => `${c}.ilike.%${v}%`)).join(",");
 
 async function searchType(type: SearchType, q: string, limit: number, offset: number): Promise<Group> {
-  const db = publicDb();
+  const db = (await getDb());
   const empty = { type, label: TYPE_LABEL[type], count: 0, hits: [] };
   if (!db) return empty;
   const range = [offset, offset + limit - 1] as const;

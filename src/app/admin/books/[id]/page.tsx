@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { deleteBook } from "@/app/actions/admin/library";
 import { PageHeader } from "@/components/admin/page-header";
 import { EditStatusBar } from "@/components/admin/edit-status-bar";
@@ -15,13 +15,13 @@ export default async function EditBook({ params, searchParams }: { params: Promi
   const { id } = await params;
   const { saved } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
-  const supabase = await createClient();
+  const db = await getDb();
   const [{ data: b }, { data: all }] = await Promise.all([
-    supabase.from("books").select("*").eq("id", id).maybeSingle(),
-    supabase.from("books").select("subject").not("subject", "is", null).limit(500),
+    db.from("books").select("*").eq("id", id).maybeSingle(),
+    db.from("books").select("subject").not("subject", "is", null).limit(500),
   ]);
   if (!b) notFound();
-  const m = await mediaRefs(supabase, [b.cover_media_id, b.file_media_id]);
+  const m = await mediaRefs(db, [b.cover_media_id, b.file_media_id]);
   return (
     <>
       <PageHeader title="বই সম্পাদনা" />

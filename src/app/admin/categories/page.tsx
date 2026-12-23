@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
 import { CategoryRow } from "@/components/admin/category-row";
 import { cn } from "@/lib/utils";
@@ -9,17 +9,17 @@ export const metadata: Metadata = { title: "বিষয় ব্যবস্�
 
 export default async function AdminCategories({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const type = (await searchParams).type === "article" ? "article" : "question";
-  const supabase = await createClient();
+  const db = await getDb();
 
   // Post counts come from a separate query: the questions table has column-level
   // grants (asker details are hidden), which breaks PostgREST's embedded count.
   const [cats, posts] = await Promise.all([
     type === "article"
-      ? supabase.from("article_categories").select("id, name_bn, slug, description_bn, sort_order").order("sort_order")
-      : supabase.from("question_categories").select("id, name_bn, slug, sort_order").order("sort_order"),
+      ? db.from("article_categories").select("id, name_bn, slug, description_bn, sort_order").order("sort_order")
+      : db.from("question_categories").select("id, name_bn, slug, sort_order").order("sort_order"),
     type === "article"
-      ? supabase.from("articles").select("category_id")
-      : supabase.from("questions").select("category_id"),
+      ? db.from("articles").select("category_id")
+      : db.from("questions").select("category_id"),
   ]);
   const counts = new Map<string, number>();
   for (const p of (posts.data ?? []) as { category_id: string | null }[]) {

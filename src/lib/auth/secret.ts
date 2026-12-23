@@ -3,11 +3,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
  * Server-side signing key for captchas and login codes.
- * Uses AUTH_SECRET when set, otherwise derives from the Supabase secret key,
- * so no extra configuration is required. Each purpose gets its own sub-key.
+ * Uses AUTH_SECRET (a Worker secret). Each purpose gets its own sub-key.
  */
 function rootSecret(): string | null {
-  return process.env.AUTH_SECRET || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || null;
+  return process.env.AUTH_SECRET || null;
 }
 
 export function hasSigningSecret(): boolean {

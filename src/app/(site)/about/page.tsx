@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, BookMarked, CheckCircle2, Clock, FileText, HandCoins, HeartHandshake, Library, MessageCircleQuestion, PlayCircle, ScrollText, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { PageHero } from "@/components/content/page-hero";
-import { publicDb } from "@/lib/supabase/public";
+import { getDb } from "@/lib/db";
 import { getSources } from "@/lib/quran";
 import { siteConfig } from "@/config/site";
 import { toBnDigits } from "@/lib/utils";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 async function counts() {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const head = { count: "exact" as const, head: true };
   const [ayahs, hadiths, qa, articles, lectures, books] = await Promise.all([

@@ -2,7 +2,7 @@ import type { UserRole } from "@/lib/storage/categories";
 
 /**
  * Role-management rules (mirrored in the database trigger guard_role_change):
- *  • super_admin is never granted or removed from the app (manual in Supabase).
+ *  • super_admin is never granted or removed from the app (manual SQL in the D1 console).
  *  • Only a super_admin can grant/remove admin, or delete an admin.
  *  • admin can switch member ↔ editor and delete members/editors.
  *  • Nobody can change or delete themselves here.
