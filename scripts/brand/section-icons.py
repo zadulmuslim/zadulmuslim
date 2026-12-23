@@ -31,7 +31,7 @@ ICONS = {
 <path d="M44 30l8 8-14 14-9 1 1-9z" fill="{CORAL}" {S}/><path d="M41 33l8 8" {S}/>''',
 "lectures": f'''<rect x="22" y="6" width="20" height="30" rx="10" fill="{BLUE}" {S}/><path d="M22 18h6M22 24h6M36 18h6M36 24h6" stroke="{SKY}" stroke-width="2" stroke-linecap="round"/>
 <path d="M15 28a17 17 0 0 0 34 0" {S}/><path d="M32 45v9M23 56h18" {S}/><circle cx="32" cy="14" r="2.5" fill="{GOLD}"/>''',
-"dua": f'''<g id="h" transform="translate(3.6 0) rotate(-13 22 58)">
+"dua": f'''<g id="h" transform="translate(4.4 -1) rotate(-6 22 58)">
 <path d="M17 58 13.5 44C11 41 7 36 4.6 32.4a2.4 2.4 0 0 1 3.9-2.7L12 34.5V17a2.2 2.2 0 0 1 4.4 0V13a2.2 2.2 0 0 1 4.4 0v1.5a2.2 2.2 0 0 1 4.4 0V19a2 2 0 0 1 4 0V40c0 7-1.5 11-2.2 18z" fill="#f7b98b" {S}/>
 <path d="M16.4 18v12M20.8 15v15M25.2 19.5V30" stroke="{INK}" stroke-width="1.4" stroke-linecap="round"/>
 <path d="M14.6 38.5c2.4 2.6 6 3.6 9.6 3" stroke="#e08e5c" stroke-width="1.6" stroke-linecap="round"/></g>
