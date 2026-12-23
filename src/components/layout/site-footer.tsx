@@ -65,8 +65,8 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t bg-muted/60">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-4 text-xs md:flex-row md:items-center md:justify-between">
-          <nav aria-label="নীতিমালা" className="flex flex-wrap gap-x-4 gap-y-1.5 md:order-2 md:items-center">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-5 text-center text-xs md:flex-row md:justify-between md:py-4 md:text-left">
+          <nav aria-label="নীতিমালা" className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 md:order-2 md:items-center">
             {legalLinks.map((l) => (
               <Link key={l.label} href={l.href} className="hover:text-primary hover:underline">{l.label}</Link>
             ))}
@@ -74,7 +74,7 @@ export function SiteFooter() {
           </nav>
           <div className="md:order-1">
             <p>© {siteConfig.copyrightYear} {siteConfig.nameBn}। সর্বস্বত্ব সংরক্ষিত।</p>
-            <p className="mt-0.5">
+            <p className="mt-1.5">
               Developed by{" "}
               <a href={developer.url} target="_blank" rel="noopener" className="font-semibold text-foreground hover:text-primary hover:underline">
                 {developer.name}

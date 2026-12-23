@@ -1,15 +1,14 @@
-import Link from "next/link";
-import { PenLine } from "lucide-react";
 import { Logo } from "./logo";
 import { PrimaryNav, BottomTabs } from "./primary-nav";
 import { MegaMenu } from "./mega-menu";
 import { MobileNav } from "./mobile-nav";
 import { HeaderSearch } from "./header-search";
 import { UserMenu } from "./user-menu";
+import { HeaderAction } from "./header-action";
 
 /**
  * Desktop: logo + search on the left, icon destinations on the right.
- * Phones: profile (opens the drawer) · search · ask, with a tab bar at the bottom.
+ * Phones: menu/profile, search, and login (guests) or ask (signed in), with a tab bar at the bottom.
  */
 export function SiteHeader() {
   return (
@@ -30,9 +29,7 @@ export function SiteHeader() {
             <span className="mx-1 h-8 w-px bg-border" aria-hidden />
             <UserMenu />
           </div>
-          <Link href="/ask" aria-label="প্রশ্ন করুন" className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden">
-            <PenLine className="size-5" />
-          </Link>
+          <HeaderAction />
         </div>
       </header>
       <BottomTabs />
