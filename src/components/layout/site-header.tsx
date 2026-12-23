@@ -15,6 +15,7 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-30 border-b bg-card print:static">
+        {/* "আরও" panel is positioned against this header (full width). */}
         <div className="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center gap-2 px-3 sm:px-4">
           <div className="lg:hidden">
             <MobileNav />

@@ -59,7 +59,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-sans: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-sans: "Noto Serif Bengali", "Noto Sans Bengali", Georgia, serif;
   --font-arabic: "Amiri", "Scheherazade New", serif;
   --font-quran: "Amiri Quran", "Amiri", "Scheherazade New", serif;
 }
@@ -69,7 +69,7 @@
   html { scroll-behavior: smooth; }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    line-height: 1.7;
+    line-height: 1.75;
   }
   /* Phones: room for the bottom tab bar. */
   @media (max-width: 1023px) {

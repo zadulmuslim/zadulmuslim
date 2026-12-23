@@ -54,6 +54,7 @@ export const quickLinks = [
   // Shown on phones only (fills the 3-column grid to four full rows).
   { label: "যাকাত হিসাব", href: "/zakat", icon: "💰", mobileOnly: true },
   { label: "বয়ান", href: "/lectures", icon: "🎙️", mobileOnly: true },
+  { label: "অনুসন্ধান", href: "/search", icon: "🔎", mobileOnly: true },
 ] as const;
 
 /** Footer link columns. */
