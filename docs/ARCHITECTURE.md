@@ -1,122 +1,89 @@
 # Zadulmuslim (যাদুল মুসলিম) – Architecture
 
-> **Note (Dec 2026):** the site now runs on Cloudflare Workers + D1 + R2 bindings; Supabase and Vercel are gone. Where this page mentions them, [CLOUDFLARE.md](CLOUDFLARE.md) is the current reference.
-
 > **ইলম, আমল ও সেবা – এক ঠিকানায়**
-> Associated platforms: ফিকহ লাইট · হিদায়াহ হাব
+> Associated platforms: ফিকহ লাইট, হিদায়াহ হাব
 
-## Stack (final)
+## Stack
+
+Only three services are used: **Cloudflare**, **Resend** and **GitHub**.
 
 | Layer | Technology | Responsibility |
 |---|---|---|
-| Framework | **Next.js 16** (App Router) + **TypeScript** | Pages, Route Handlers, Server Actions, `proxy.ts` |
-| UI | **Tailwind CSS v4** + **shadcn/ui** (new-york, lucide) | Bengali-first UI, brand tokens in `globals.css` |
-| Database | **Supabase PostgreSQL** | All relational data + file *metadata* |
-| Auth | **Supabase Auth** (`@supabase/ssr`) | Sessions in cookies, roles in `public.profiles` |
-| File storage | **Cloudflare R2** (S3-compatible API, AWS SDK v3) | Every binary file: images, PDFs, audio, video, assets |
-| Hosting | **Vercel** | App, cron (`vercel.json`) |
-| Source | **GitHub** | Repo, Vercel Git integration |
+| Framework | **Next.js 16** (App Router) + **TypeScript** | Pages, Route Handlers, Server Actions |
+| UI | **Tailwind CSS v4** + **shadcn/ui** (lucide icons), Noto Serif Bengali | Bengali-first UI, tokens in `globals.css` |
+| Hosting | **Cloudflare Workers** via `@opennextjs/cloudflare` | App, daily cron (`worker.ts`) |
+| Database | **Cloudflare D1** (`DB`) | All relational data, sessions, rate limits, page-cache tags |
+| Auth | Own auth on D1 (`src/lib/auth/core.ts`) | Passwords, sessions, Google sign-in, staff email codes |
+| Files | **Cloudflare R2** (bindings) | Every binary file; public files on `media.zadulmuslim.org` |
+| Page cache | R2 `zadulmuslim-cache` + D1 `revalidations` | Incremental static regeneration |
+| Email | **Resend** | Account emails, staff login codes, reader notifications |
+| Source & deploy | **GitHub** → Cloudflare Workers Builds | Every merge to `main` builds and deploys |
 
-Supabase's own file-storage product is **not** used anywhere. Binary data is never stored in PostgreSQL.
+Deployment, bindings and secrets: [CLOUDFLARE.md](CLOUDFLARE.md). Files: [STORAGE.md](STORAGE.md). Email and login security: [EMAIL.md](EMAIL.md).
 
 ## Request flow
 
 ```
-Browser ──► Vercel (Next.js)
-              ├─ proxy.ts ............ refreshes Supabase Auth session cookie
-              ├─ Server Components ... read content from Supabase (RLS applies)
+Browser ──► Cloudflare Worker (Next.js via OpenNext)
+              ├─ Server Components ... read D1 through src/lib/db (PostgREST-style builder)
+              ├─ cached pages ........ R2 incremental cache, invalidated with revalidatePath()
               ├─ /api/media/* ........ permission check → src/lib/storage → R2 + `media` table
-              └─ Server Actions ...... small privileged uploads (e.g. profile photo)
+              ├─ /api/r2/put|get ..... signed same-origin upload / private download
+              └─ Server Actions ...... forms, admin edits, small uploads
 
-Browser ──PUT (presigned)──► Cloudflare R2         (large uploads bypass Vercel)
-Browser ──GET──► media.<domain> (R2 custom domain) (public assets, CDN-cached)
-Browser ──GET──► /api/media/:id/download ─302─► signed R2 URL (private files)
+Browser ──GET──► media.zadulmuslim.org (R2 custom domain, CDN-cached public files)
+Worker cron (daily) ──► /api/cron/cleanup-media
 ```
 
 ## Branding
 
-All brand strings come from `src/config/site.ts`:
-
-- `nameBn` = **যাদুল মুসলিম** – every Bengali UI surface (header, footer, titles, OG `siteName`).
-- `name` = **Zadulmuslim** – package name, technical identifiers, `applicationName`, English metadata.
-- `tagline` = **ইলম, আমল ও সেবা – এক ঠিকানায়**.
-- `associatedPlatforms` = ফিকহ লাইট, হিদায়াহ হাব.
-
-`npm run check:brand` fails the build pipeline if the earlier working name or any Supabase file-storage call appears in source, config or docs.
+All brand strings come from `src/config/site.ts` (`nameBn`, `name`, `tagline`, `associatedPlatforms`).
+`npm run check:brand` fails if the earlier working name, or any reference to the old database or hosting services, appears in the repository.
 
 ## Directory map
 
 ```
 src/
   app/
-    layout.tsx                      global metadata / Open Graph
-    (site)/layout.tsx, page.tsx     public header/footer + homepage
-    (site)/(auth)/…                 login, signup, forgot/reset password
-    (site)/account                  profile name + photo
-    (site)/[section]/page.tsx       placeholders for কুরআন, হাদীস, প্রশ্নোত্তর …
-    auth/confirm                    email-link landing (verifyOtp / PKCE)
+    (site)/…                        public site: home feed, Quran, hadith, Q&A, articles, tools, account, auth pages
     admin/…                         admin panel (own layout, role-guarded)
     actions/                        Server Actions (auth, account, admin/*)
-    api/media/…                     storage endpoints (see STORAGE.md)
-    api/cron/cleanup-media          daily cleanup of abandoned uploads
-    actions/media.ts                Server Action example (profile photo)
-    robots.ts, sitemap.ts, manifest.ts, icon.svg
-  components/
-    ui/                             shadcn/ui primitives
-    admin/                          admin forms, Markdown editor, uploaders
-    auth/                           auth forms
-    content/markdown.tsx            safe Markdown renderer
-    layout/                         header, footer, logo, mobile nav
-    home/                           homepage sections from the approved design
+    api/                            media, r2, captcha, comments, reactions, search, me, cron
+    auth/confirm                    email-link landing (confirm, reset, email change)
+  components/                       ui/, layout/, home/feed/, admin/, auth/, content/, comments/ …
   config/site.ts                    brand + navigation
-  data/home.ts                      homepage content until it is served from Supabase
   lib/
-    env.ts                          validated server env (server-only)
-    storage/                        ★ storage abstraction (R2) – see STORAGE.md
-    supabase/                       server / browser / admin / proxy clients + DB types
-    auth/session.ts                 current user + role
-    auth/guards.ts                  requireUser / requireStaff / requireAdmin (pages)
-    auth/action-guard.ts            role check for Server Actions
-  proxy.ts                          Next 16 proxy (formerly middleware)
-supabase/
-  migrations/…_init.sql             schema, RLS, triggers
-  seed.sql                          article & question categories from the design
+    db/                             D1 query builder, schema metadata, row types
+    auth/                           sessions, guards, staff codes, permissions
+    storage/                        R2 storage service (see STORAGE.md)
+    home-feed.ts, content.ts, quran.ts, hadith.ts, search.ts …
+migrations/                         D1 schema and imported content (applied on deploy)
+worker.ts                           Worker entry: request handler + daily cron
+wrangler.jsonc                      bindings, variables, cron schedule
 ```
 
 ## Data model (summary)
 
-- `profiles` – 1:1 with `auth.users`, `role` = member | editor | admin (only admins change roles).
-- `media` – one row per R2 object: `bucket`, `object_key`, `public_url`, `mime_type`, `size_bytes`, `original_filename`, `visibility`, `status`, `owner_id`, `metadata`.
-- `articles` (+ `article_categories`, `article_media` for inline images) → `featured_media_id`.
-- `questions` (+ `question_categories`) – asker email hidden from public reads.
-- `lectures` → `thumbnail_media_id`, `video_media_id`, `audio_media_id` (or `external_video_url`).
-- `books` → `cover_media_id`, `file_media_id`.
-
-Content tables reference `media.id`, never raw URLs, so replacing a file updates every page that uses it. Deleting a media row sets those references to `NULL`.
+- `users` (email, password hash, Google id) and `sessions` (hashed tokens); `profiles` holds name, role and profile fields.
+- `media` – one row per R2 object (bucket, key, public URL, type, size, visibility, status, owner).
+- `articles` (+ `article_categories`), `questions` (+ `question_categories`), `lectures`, `books` reference `media.id`, never raw URLs.
+- `quran_surahs`, `quran_ayahs`, `hadiths`, `hadith_categories`, `hadith_category_map`.
+- `comments`, `comment_reports`, `post_reactions`, `contact_messages`, `audit_log`.
 
 ## Roles & access
 
-| Action | member | editor | admin |
-|---|---|---|---|
-| Read published content | ✓ | ✓ | ✓ |
-| Upload profile photo | ✓ | ✓ | ✓ |
-| Upload article / book / lecture / Quran / Hadith media | – | ✓ | ✓ |
-| Upload site assets | – | – | ✓ |
-| Delete/replace own files | ✓ | ✓ | ✓ |
-| Delete/replace any file | – | ✓ | ✓ |
-| Change roles | – | – | ✓ |
+| Action | member | editor | admin | super_admin |
+|---|---|---|---|---|
+| Read published content, comment, react | ✓ | ✓ | ✓ | ✓ |
+| Write Q&A and articles, upload media, moderate comments | – | ✓ | ✓ | ✓ |
+| See users and activity, make editors | – | – | ✓ | ✓ |
+| Make or remove admins | – | – | – | ✓ |
 
-## Security notes (auth & admin)
+`super_admin` is set only by hand in the D1 console; no screen can grant or remove it.
 
-- Every admin page is guarded on the server (`requireStaff` in `admin/layout.tsx`); every Server Action re-checks the role (`actionUser`). Database RLS enforces the same rules a third time.
-- Writes from the admin panel use the signed-in user's Supabase client, so RLS applies. The service-role client is used only where RLS can't (reading a question's asker email, listing auth users, changing roles), and only after an explicit role check.
+## Security notes
+
+- Every admin page is guarded on the server (`requireStaff`); every Server Action and API route re-checks the role and ownership before writing.
+- Staff sessions need a second step (email code) before admin access.
 - Post-login redirects accept only same-site relative paths (`safeNextPath`).
-- Admins cannot remove their own admin role, which prevents locking everyone out.
-- Pages that depend on the session always render per request (`connection()` in `getSessionUser`).
-
-## Performance notes
-
-- Vercel Functions run in **Sydney (`syd1`)**, next to the Supabase database (`ap-southeast-2`); see `vercel.json`. Before this, every query crossed from Washington DC to Sydney.
-- The session-refresh proxy runs only on routes that need a session (`/admin`, `/account`, auth pages, `/api/media`). Public pages are served straight from the CDN.
-- `getSessionUser()` uses `auth.getClaims()`, which verifies the JWT locally when the project uses asymmetric signing keys.
-- For visitors in Bangladesh, the next improvement would be moving the database to Singapore (`ap-southeast-1`) and the functions to `sin1`.
+- Uploads are checked by size and magic bytes; private files are served only through short-lived signed links.

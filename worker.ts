@@ -1,4 +1,4 @@
-// Worker entry: OpenNext's request handler plus the daily cron (replaces Vercel Cron).
+// Worker entry: OpenNext's request handler plus the daily cron.
 // @ts-expect-error generated at build time by `opennextjs-cloudflare build`
 import { default as handler } from "./.open-next/worker.js";
 

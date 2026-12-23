@@ -1,19 +1,20 @@
 #!/usr/bin/env node
 /**
- * Guards the final spec: fails if the old working name or any Supabase
- * Storage usage appears in source, config or docs.
+ * Guards the final spec: fails if the old working name, or any reference to
+ * services this project no longer uses, appears in source, config or docs.
  *   npm run check:brand
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const SKIP = new Set(["node_modules", ".next", ".git", "scripts"]);
+const SKIP = new Set(["node_modules", ".next", ".open-next", ".wrangler", ".git", "scripts", "package-lock.json"]);
 const EXT = /\.(ts|tsx|js|mjs|json|md|sql|css|svg|example|txt|toml|yml|yaml)$|^\.env/;
 
 const RULES = [
   { name: "old brand name", re: /masala\s*desk|masaala\s*desk|মাসয়ালা ডেস্ক|মাসআলা ডেস্ক/i },
-  { name: "Supabase Storage", re: /\.storage\s*\.\s*from\(|supabase[-_ ]?storage|storage\.buckets|storage\.objects/i },
+  // Only Cloudflare, Resend and GitHub are used.
+  { name: "removed service", re: new RegExp(["supa" + "base", "ver" + "cel"].join("|"), "i") },
 ];
 
 const hits = [];
@@ -37,4 +38,4 @@ if (hits.length) {
   console.error("✗ Spec violations found:\n" + hits.join("\n"));
   process.exit(1);
 }
-console.log("✓ No old brand name and no Supabase Storage usage found.");
+console.log("✓ No old brand name and no references to removed services.");
