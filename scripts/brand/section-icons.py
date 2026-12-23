@@ -31,9 +31,6 @@ ICONS = {
 <path d="M44 30l8 8-14 14-9 1 1-9z" fill="{CORAL}" {S}/><path d="M41 33l8 8" {S}/>''',
 "lectures": f'''<rect x="22" y="6" width="20" height="30" rx="10" fill="{BLUE}" {S}/><path d="M22 18h6M22 24h6M36 18h6M36 24h6" stroke="{SKY}" stroke-width="2" stroke-linecap="round"/>
 <path d="M15 28a17 17 0 0 0 34 0" {S}/><path d="M32 45v9M23 56h18" {S}/><circle cx="32" cy="14" r="2.5" fill="{GOLD}"/>''',
-"dua": f'''<g id="h"><path d="M32 59V23a2.2 2.2 0 0 0-4.4-.3V17.5a2.2 2.2 0 0 0-4.4-.4V15.6a2.2 2.2 0 0 0-4.4 0V18.6a2.2 2.2 0 0 0-4.4.4L13.6 33.5 10.6 28.8a2.5 2.5 0 0 0-4.3 2.4L10 44c1.4 4.4 5.6 7.6 6.2 15" fill="#f9cfa8" {S}/>
-<path d="M27.6 23v11.5M23.2 17.5v17M18.8 15.6v18.6" {S}/><path d="M13.6 33.5c.6 3.6 2.6 6.5 5 8" {S}/></g>
-<use href="#h" transform="translate(64 0) scale(-1 1)"/><path d="M32 47v12" {S}/>''',
 "prayer-times": f'''<circle cx="32" cy="34" r="22" fill="{SKY}" {S}/><circle cx="32" cy="34" r="16" fill="{WHITE}" {S}/>
 <path d="M32 24v10l7 5" {S} stroke-width="2.5"/><circle cx="32" cy="34" r="2" fill="{INK}"/>
 <path d="M24 10a8 8 0 0 1 16 0z" fill="{GREEN}" {S}/><path d="M32 2v4" {S}/>''',
@@ -94,4 +91,4 @@ for k, b in WAQT.items():
 os.makedirs("public/icons/sections", exist_ok=True)
 for k, b in ICONS.items():
     open(f"public/icons/sections/{k}.svg", "w").write(svg(b))
-print(len(ICONS), "icons")
+print(len(ICONS), "icons (dua.svg comes from dua-icon.py)")
