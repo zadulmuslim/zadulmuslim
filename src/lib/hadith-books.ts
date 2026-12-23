@@ -102,3 +102,13 @@ export function toCard(h: BookHadith, book: HadithBook, chapterName?: string) {
   const grades = isSahihBook(book.slug) ? [{ name: "", grade: "সহীহ", tone: "sahih" as const }] : h.grades.map((g) => ({ name: graderBn(g.name), grade: gradeBn(g.grade), tone: tone(g.grade) }));
   return { book: book.slug, bookName: book.name_bn, num: h.num, numLabel: fmtNum(h.num), chapterName, text_bn: h.text_bn, text_ar: h.text_ar, grades, href: `/hadith/books/${book.slug}/${h.num}` };
 }
+
+/** Hadiths in the books database (0 if it is not reachable). */
+export async function countBookHadiths(): Promise<number> {
+  try {
+    const db = await hdb();
+    return (await db.prepare("SELECT count(*) AS n FROM hb_hadiths").first<{ n: number }>())?.n ?? 0;
+  } catch {
+    return HADITH_BOOKS.reduce((s, b) => s + b.hadith_count, 0);
+  }
+}
