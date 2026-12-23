@@ -90,7 +90,7 @@ export default async function HomePage() {
           <div className="mx-auto w-full max-w-xl lg:col-start-1 lg:row-start-2 lg:mx-0 lg:self-start">
             <SearchTrigger
               placeholder="কুরআন, হাদীস বা যেকোনো বিষয় খুঁজুন"
-              className="flex h-14 cursor-text items-center rounded-full border border-[#dbe7ef] bg-white p-1.5 text-left shadow-[0_10px_30px_-18px_rgba(11,95,138,.5)] outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
+              className="flex h-14 cursor-text items-center rounded-full border border-[#dbe7ef] bg-white p-1.5 text-left shadow-[0_4px_14px_-10px_rgba(11,95,138,.3)] outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
             />
             <div className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
               <p className="mx-auto flex w-max items-center gap-1 whitespace-nowrap text-[12px] sm:gap-2 sm:text-[13px] lg:mx-0">

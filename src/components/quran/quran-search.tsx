@@ -42,7 +42,7 @@ export function QuranSearch({ defaultValue = "", defaultLang = "bn", className }
   }
 
   return (
-    <form role="search" onSubmit={(e) => { e.preventDefault(); go(q); }} className={cn("flex h-14 items-center gap-1 rounded-full border border-[#dbe5ec] bg-white p-1.5 pl-4 shadow-[0_10px_30px_-18px_rgba(11,95,138,.5)]", className)}>
+    <form role="search" onSubmit={(e) => { e.preventDefault(); go(q); }} className={cn("flex h-14 items-center gap-1 rounded-full border border-[#dbe5ec] bg-white p-1.5 pl-4 shadow-[0_4px_14px_-10px_rgba(11,95,138,.3)]", className)}>
       <Search className="size-5 shrink-0 text-primary" aria-hidden />
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={cur.hint} aria-label="কুরআনে খুঁজুন" dir={lang === "ar" ? "rtl" : "ltr"}
         className={cn("h-full min-w-0 flex-1 bg-transparent px-2 text-[15px] text-foreground outline-none", lang === "ar" && "font-arabic text-lg")} />
