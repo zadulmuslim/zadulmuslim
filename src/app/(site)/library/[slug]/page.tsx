@@ -22,7 +22,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
     <article className="mx-auto max-w-5xl px-4 py-8 md:py-12">
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "লাইব্রেরি", href: "/library" }, { label: b.title }]} />
       <div className="grid gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
-        <div className="mx-auto aspect-[3/4] w-56 overflow-hidden rounded-lg border bg-gradient-to-br from-brand-deep to-primary shadow-md md:w-full">
+        <div className="mx-auto aspect-[3/4] w-56 overflow-hidden rounded-lg border bg-gradient-to-br from-brand-deep to-primary shadow-[0_2px_12px_rgba(0,0,0,0.12)] md:w-full">
           {b.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={b.cover.url} alt={`${b.title} – প্রচ্ছদ`} className="size-full object-cover" />

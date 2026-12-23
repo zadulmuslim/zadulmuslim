@@ -74,7 +74,7 @@ export default async function HomePage() {
       <section className="hero-light border-b border-[#e1ecf3]">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-8 pt-8 sm:pb-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-x-12 lg:gap-y-6 lg:pb-14 lg:pt-14">
           <div className="text-center lg:col-start-1 lg:row-start-1 lg:self-end lg:text-left">
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#dbe7ef] bg-white px-4 py-1.5 text-[13px] font-medium text-[#0d3550] shadow-sm">
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#dbe7ef] bg-white px-4 py-1.5 text-[13px] font-medium text-[#0d3550] shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
               <span className="size-2 rounded-full bg-[#2f9e6b]" aria-hidden />
               নির্ভরযোগ্য সূত্রে ইসলামী জ্ঞান
             </p>
@@ -98,7 +98,7 @@ export default async function HomePage() {
           <div className="mx-auto w-full max-w-xl lg:col-start-1 lg:row-start-2 lg:mx-0 lg:self-start">
             <SearchTrigger
               placeholder="কুরআন, হাদীস বা যেকোনো বিষয় খুঁজুন"
-              className="flex h-14 cursor-text items-center rounded-full border border-[#dbe7ef] bg-white p-1.5 text-left shadow-[0_4px_14px_-10px_rgba(11,95,138,.3)] outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
+              className="flex h-14 cursor-text items-center rounded-full border border-[#dbe7ef] bg-white p-1.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.1)] outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
             />
             <div className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
               <p className="mx-auto flex w-max items-center gap-1 whitespace-nowrap text-[12px] sm:gap-2 sm:text-[13px] lg:mx-0">
@@ -118,7 +118,7 @@ export default async function HomePage() {
         <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3 lg:gap-4">
           {SECTIONS.map((s) => (
             <li key={s.href}>
-              <Link href={s.href} className="group flex h-full flex-col items-center gap-2.5 rounded-2xl border border-[#e1ebf2] bg-white px-2 pb-3.5 pt-4 text-center transition-shadow hover:border-primary/30 hover:shadow-[0_10px_28px_-18px_rgba(11,95,138,.55)]">
+              <Link href={s.href} className="group flex h-full flex-col items-center gap-2.5 rounded-2xl border border-[#e1ebf2] bg-white px-2 pb-3.5 pt-4 text-center transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
                 <SectionIcon href={s.href} className="size-12 transition-transform group-hover:scale-105 lg:size-14" />
                 <span className="text-[13.5px] font-semibold leading-tight text-[#0d3550] sm:text-[14.5px]">{s.label}</span>
               </Link>
@@ -127,7 +127,7 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <div className="edge-mobile mx-auto mt-3 grid max-w-6xl gap-3 sm:mt-5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
+      <div className="edge-mobile mx-auto mt-3 grid max-w-6xl grid-cols-1 gap-3 sm:mt-5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
         <div className="min-w-0 space-y-3 sm:space-y-5">
           <DailyAmal data={amal} />
 
@@ -168,7 +168,7 @@ export default async function HomePage() {
           </section>
         </div>
 
-        <aside className="space-y-3 sm:space-y-5">
+        <aside className="min-w-0 space-y-3 sm:space-y-5">
           {/* Ask */}
           <section aria-labelledby="ask-title" className="surface overflow-hidden">
             <div className="flex gap-3 px-4 pt-4 sm:px-5">

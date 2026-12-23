@@ -43,7 +43,7 @@ export function Tasbih({ compact = false }: { compact?: boolean }) {
       <div className="flex flex-col items-center px-4 py-5 text-center">
         <p lang="ar" dir="rtl" className="font-arabic text-[28px] leading-normal text-[#0d3550]">{d.ar}</p>
         <p className="text-sm text-muted-foreground">{d.mean}</p>
-        <button type="button" onClick={tap} aria-label={`গণনা করুন, এখন ${n}`} className="relative mt-4 grid size-40 place-items-center rounded-full bg-gradient-to-br from-[#0f6c9c] to-[#0d3550] text-white shadow-lg active:scale-95 sm:size-44">
+        <button type="button" onClick={tap} aria-label={`গণনা করুন, এখন ${n}`} className="relative mt-4 grid size-40 place-items-center rounded-full bg-gradient-to-br from-[#0f6c9c] to-[#0d3550] text-white shadow-[0_2px_12px_rgba(0,0,0,0.12)] active:scale-95 sm:size-44">
           <svg viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" aria-hidden>
             <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="4" />
             <circle cx="50" cy="50" r="46" fill="none" stroke="#e6b740" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${progress * 289} 289`} />

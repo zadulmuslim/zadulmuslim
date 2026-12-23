@@ -274,7 +274,7 @@ export function AyahList({ surah, ayahs }: { surah: number; ayahs: A[] }) {
 
   return (
     <div>
-      <div className="sticky top-[calc(var(--nav-h)+8px)] z-20 mb-4 flex flex-wrap items-center gap-2 rounded-2xl border bg-white/95 p-2 shadow-sm backdrop-blur">
+      <div className="sticky top-[calc(var(--nav-h)+8px)] z-20 mb-4 flex flex-wrap items-center gap-2 rounded-2xl border bg-white/95 p-2 shadow-[0_1px_2px_rgba(0,0,0,0.1)] backdrop-blur">
         <div role="radiogroup" aria-label="পড়ার ধরন" className="flex flex-1 gap-1">
           {MODES.map((m) => (
             <button key={m.v} type="button" role="radio" aria-checked={mode === m.v} onClick={() => pickMode(m.v)}
@@ -291,7 +291,7 @@ export function AyahList({ surah, ayahs }: { surah: number; ayahs: A[] }) {
 
       {panel && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0b2233]/50 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && setPanel(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="rs-title" className="w-full max-w-md space-y-5 rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="rs-title" className="w-full max-w-md space-y-5 rounded-t-3xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.12)] sm:rounded-3xl">
             <div className="flex items-center justify-between"><h2 id="rs-title" className="text-lg font-bold text-[#0d3550]">পড়ার সেটিং</h2><button type="button" onClick={() => setPanel(false)} className="grid size-9 place-items-center rounded-full hover:bg-muted" aria-label="বন্ধ করুন"><X className="size-5" /></button></div>
             <label className="block text-sm font-semibold">অনুবাদ
               <select value={prefs.translation} onChange={(e) => save({ translation: Number(e.target.value) })} className="mt-1.5 h-11 w-full rounded-xl border bg-white px-3 font-normal">{TRANSLATIONS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>

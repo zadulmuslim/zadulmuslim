@@ -24,7 +24,7 @@ export function BookGrid({ books }: { books: Book[] }) {
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {shown.map((b, i) => (
           <li key={b.slug} className="relative">
-            <Link href={`/hadith/books/${b.slug}`} className="flex h-full items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-4 pr-14 transition-shadow hover:border-primary/30 hover:shadow-[0_12px_30px_-20px_rgba(11,95,138,.6)]">
+            <Link href={`/hadith/books/${b.slug}`} className="flex h-full items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-4 pr-14 transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
               <span className="grid size-12 shrink-0 rotate-45 place-items-center rounded-xl bg-[#e7f3fa]"><span className="-rotate-45 text-lg font-bold text-primary">{toBnDigits(books.indexOf(b) + 1)}</span></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] font-bold leading-snug text-[#0d3550]">{b.title_bn} – {b.name_bn}</span>
@@ -46,7 +46,7 @@ export function BookGrid({ books }: { books: Book[] }) {
       </ul>
       {info && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0b2233]/55 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && setInfo(null)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="book-info" className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="book-info" className="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.12)] sm:rounded-3xl">
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <h2 id="book-info" className="text-xl font-bold text-[#0d3550]">{info.name_bn}</h2>

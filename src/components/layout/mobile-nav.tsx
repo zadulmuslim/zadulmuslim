@@ -56,7 +56,7 @@ export function MobileNav() {
         aria-label="মেনু"
         className={cn(
           "fixed inset-0 z-50 flex w-full flex-col bg-background transition-[transform,visibility,box-shadow] duration-300 motion-reduce:transition-none",
-          open ? "visible translate-x-0 shadow-2xl" : "invisible -translate-x-full shadow-none",
+          open ? "visible translate-x-0 shadow-[0_2px_12px_rgba(0,0,0,0.12)]" : "invisible -translate-x-full shadow-none",
         )}
       >
         <div className="flex items-center justify-between border-b bg-card px-4 py-2.5">

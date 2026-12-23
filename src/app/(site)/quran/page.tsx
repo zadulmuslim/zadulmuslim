@@ -26,7 +26,7 @@ export default async function QuranPage({ searchParams }: { searchParams: Promis
         <p className="mx-auto mt-1 max-w-xl text-[15px] text-white/80">{toBnDigits(surahs.length || 114)}টি সূরা · অনুবাদ, তাফসীর ও তেলাওয়াত</p>
         <QuranSearch className="mx-auto mt-6 max-w-2xl text-left" />
       </div>
-      <nav aria-label="কুরআন দেখার ধরন" className="relative z-10 mx-auto -mt-8 flex w-fit gap-1 rounded-full border bg-white p-1.5 shadow-lg">
+      <nav aria-label="কুরআন দেখার ধরন" className="relative z-10 mx-auto -mt-8 flex w-fit gap-1 rounded-full border bg-white p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.1)]">
         <Link href="/quran" aria-current={!topics ? "page" : undefined} className={cn("rounded-full px-6 py-2.5 text-[15px] font-bold sm:px-8", !topics ? "bg-primary text-white" : "text-[#0d3550] hover:bg-secondary")}>সূরাসমূহ</Link>
         <Link href="/quran?tab=topics" aria-current={topics ? "page" : undefined} className={cn("rounded-full px-6 py-2.5 text-[15px] font-bold sm:px-8", topics ? "bg-primary text-white" : "text-[#0d3550] hover:bg-secondary")}>বিষয়ভিত্তিক</Link>
       </nav>
@@ -38,7 +38,7 @@ export default async function QuranPage({ searchParams }: { searchParams: Promis
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {QURAN_TOPICS.map((t, i) => (
               <li key={t.slug}>
-                <Link href={`/quran/topic/${t.slug}`} className="flex h-full items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-4 transition-shadow hover:border-primary/30 hover:shadow-[0_12px_30px_-20px_rgba(11,95,138,.6)]">
+                <Link href={`/quran/topic/${t.slug}`} className="flex h-full items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-4 transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
                   <span className="grid size-11 shrink-0 rotate-45 place-items-center rounded-xl bg-[#fbf3e2]"><span className="-rotate-45 text-sm font-bold text-[#7a520f]">{toBnDigits(i + 1)}</span></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[16px] font-bold text-[#0d3550]">{t.name}</span>

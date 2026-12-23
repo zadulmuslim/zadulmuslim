@@ -40,7 +40,7 @@ export function VoiceSearch({ action, placeholder, defaultValue = "", hidden = {
   }
 
   return (
-    <form role="search" onSubmit={(e) => { e.preventDefault(); go(q); }} className={cn("flex h-14 items-center gap-1 rounded-full border border-[#dbe5ec] bg-white p-1.5 pl-4 shadow-[0_4px_14px_-10px_rgba(11,95,138,.3)]", className)}>
+    <form role="search" onSubmit={(e) => { e.preventDefault(); go(q); }} className={cn("flex h-14 items-center gap-1 rounded-full border border-[#dbe5ec] bg-white p-1.5 pl-4 shadow-[0_1px_2px_rgba(0,0,0,0.1)]", className)}>
       <Search className="size-5 shrink-0 text-primary" aria-hidden />
       <input value={q} onChange={(e) => { setQ(e.target.value); onType?.(e.target.value); }} placeholder={placeholder} aria-label={placeholder}
         className="h-full min-w-0 flex-1 bg-transparent px-2 text-[15px] text-foreground outline-none" />
