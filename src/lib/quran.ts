@@ -81,3 +81,88 @@ export async function searchAyahs(term: string, limit = 8) {
     .limit(limit);
   return { rows: data ?? [], count: count ?? 0 };
 }
+
+export interface RefAyah { surah: number; ayah: number; text_ar: string; text_bn: string | null }
+
+/** Ayahs for a list of [surah, from, to?] references, in the given order. */
+export async function getAyahsByRefs(refs: [number, number, number?][]): Promise<RefAyah[][]> {
+  const db = await getDb();
+  const stmts = refs.map(([s, a, b]) => db.d1.prepare("SELECT surah, ayah, text_ar, text_bn FROM quran_ayahs WHERE surah = ? AND ayah BETWEEN ? AND ? ORDER BY ayah").bind(s, a, b ?? a));
+  const res = await db.d1.batch<RefAyah>(stmts);
+  return res.map((r) => r.results ?? []);
+}
+
+/** Arabic without vowel marks and with unified letter forms, for matching what people type or say. */
+export function normalizeArabic(s: string): string {
+  return s
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[\u0622\u0623\u0625\u0671\u0672\u0673]/g, "\u0627")
+    .replace(/\u0649/g, "\u064A")
+    .replace(/\u0629/g, "\u0647")
+    .replace(/\u0624/g, "\u0648")
+    .replace(/\u0626/g, "\u064A")
+    .replace(/[^\u0621-\u064A\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const arabicIndex = cache(async () => {
+  const db = await getDb();
+  const { results } = await db.d1.prepare("SELECT surah, ayah, text_ar FROM quran_ayahs ORDER BY surah, ayah").all<{ surah: number; ayah: number; text_ar: string }>();
+  return (results ?? []).map((r) => ({ surah: r.surah, ayah: r.ayah, norm: normalizeArabic(r.text_ar) }));
+});
+
+/** Ayahs whose Arabic text contains the (normalised) phrase. */
+export async function searchArabic(term: string, page = 1, size = 20) {
+  const q = normalizeArabic(term);
+  if (q.length < 2) return { rows: [] as RefAyah[], count: 0 };
+  const hits = (await arabicIndex()).filter((r) => r.norm.includes(q));
+  const pageHits = hits.slice((page - 1) * size, page * size);
+  if (!pageHits.length) return { rows: [], count: hits.length };
+  const groups = await getAyahsByRefs(pageHits.map((h) => [h.surah, h.ayah] as [number, number]));
+  return { rows: groups.flat(), count: hits.length };
+}
+
+/** Bengali translation search with paging. */
+export async function searchBengali(term: string, page = 1, size = 20) {
+  const db = await getDb();
+  const t = term.replace(/[%,()*]/g, " ").trim();
+  if (!t) return { rows: [] as RefAyah[], count: 0 };
+  const { data, count } = await db
+    .from("quran_ayahs")
+    .select("surah, ayah, text_ar, text_bn", { count: "exact" })
+    .or(bnSearchVariants(t).map((v) => `text_bn.ilike.%${v}%`).join(","))
+    .order("surah")
+    .order("ayah")
+    .range((page - 1) * size, page * size - 1);
+  return { rows: (data ?? []) as RefAyah[], count: count ?? 0 };
+}
+
+/**
+ * Reads "2:255", "২:২৫৫", "2 255", "baqarah 255", "বাকারা ২৫৫" or a surah name as a place in the Quran.
+ * Returns null when the text is not a reference (then it is searched as words).
+ */
+export function parseQuranRef(input: string, surahs: Surah[]): { surah: number; ayah?: number } | null {
+  const t = input.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).trim().toLowerCase();
+  let m = t.match(/^(\d{1,3})\s*[:.\s/-]\s*(\d{1,3})$/);
+  if (m) {
+    const s = Number(m[1]), a = Number(m[2]);
+    const su = surahs.find((x) => x.number === s);
+    return su ? { surah: s, ayah: Math.min(a, su.ayah_count) } : null;
+  }
+  m = t.match(/^(\d{1,3})$/);
+  if (m) return Number(m[1]) >= 1 && Number(m[1]) <= 114 ? { surah: Number(m[1]) } : null;
+  m = t.match(/^(.+?)\s*(\d{1,3})?$/);
+  if (!m) return null;
+  const raw = m[1]!.replace(/^(surah|sura|সূরা|সুরা)\s*/, "");
+  // Loose keys so "baqarah", "Al-Baqara", "yasin" and "Yaseen" all meet.
+  const latinKey = (x: string) => x.toLowerCase().replace(/^(al|an|ar|as|at|ad|az|ash|adh)[-\s]/, "").replace(/[^a-z]/g, "").replace(/aa/g, "a").replace(/ee/g, "i").replace(/oo/g, "u").replace(/(.)\1/g, "$1").replace(/h$/, "");
+  const bnKey = (x: string) => x.replace(/^আল[-\s]?/, "").replace(/[-\s'’]/g, "").replace(/ী/g, "ি").replace(/ূ/g, "ু");
+  const latin = /[a-z]/.test(raw);
+  const key = latin ? latinKey(raw) : bnKey(raw);
+  if (key.length < 3) return null;
+  const k = (x: Surah) => (latin ? latinKey(x.name_translit) : bnKey(x.name_bn));
+  const su = surahs.find((x) => k(x) === key) ?? surahs.find((x) => k(x).startsWith(key) || key.startsWith(k(x)));
+  if (!su) return null;
+  return { surah: su.number, ayah: m[2] ? Math.min(Number(m[2]), su.ayah_count) : undefined };
+}

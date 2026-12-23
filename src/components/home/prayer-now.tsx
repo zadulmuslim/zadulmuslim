@@ -66,7 +66,7 @@ export function PrayerNow({ className }: { className?: string }) {
   const key = state?.w.key ?? "fajr";
 
   return (
-    <section aria-label="আজকের তারিখ ও নামাজের সময়" className={cn("overflow-hidden rounded-[22px] border border-[#dbe7ef] bg-white text-left shadow-[0_18px_50px_-24px_rgba(11,95,138,.45)]", className)}>
+    <section aria-label="আজকের তারিখ ও নামাজের সময়" className={cn("overflow-hidden rounded-[22px] border border-[#dbe7ef] bg-white text-left shadow-[0_6px_18px_-12px_rgba(11,95,138,.3)]", className)}>
       {/* Dates and location */}
       <div className="flex items-center gap-3 border-b border-[#e6eef4] px-4 py-3.5 sm:px-5">
         <span className="hidden size-11 shrink-0 place-items-center rounded-xl border min-[400px]:grid border-[#e3ebf1] bg-white text-primary shadow-sm">
