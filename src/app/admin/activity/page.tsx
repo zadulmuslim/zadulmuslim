@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/guards";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
 import { Pagination } from "@/components/admin/pagination";
 import { cn } from "@/lib/utils";
@@ -31,8 +31,8 @@ export default async function ActivityLog({ searchParams }: { searchParams: Prom
   const entity = ENTITIES.some((e) => e.value === sp.entity) ? sp.entity! : "all";
   const page = Math.max(1, Number(sp.page) || 1);
 
-  const supabase = await createClient();
-  let query = supabase
+  const db = await getDb();
+  let query = db
     .from("audit_log")
     .select("id, actor_name, action, entity_type, entity_id, summary, created_at", { count: "exact" })
     .order("created_at", { ascending: false })

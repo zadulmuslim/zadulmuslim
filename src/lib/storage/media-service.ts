@@ -1,5 +1,5 @@
 import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth/session";
 import {
   CATEGORY_RULES,
@@ -14,7 +14,7 @@ import { StorageError, assertContentMatches, sniffMimeType, validateUpload } fro
 /**
  * The ONE place the app manages files.
  * Binary data lives in Cloudflare R2; metadata (key, URL, MIME type, size,
- * owner, visibility) lives in the Supabase PostgreSQL `media` table.
+ * owner, visibility) lives in the D1 `media` table.
  */
 
 export interface MediaRow {
@@ -57,7 +57,7 @@ export interface PresignedUpload {
 const PUBLIC_CACHE = "public, max-age=31536000, immutable"; // keys are unique, so safe to cache forever
 const PRIVATE_CACHE = "private, max-age=0, no-store";
 
-const db = () => createAdminClient();
+const db = () => getDb();
 
 const isStaff = (user: SessionUser) => roleAtLeast(user.role, "editor");
 
@@ -82,7 +82,7 @@ function resolveVisibility(user: SessionUser, req: UploadRequest): MediaVisibili
 }
 
 async function getRow(id: string): Promise<MediaRow> {
-  const { data, error } = await db().from("media").select("*").eq("id", id).maybeSingle();
+  const { data, error } = await (await db()).from("media").select("*").eq("id", id).maybeSingle();
   if (error) throw new StorageError("ডেটাবেস ত্রুটি।", 500, "db_error");
   if (!data) throw new StorageError("ফাইল পাওয়া যায়নি।", 404, "not_found");
   return data as MediaRow;
@@ -95,7 +95,7 @@ async function insertPending(user: SessionUser, req: UploadRequest, replacesId: 
   const objectKey = buildObjectKey({ category: req.category, filename: req.filename, mimeType: req.mimeType, privateInSharedBucket });
   const cacheControl = visibility === "public" ? PUBLIC_CACHE : PRIVATE_CACHE;
 
-  const { data, error } = await db()
+  const { data, error } = await (await db())
     .from("media")
     .insert({
       category: req.category,
@@ -140,7 +140,7 @@ export async function initiateReplace(user: SessionUser | null, mediaId: string,
 /** Remove a rejected/abandoned upload from both R2 and the database. */
 async function discard(row: MediaRow): Promise<void> {
   await r2.deleteObject(row.bucket, row.object_key);
-  await db().from("media").delete().eq("id", row.id);
+  await (await db()).from("media").delete().eq("id", row.id);
 }
 
 /**
@@ -165,14 +165,14 @@ export async function completeUpload(user: SessionUser | null, mediaId: string):
   }
 
   if (!row.replaces_id) {
-    const { data, error } = await db().from("media").update({ status: "ready" }).eq("id", row.id).select("*").single();
+    const { data, error } = await (await db()).from("media").update({ status: "ready" }).eq("id", row.id).select("*").single();
     if (error || !data) throw new StorageError("ডেটাবেস ত্রুটি।", 500, "db_error");
     return data as MediaRow;
   }
 
   // Replacement: keep the original id (so articles/books keep their references).
   const original = await getRow(row.replaces_id);
-  const { data, error } = await db()
+  const { data, error } = await (await db())
     .from("media")
     .update({
       bucket: row.bucket,
@@ -187,7 +187,7 @@ export async function completeUpload(user: SessionUser | null, mediaId: string):
     .select("*")
     .single();
   if (error || !data) throw new StorageError("ফাইল প্রতিস্থাপন ব্যর্থ হয়েছে।", 500, "db_error");
-  await db().from("media").delete().eq("id", row.id);
+  await (await db()).from("media").delete().eq("id", row.id);
   await r2.deleteObject(original.bucket, original.object_key).catch(() => {
     /* orphaned old object: harmless, removed by lifecycle rule if configured */
   });
@@ -195,7 +195,7 @@ export async function completeUpload(user: SessionUser | null, mediaId: string):
 }
 
 /**
- * Privileged server-side upload for small files (≤ ~4 MB on Vercel), e.g.
+ * Privileged server-side upload for small files (Server Action body limit), e.g.
  * from a Server Action or a generated asset. Bytes are sniffed before storing.
  */
 export async function uploadFromServer(
@@ -215,7 +215,7 @@ export async function uploadFromServer(
   const objectKey = buildObjectKey({ category, filename: file.name, mimeType: file.type, privateInSharedBucket });
   await r2.putObject({ bucket, key: objectKey, body: bytes, contentType: file.type, cacheControl: visibility === "public" ? PUBLIC_CACHE : PRIVATE_CACHE });
 
-  const { data, error } = await db()
+  const { data, error } = await (await db())
     .from("media")
     .insert({
       category,
@@ -244,9 +244,9 @@ export async function uploadFromServer(
 export async function deleteMedia(user: SessionUser | null, mediaId: string): Promise<void> {
   const row = await getRow(mediaId);
   assertCanManage(user, row);
-  await db().from("media").update({ status: "deleted" }).eq("id", row.id);
+  await (await db()).from("media").update({ status: "deleted" }).eq("id", row.id);
   await r2.deleteObject(row.bucket, row.object_key); // if this throws, the cleanup job retries
-  await db().from("media").delete().eq("id", row.id);
+  await (await db()).from("media").delete().eq("id", row.id);
 }
 
 /**
@@ -297,7 +297,7 @@ export function toPublicMedia(row: MediaRow) {
 /** Scheduled job: drop uploads never completed and retry failed deletions. */
 export async function cleanupStaleMedia(olderThanHours = 24): Promise<{ removed: number }> {
   const cutoff = new Date(Date.now() - olderThanHours * 3600_000).toISOString();
-  const { data } = await db()
+  const { data } = await (await db())
     .from("media")
     .select("*")
     .or(`and(status.eq.pending,created_at.lt.${cutoff}),status.eq.deleted`)

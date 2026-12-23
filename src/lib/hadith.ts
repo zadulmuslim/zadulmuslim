@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { publicDb } from "@/lib/supabase/public";
+import { getDb } from "@/lib/db";
 
 export interface HadithCategory { id: number; title_bn: string; parent_id: number | null; hadeeths_count: number }
 export interface HadithSummary { id: number; title_bn: string; grade_bn: string | null; attribution_bn: string | null }
@@ -31,7 +31,7 @@ export const DUA_SECTIONS: { id: number; title: string }[] = [
 ];
 
 export const getHadithCategories = cache(async (): Promise<HadithCategory[]> => {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("hadith_categories").select("id, title_bn, parent_id, hadeeths_count").order("id").limit(1000);
   return (data ?? []) as HadithCategory[];
@@ -57,7 +57,7 @@ export function ancestors(all: HadithCategory[], id: number): HadithCategory[] {
 const SUMMARY = "id, title_bn, grade_bn, attribution_bn";
 
 export async function listHadiths(opts: { categoryIds?: number[]; q?: string; page?: number; pageSize?: number }) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return { rows: [] as HadithSummary[], count: 0 };
   const size = opts.pageSize ?? 20;
   const page = Math.max(1, opts.page ?? 1);
@@ -73,7 +73,7 @@ export async function listHadiths(opts: { categoryIds?: number[]; q?: string; pa
 }
 
 export async function getHadith(id: number): Promise<Hadith | null> {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const { data } = await db.from("hadiths").select("*").eq("id", id).maybeSingle();
   return (data as Hadith | null) ?? null;
@@ -81,14 +81,14 @@ export async function getHadith(id: number): Promise<Hadith | null> {
 
 /** Hadiths in given categories with full text (for the du'a page). */
 export async function hadithsIn(categoryId: number, limit = 60): Promise<Hadith[]> {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("hadiths").select("*").contains("categories", [categoryId]).order("id").limit(limit);
   return (data ?? []) as Hadith[];
 }
 
 export async function relatedHadiths(h: Hadith, limit = 4): Promise<HadithSummary[]> {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db || !h.categories.length) return [];
   const { data } = await db.from("hadiths").select(SUMMARY).overlaps("categories", h.categories).neq("id", h.id).order("id").limit(limit);
   return (data ?? []) as HadithSummary[];

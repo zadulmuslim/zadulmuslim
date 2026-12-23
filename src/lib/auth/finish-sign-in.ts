@@ -1,25 +1,28 @@
 import "server-only";
-import type { SupabaseClient, User } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase/database.types";
+import { getDb } from "@/lib/db";
 import { roleAtLeast } from "@/lib/storage/categories";
-import { hasSupabaseAdmin } from "@/lib/env";
-import { markSessionVerified, sendLoginCode, sessionIdFromAccessToken, staffOtpEnabled } from "@/lib/auth/otp";
+import { markSessionVerified, sendLoginCode, staffOtpEnabled } from "@/lib/auth/otp";
+import { createSession } from "@/lib/auth/core";
 
 /**
- * After any successful sign-in (password or Google): staff accounts must also
- * pass the emailed login code. Returns where to send the browser next.
+ * After a successful sign-in (password or Google): creates the session, and
+ * staff accounts must also pass the emailed login code. Returns where to go next.
  */
 export async function finishSignIn(
-  supabase: SupabaseClient<Database>,
-  user: User,
-  accessToken: string,
+  user: { id: string; email: string },
+  remember: boolean,
   next: string,
 ): Promise<{ ok: true; path: string } | { ok: false; message: string }> {
-  const { data: profile } = await supabase.from("profiles").select("role, display_name").eq("id", user.id).maybeSingle();
-  if (profile && roleAtLeast(profile.role, "editor") && hasSupabaseAdmin()) {
-    const sessionId = sessionIdFromAccessToken(accessToken);
-    if (!sessionId) return { ok: false, message: "লগইন সেশন তৈরি করা যায়নি। আবার চেষ্টা করুন।" };
-    if (staffOtpEnabled() && user.email) {
+  let sessionId: string;
+  try {
+    sessionId = await createSession(user.id, remember);
+  } catch (e) {
+    console.error("[auth] session", e);
+    return { ok: false, message: "লগইন সেশন তৈরি করা যায়নি। আবার চেষ্টা করুন।" };
+  }
+  const { data: profile } = await (await getDb()).from("profiles").select("role, display_name").eq("id", user.id).maybeSingle();
+  if (profile && roleAtLeast(profile.role, "editor")) {
+    if (staffOtpEnabled()) {
       const sent = await sendLoginCode({ sessionId, userId: user.id, email: user.email, name: profile.display_name });
       const q = new URLSearchParams({ ...(next ? { next } : {}), ...(sent.ok ? { sent: "1" } : {}) });
       return { ok: true, path: `/login/verify?${q}` };
@@ -31,7 +34,7 @@ export async function finishSignIn(
   return { ok: true, path: next || "/account" };
 }
 
-/** Google sign-in is shown once the provider is set up in Supabase (GOOGLE_AUTH_ENABLED=true). */
+/** Google sign-in is shown when GOOGLE_AUTH_ENABLED=true and a client id is set. */
 export function googleAuthEnabled(): boolean {
   return process.env.GOOGLE_AUTH_ENABLED === "true";
 }

@@ -1,6 +1,6 @@
 /**
  * Homepage content from the approved design.
- * Q&A and articles now come from Supabase (src/lib/content.ts).
+ * Q&A and articles now come from D1 (src/lib/content.ts).
  * Lectures move to the database in a later phase.
  *
  * Homepage statistics come from the database (see getHomepageData).

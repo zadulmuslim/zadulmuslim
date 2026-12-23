@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FilePlus2 } from "lucide-react";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
 import { Pagination } from "@/components/admin/pagination";
 import { ListFilters } from "@/components/admin/list-filters";
@@ -30,9 +30,9 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
   const q = (sp.q ?? "").trim().slice(0, 100);
   const category = z.uuid().safeParse(sp.category).success ? sp.category! : "";
 
-  const supabase = await createClient();
-  const { data: categories } = await supabase.from("article_categories").select("id, name_bn").order("sort_order");
-  let query = supabase
+  const db = await getDb();
+  const { data: categories } = await db.from("article_categories").select("id, name_bn").order("sort_order");
+  let query = db
     .from("articles")
     .select("id, title, slug, status, updated_at, reading_minutes, author_name, article_categories(name_bn)", { count: "exact" })
     .order("updated_at", { ascending: false })

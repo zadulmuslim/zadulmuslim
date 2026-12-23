@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, CalendarClock, Clock3, Compass, HandCoins, KeyRound, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, MessagesSquare, ShieldCheck, ThumbsUp, CheckCircle2 } from "lucide-react";
 import { requireUser } from "@/lib/auth/guards";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { roleAtLeast, ROLE_LABEL_BN as ROLE_LABEL } from "@/lib/storage/categories";
 import { signOut } from "@/app/actions/auth";
 import { commentCountsFor, getMyActivity } from "@/lib/account";
@@ -18,15 +18,15 @@ const fmt = (iso: string | null | undefined, withTime = false) =>
     ? new Date(iso).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric", ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}) })
     : "—";
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ denied?: string; password?: string; welcome?: string }> }) {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ denied?: string; password?: string; welcome?: string; email?: string; notice?: string }> }) {
   const user = await requireUser("/account");
-  const { denied, password, welcome } = await searchParams;
-  const supabase = await createClient();
+  const { denied, password, welcome, email, notice } = await searchParams;
+  const db = await getDb();
 
   const [{ data: profile }, { data: auth }, { data: questions }, activity] = await Promise.all([
-    supabase.from("profiles").select("display_name, bio, location, occupation, phone, created_at, avatar:avatar_media_id(public_url)").eq("id", user.id).maybeSingle(),
-    supabase.auth.getUser(),
-    supabase.from("questions").select("id, title, status, slug, is_public, created_at, published_at").eq("asker_id", user.id).order("created_at", { ascending: false }).limit(50),
+    db.from("profiles").select("display_name, bio, location, occupation, phone, created_at, avatar:avatar_media_id(public_url)").eq("id", user.id).maybeSingle(),
+    db.from("users").select("email_verified_at, created_at, last_sign_in_at").eq("id", user.id).maybeSingle(),
+    db.from("questions").select("id, title, status, slug, is_public, created_at, published_at").eq("asker_id", user.id).order("created_at", { ascending: false }).limit(50),
     getMyActivity(user.id),
   ]);
   const prof = profile as (typeof profile & { avatar: { public_url: string | null } | null }) | null;
@@ -57,6 +57,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <section className="mx-auto max-w-6xl px-4 py-8 md:py-12">
       {welcome && <FormMessage state={{ ok: true, message: "আসসালামু আলাইকুম! আপনার ইমেইল যাচাই হয়েছে, যাদুল মুসলিমে স্বাগতম।" }} className="mb-4" />}
       {denied && <FormMessage state={{ ok: false, message: "এই পেজে প্রবেশের অনুমতি আপনার নেই।" }} className="mb-4" />}
+      {email === "updated" && <FormMessage state={{ ok: true, message: "আপনার নতুন ইমেইল ঠিকানা যাচাই ও সংরক্ষণ হয়েছে।" }} className="mb-4" />}
+      {notice === "email_taken" && <FormMessage state={{ ok: false, message: "এই ইমেইল দিয়ে আরেকটি অ্যাকাউন্ট আছে, তাই পরিবর্তন করা যায়নি।" }} className="mb-4" />}
       {password && <FormMessage state={{ ok: true, message: "আপনার পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।" }} className="mb-4" />}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -72,8 +74,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               avatarUrl: prof?.avatar?.public_url ?? null,
               roleLabel: ROLE_LABEL[user.role],
               isStaff,
-              emailVerified: Boolean(auth.user?.email_confirmed_at),
-              joined: prof?.created_at ?? auth.user?.created_at ?? new Date().toISOString(),
+              emailVerified: Boolean(auth?.email_verified_at),
+              joined: prof?.created_at ?? auth?.created_at ?? new Date().toISOString(),
             }}
           />
 
@@ -123,8 +125,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <dl className="space-y-3 text-sm">
               <Row icon={Mail} label="ইমেইল" value={<span className="break-all">{user.email}</span>} />
               <Row icon={ShieldCheck} label="ভূমিকা" value={ROLE_LABEL[user.role]} />
-              <Row icon={CalendarClock} label="অ্যাকাউন্ট খোলা" value={fmt(prof?.created_at ?? auth.user?.created_at)} />
-              <Row icon={Clock3} label="সর্বশেষ লগইন" value={fmt(auth.user?.last_sign_in_at, true)} />
+              <Row icon={CalendarClock} label="অ্যাকাউন্ট খোলা" value={fmt(prof?.created_at ?? auth?.created_at)} />
+              <Row icon={Clock3} label="সর্বশেষ লগইন" value={fmt(auth?.last_sign_in_at, true)} />
             </dl>
           </div>
 

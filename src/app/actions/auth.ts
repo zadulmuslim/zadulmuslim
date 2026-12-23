@@ -1,68 +1,81 @@
 "use server";
 import { redirect } from "next/navigation";
-import { cookies, headers } from "next/headers";
-import { createClient as createPlainClient } from "@supabase/supabase-js";
-import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "@/lib/supabase/config";
+import { headers } from "next/headers";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import { getDb } from "@/lib/db";
 import { safeNextPath } from "@/lib/auth/redirect";
 import type { FormState } from "@/components/ui/form-message";
 import { verifyCaptcha } from "@/lib/captcha";
-import { REMEMBER_COOKIE, REMEMBER_MAX_AGE } from "@/lib/auth/remember";
 import { getSessionUser } from "@/lib/auth/session";
 import { checkLoginCode, markSessionVerified, sendLoginCode, staffOtpEnabled } from "@/lib/auth/otp";
 import { logActivity } from "@/lib/audit";
-import { finishSignIn, googleAuthEnabled } from "@/lib/auth/finish-sign-in";
+import { finishSignIn, googleAuthEnabled, googleClientId } from "@/lib/auth/finish-sign-in";
+import {
+  clientIp, destroyOtherSessions, destroySession, hashPassword, issueEmailToken, rateLimit, readSession, sha256, verifyPassword,
+} from "@/lib/auth/core";
+import { sendConfirmEmail, sendPasswordChangedEmail, sendResetEmail } from "@/lib/email";
+
+const GOOGLE_JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 
 /**
- * Google's own button (Google Identity Services) returns an ID token in the
- * browser; it is exchanged here for a Supabase session. The consent popup then
- * shows zadulmuslim.org instead of the Supabase project address.
+ * Google's own button (Google Identity Services) returns a signed ID token in
+ * the browser. It is verified here (signature, audience, issuer, expiry and
+ * nonce); the account is found by Google id or verified email, or created.
  */
 export async function signInWithGoogleIdToken(input: { credential: string; nonce: string; next?: string }): Promise<{ ok: true; redirectTo: string } | { ok: false; message: string }> {
   const fail = { ok: false as const, message: "Google দিয়ে লগইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।" };
-  if (!isSupabaseConfigured() || !googleAuthEnabled()) return { ok: false, message: "Google দিয়ে লগইন এই মুহূর্তে চালু নেই।" };
+  const clientId = googleClientId();
+  if (!googleAuthEnabled() || !clientId) return { ok: false, message: "Google দিয়ে লগইন এই মুহূর্তে চালু নেই।" };
   const parsed = z.object({ credential: z.string().min(20).max(4096), nonce: z.string().min(16).max(128) }).safeParse(input);
   if (!parsed.success) return fail;
   const next = safeNextPath(input.next, "");
 
-  (await cookies()).set(REMEMBER_COOKIE, "1", { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: REMEMBER_MAX_AGE });
-  const supabase = await createClient({ remember: true });
-  const { data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: parsed.data.credential, nonce: parsed.data.nonce });
-  if (error || !data.user || !data.session) {
-    console.warn("[auth] Google ID token sign-in failed:", error?.code ?? error?.message);
+  let claims: { sub: string; email: string; name?: string };
+  try {
+    const { payload } = await jwtVerify(parsed.data.credential, GOOGLE_JWKS, {
+      audience: clientId,
+      issuer: ["https://accounts.google.com", "accounts.google.com"],
+    });
+    if (payload.nonce !== (await sha256Hex(parsed.data.nonce))) return fail;
+    if (typeof payload.email !== "string" || payload.email_verified !== true || typeof payload.sub !== "string") return fail;
+    claims = { sub: payload.sub, email: payload.email.toLowerCase(), name: typeof payload.name === "string" ? payload.name : undefined };
+  } catch (e) {
+    console.warn("[auth] Google token rejected:", e instanceof Error ? e.message : e);
     return fail;
   }
-  const done = await finishSignIn(supabase, data.user, data.session.access_token, next);
+
+  const db = await getDb();
+  const now = new Date().toISOString();
+  const { data: bySub } = await db.from("users").select("id, email, created_at").eq("google_sub", claims.sub).maybeSingle();
+  let user: { id: string; email: string; created_at: string } | null = bySub;
+  if (!user) {
+    const { data: byEmail } = await db.from("users").select("id, email, created_at").eq("email", claims.email).maybeSingle();
+    if (byEmail) {
+      // Google has verified this address, so the accounts are the same person.
+      await db.from("users").update({ google_sub: claims.sub, email_verified_at: now }).eq("id", byEmail.id);
+      user = byEmail;
+    }
+  }
+  if (!user) {
+    const id = crypto.randomUUID();
+    const { error } = await db.from("users").insert({ id, email: claims.email, google_sub: claims.sub, email_verified_at: now });
+    if (error) return fail;
+    await db.from("profiles").insert({ id, display_name: claims.name?.slice(0, 80) ?? null });
+    user = { id, email: claims.email, created_at: now };
+  }
+
+  const done = await finishSignIn({ id: user.id, email: user.email }, true, next);
   if (!done.ok) return { ok: false, message: done.message };
-  const isNew = Date.now() - new Date(data.user.created_at).getTime() < 60_000;
+  const isNew = Date.now() - new Date(user.created_at).getTime() < 60_000;
   const redirectTo = isNew && !done.path.startsWith("/login/verify") ? `${done.path}${done.path.includes("?") ? "&" : "?"}welcome=1` : done.path;
   return { ok: true, redirectTo };
 }
 
-/** Starts "Continue with Google": sends the browser to Google via Supabase. */
-export async function signInWithGoogle(formData: FormData): Promise<void> {
-  if (!isSupabaseConfigured() || !googleAuthEnabled()) redirect("/login?notice=google_unavailable");
-  const next = safeNextPath(formData.get("next"), "");
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? (host?.startsWith("localhost") ? "http" : "https");
-  const callback = new URL(`${proto}://${host}/auth/callback`);
-  if (next) callback.searchParams.set("next", next);
-
-  // Google sign-ins stay signed in like "remember me".
-  (await cookies()).set(REMEMBER_COOKIE, "1", { path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: REMEMBER_MAX_AGE });
-  const supabase = await createClient({ remember: true });
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" } },
-  });
-  if (error || !data.url) redirect("/login?notice=google_failed");
-  redirect(data.url);
+async function sha256Hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-
-const NOT_CONFIGURED: FormState = { ok: false, message: "লগইন সেবা সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পর আবার চেষ্টা করুন।" };
 
 const email = z.email({ message: "সঠিক ইমেইল ঠিকানা লিখুন।" }).trim().toLowerCase();
 const password = z.string().min(8, { message: "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।" }).max(72);
@@ -73,25 +86,11 @@ async function siteOrigin(): Promise<string> {
   return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
 }
 
-/** Map Supabase Auth errors to Bengali messages without leaking details. */
-function authError(code: string | undefined, fallback: string): string {
-  switch (code) {
-    case "invalid_credentials": return "ইমেইল বা পাসওয়ার্ড সঠিক নয়।";
-    case "email_not_confirmed": return "আপনার ইমেইল এখনো যাচাই করা হয়নি। ইনবক্সে পাঠানো লিংকে ক্লিক করুন।";
-    case "user_already_exists":
-    case "email_exists": return "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে।";
-    case "weak_password": return "পাসওয়ার্ডটি দুর্বল। অক্ষর, সংখ্যা ও চিহ্ন মিলিয়ে আরও শক্ত পাসওয়ার্ড দিন।";
-    case "over_request_rate_limit":
-    case "over_email_send_rate_limit": return "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
-    case "same_password": return "নতুন পাসওয়ার্ড আগেরটির থেকে আলাদা হতে হবে।";
-    default: return fallback;
-  }
-}
+const TOO_MANY = "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
 
 const captchaFail = (message: string): FormState => ({ ok: false, message, fieldErrors: { captcha_answer: [message] } });
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = z.object({ email, password: z.string().min(1, { message: "পাসওয়ার্ড লিখুন।" }) }).safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -101,20 +100,29 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   if (!captcha.ok) return captchaFail(captcha.message);
 
   const remember = formData.get("remember") === "on";
-  const cookieStore = await cookies();
-  cookieStore.set(REMEMBER_COOKIE, remember ? "1" : "0", {
-    path: "/", sameSite: "lax", secure: process.env.NODE_ENV === "production",
-    ...(remember ? { maxAge: REMEMBER_MAX_AGE } : {}),
-  });
 
-  const supabase = await createClient({ remember });
-  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error || !data.user) return { ok: false, message: authError(error?.code, "লগইন করা যায়নি। আবার চেষ্টা করুন।") };
+  if (!(await rateLimit(`login:${parsed.data.email}`, 8, 900)) || !(await rateLimit(`login-ip:${await clientIp()}`, 30, 900))) {
+    return { ok: false, message: TOO_MANY };
+  }
+  const db = await getDb();
+  const { data: user } = await db.from("users").select("id, email, password_hash, email_verified_at").eq("email", parsed.data.email).maybeSingle();
+  const check = await verifyPassword(parsed.data.password, user?.password_hash ?? null);
+  if (!user || !check.ok) return { ok: false, message: "ইমেইল বা পাসওয়ার্ড সঠিক নয়।" };
+  if (!user.email_verified_at) {
+    await sendConfirmation(user.id, user.email, null);
+    return { ok: false, message: "আপনার ইমেইল এখনো যাচাই করা হয়নি। ইনবক্সে নতুন একটি যাচাই লিংক পাঠানো হয়েছে।" };
+  }
+  if (check.upgrade) await db.from("users").update({ password_hash: await hashPassword(parsed.data.password) }).eq("id", user.id);
 
   const next = safeNextPath(formData.get("next"), "");
-  const done = await finishSignIn(supabase, data.user, data.session.access_token, next);
+  const done = await finishSignIn({ id: user.id, email: user.email }, remember, next);
   if (!done.ok) return { ok: false, message: done.message };
   redirect(done.path);
+}
+
+async function sendConfirmation(userId: string, email: string, name: string | null) {
+  const token = await issueEmailToken(userId, "confirm", 24 * 60);
+  await sendConfirmEmail(email, name, `${await siteOrigin()}/auth/confirm?token=${token}`);
 }
 
 const otpSchema = z.string().trim().min(1, { message: "ইমেইলে পাওয়া ৬ সংখ্যার কোডটি লিখুন।" });
@@ -136,8 +144,7 @@ export async function verifyLoginCode(_prev: FormState, formData: FormData): Pro
     return { ok: true, message: "যাচাই সম্পন্ন হয়েছে। প্রবেশ করানো হচ্ছে…", redirectTo: next };
   }
   if (result === "locked") {
-    const supabase = await createClient();
-    await supabase.auth.signOut({ scope: "local" });
+    await destroySession();
     return { ok: false, message: "অনেকবার ভুল কোড দেওয়া হয়েছে, তাই নিরাপত্তার জন্য লগআউট করা হয়েছে।", redirectTo: "/login?notice=otp_locked" };
   }
   if (result === "expired") return { ok: false, message: "কোডের মেয়াদ শেষ বা কোড পাঠানো হয়নি। 'আবার কোড পাঠান' চাপুন।" };
@@ -157,7 +164,6 @@ export async function resendLoginCode(_prev: FormState, _formData: FormData): Pr
 }
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = z
     .object({
       name: z.string().trim().min(2, { message: "আপনার নাম লিখুন।" }).max(80),
@@ -171,55 +177,58 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const captcha = await verifyCaptcha(formData);
   if (!captcha.ok) return captchaFail(captcha.message);
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email: parsed.data.email,
-    password: parsed.data.password,
-    options: {
-      data: { full_name: parsed.data.name },
-      emailRedirectTo: `${await siteOrigin()}/auth/confirm?next=/account`,
-    },
-  });
-  if (error) return { ok: false, message: authError(error.code, "অ্যাকাউন্ট খোলা যায়নি। আবার চেষ্টা করুন।") };
-  // Email confirmation disabled in Supabase → a session is returned immediately.
-  if (data.session) redirect("/account");
+  if (!(await rateLimit(`signup:${await clientIp()}`, 5, 3600))) return { ok: false, message: TOO_MANY };
+  const db = await getDb();
+  const { data: existing } = await db.from("users").select("id, email_verified_at").eq("email", parsed.data.email).maybeSingle();
+  if (existing?.email_verified_at) return { ok: false, message: "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন বা পাসওয়ার্ড রিসেট করুন।" };
+  const passwordHash = await hashPassword(parsed.data.password);
+  let userId = existing?.id;
+  if (userId) {
+    // Unconfirmed earlier sign-up: refresh its details and send a new link.
+    await db.from("users").update({ password_hash: passwordHash }).eq("id", userId);
+    await db.from("profiles").update({ display_name: parsed.data.name }).eq("id", userId);
+  } else {
+    userId = crypto.randomUUID();
+    const { error } = await db.from("users").insert({ id: userId, email: parsed.data.email, password_hash: passwordHash });
+    if (error) return { ok: false, message: "অ্যাকাউন্ট খোলা যায়নি। আবার চেষ্টা করুন।" };
+    await db.from("profiles").insert({ id: userId, display_name: parsed.data.name });
+  }
+  await sendConfirmation(userId, parsed.data.email, parsed.data.name);
   return { ok: true, message: "প্রায় হয়ে গেছে! আপনার ইমেইলে একটি যাচাই লিংক পাঠানো হয়েছে। লিংকে ক্লিক করে অ্যাকাউন্ট চালু করুন।" };
 }
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = email.safeParse(formData.get("email"));
   if (!parsed.success) return { ok: false, message: "সঠিক ইমেইল ঠিকানা লিখুন।" };
   const captcha = await verifyCaptcha(formData);
   if (!captcha.ok) return captchaFail(captcha.message);
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
-    redirectTo: `${await siteOrigin()}/auth/confirm?next=/reset-password`,
-  });
-  if (error?.code?.startsWith("over_")) return { ok: false, message: authError(error.code, "") };
+  if (!(await rateLimit(`reset:${parsed.data}`, 3, 3600)) || !(await rateLimit(`reset-ip:${await clientIp()}`, 10, 3600))) {
+    return { ok: false, message: TOO_MANY };
+  }
+  const { data: user } = await (await getDb()).from("users").select("id, email").eq("email", parsed.data).maybeSingle();
+  if (user) {
+    const token = await issueEmailToken(user.id, "reset", 60);
+    await sendResetEmail(user.email, `${await siteOrigin()}/auth/confirm?token=${token}`);
+  }
   // Same answer whether or not the account exists (prevents email enumeration).
   return { ok: true, message: "এই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড পরিবর্তনের লিংক পাঠানো হয়েছে।" };
 }
 
 export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = z
     .object({ password, confirm: z.string() })
     .refine((d) => d.password === d.confirm, { message: "দুটি পাসওয়ার্ড মিলছে না।", path: ["confirm"] })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, message: "তথ্যগুলো ঠিকভাবে পূরণ করুন।", fieldErrors: z.flattenError(parsed.error).fieldErrors };
 
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return { ok: false, message: "লিংকের মেয়াদ শেষ হয়ে গেছে। আবার পাসওয়ার্ড রিসেটের অনুরোধ করুন।" };
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { ok: false, message: authError(error.code, "পাসওয়ার্ড পরিবর্তন করা যায়নি।") };
+  const session = await readSession();
+  if (!session) return { ok: false, message: "লিংকের মেয়াদ শেষ হয়ে গেছে। আবার পাসওয়ার্ড রিসেটের অনুরোধ করুন।" };
+  await setNewPassword(session.userId, session.email, parsed.data.password, session.id);
   redirect("/account?password=updated");
 }
 
 /** Logged-in password change: confirms the current password first. */
 export async function changePassword(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const user = await getSessionUser();
   if (!user?.email) redirect("/login?next=/account/password");
   const parsed = z
@@ -229,22 +238,23 @@ export async function changePassword(_prev: FormState, formData: FormData): Prom
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, message: "তথ্যগুলো ঠিকভাবে পূরণ করুন।", fieldErrors: z.flattenError(parsed.error).fieldErrors };
 
-  // Check the current password with a throw-away client, then end that check session.
-  const probe = createPlainClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error: wrong } = await probe.auth.signInWithPassword({ email: user.email, password: parsed.data.current });
-  if (wrong) return { ok: false, message: "বর্তমান পাসওয়ার্ড সঠিক নয়।", fieldErrors: { current: ["বর্তমান পাসওয়ার্ড সঠিক নয়।"] } };
-  await probe.auth.signOut({ scope: "local" });
-
-  const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { ok: false, message: authError(error.code, "পাসওয়ার্ড পরিবর্তন করা যায়নি।") };
+  const { data: row } = await (await getDb()).from("users").select("password_hash").eq("id", user.id).maybeSingle();
+  if (row?.password_hash) {
+    const check = await verifyPassword(parsed.data.current, row.password_hash);
+    if (!check.ok) return { ok: false, message: "বর্তমান পাসওয়ার্ড সঠিক নয়।", fieldErrors: { current: ["বর্তমান পাসওয়ার্ড সঠিক নয়।"] } };
+  }
+  await setNewPassword(user.id, user.email, parsed.data.password, user.sessionId);
   redirect("/account?password=updated");
 }
 
+/** Saves a new password, signs out other devices and notifies the owner. */
+async function setNewPassword(userId: string, emailAddr: string, newPassword: string, keepSessionId: string | null) {
+  await (await getDb()).from("users").update({ password_hash: await hashPassword(newPassword) }).eq("id", userId);
+  await destroyOtherSessions(userId, keepSessionId);
+  await sendPasswordChangedEmail(emailAddr);
+}
+
 export async function signOut(): Promise<void> {
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    await supabase.auth.signOut();
-  }
+  await destroySession();
   redirect("/");
 }

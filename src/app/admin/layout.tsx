@@ -2,26 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { requireStaff } from "@/lib/auth/guards";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { siteConfig } from "@/config/site";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminFooter } from "@/components/admin/admin-footer";
 import { roleAtLeast, ROLE_LABEL_BN } from "@/lib/storage/categories";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
 
 /** Comments with at least one open report (comment tables are server-only). */
 async function reportedCommentCount(): Promise<number> {
-  if (!hasSupabaseAdmin()) return 0;
-  const { data } = await createAdminClient().from("comment_reports").select("comment_id").limit(2000);
+  if (!true) return 0;
+  const { data } = await (await getDb()).from("comment_reports").select("comment_id").limit(2000);
   return new Set((data ?? []).map((r) => r.comment_id)).size;
 }
 
 /** Unread contact-page messages. */
 async function newMessageCount(): Promise<number> {
-  if (!hasSupabaseAdmin()) return 0;
-  const { count } = await createAdminClient().from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new");
+  if (!true) return 0;
+  const { count } = await (await getDb()).from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new");
   return count ?? 0;
 }
 
@@ -32,10 +30,10 @@ export const metadata: Metadata = {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff("/admin");
-  const supabase = await createClient();
+  const db = await getDb();
   const [{ count }, { data: profile }, reported, newMessages] = await Promise.all([
-    supabase.from("questions").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("profiles").select("avatar:avatar_media_id(public_url)").eq("id", user.id).maybeSingle(),
+    db.from("questions").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    db.from("profiles").select("avatar:avatar_media_id(public_url)").eq("id", user.id).maybeSingle(),
     reportedCommentCount(),
     newMessageCount(),
   ]);

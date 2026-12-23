@@ -2,9 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import { actionUser } from "@/lib/auth/action-guard";
 import { logActivity } from "@/lib/audit";
 import { slugify } from "@/lib/format";
@@ -33,8 +31,8 @@ function revalidateQa(slug?: string | null) {
 
 /** Tell the asker their question was answered (once). Returns a short status note. */
 async function notifyAsker(id: string): Promise<string | null> {
-  if (!hasSupabaseAdmin()) return null;
-  const admin = createAdminClient();
+  if (!true) return null;
+  const admin = (await getDb());
   const { data: q } = await admin
     .from("questions")
     .select("title, answer, slug, is_public, asker_email, asker_name, notify_email, notified_at, status")
@@ -71,10 +69,10 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
     return { ok: false, message: "প্রকাশ করার আগে উত্তর লিখুন (কমপক্ষে ১০ অক্ষর)।", fieldErrors: { answer: ["উত্তর লিখুন।"] } };
   }
 
-  const supabase = await createClient();
+  const db = await getDb();
   const now = new Date().toISOString();
   const existing = d.id
-    ? (await supabase.from("questions").select("status, answered_at, published_at, answered_by, slug").eq("id", d.id).maybeSingle()).data
+    ? (await db.from("questions").select("status, answered_at, published_at, answered_by, slug").eq("id", d.id).maybeSingle()).data
     : null;
   if (d.id && !existing) return { ok: false, message: "প্রশ্নটি পাওয়া যায়নি।" };
 
@@ -100,10 +98,10 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
 
   let id = d.id;
   if (id) {
-    const { error } = await supabase.from("questions").update(row).eq("id", id);
+    const { error } = await db.from("questions").update(row).eq("id", id);
     if (error) return dbError(error);
   } else {
-    const { data, error } = await supabase.from("questions").insert(row).select("id").single();
+    const { data, error } = await db.from("questions").insert(row).select("id").single();
     if (error || !data) return dbError(error);
     id = data.id;
   }
@@ -111,7 +109,7 @@ export async function saveQuestion(_prev: FormState, formData: FormData): Promis
   let slug = row.slug;
   if (status === "answered" && !slug) {
     slug = `${slugify(d.title)}-${id.slice(0, 6)}`;
-    await supabase.from("questions").update({ slug }).eq("id", id);
+    await db.from("questions").update({ slug }).eq("id", id);
   }
 
   const verb = { save: "সংরক্ষণ", publish: "প্রকাশ", unpublish: "প্রকাশ বন্ধ", reject: "বাতিল" }[d.intent];
@@ -133,9 +131,9 @@ export async function deleteQuestion(formData: FormData): Promise<void> {
   const auth = await actionUser("editor");
   if (!auth.user) throw new Error(auth.error);
   const id = z.uuid().parse(formData.get("id"));
-  const supabase = await createClient();
-  const { data } = await supabase.from("questions").select("title, slug").eq("id", id).maybeSingle();
-  await supabase.from("questions").delete().eq("id", id);
+  const db = await getDb();
+  const { data } = await db.from("questions").select("title, slug").eq("id", id).maybeSingle();
+  await db.from("questions").delete().eq("id", id);
   await logActivity(auth.user, { action: "question.delete", entity: "question", entityId: id, summary: `মুছে ফেলা হয়েছে: ${data?.title ?? ""}` });
   revalidateQa(data?.slug);
   redirect("/admin/questions?deleted=1");
@@ -150,30 +148,30 @@ export async function bulkQuestions(_prev: FormState, formData: FormData): Promi
   if (!ids.length) return { ok: false, message: "কোনো প্রশ্ন বাছাই করা হয়নি।" };
   if (!op.success) return { ok: false, message: "একটি কাজ বেছে নিন।" };
 
-  const supabase = await createClient();
+  const db = await getDb();
   let done = 0;
   let skipped = 0;
   const notes: string[] = [];
 
   if (op.data === "delete") {
-    const { error, count } = await supabase.from("questions").delete({ count: "exact" }).in("id", ids);
+    const { error, count } = await db.from("questions").delete({ count: "exact" }).in("id", ids);
     if (error) return { ok: false, message: "মুছে ফেলা যায়নি।" };
     done = count ?? ids.length;
   } else if (op.data === "category") {
     const cat = z.uuid().safeParse(formData.get("category_id"));
     if (!cat.success) return { ok: false, message: "বিষয় বেছে নিন।" };
-    const { error, count } = await supabase.from("questions").update({ category_id: cat.data }, { count: "exact" }).in("id", ids);
+    const { error, count } = await db.from("questions").update({ category_id: cat.data }, { count: "exact" }).in("id", ids);
     if (error) return { ok: false, message: "পরিবর্তন করা যায়নি।" };
     done = count ?? ids.length;
   } else if (op.data === "publish") {
-    const { data: rows } = await supabase.from("questions").select("id, title, answer, slug, answered_at, published_at, answered_by").in("id", ids);
+    const { data: rows } = await db.from("questions").select("id, title, answer, slug, answered_at, published_at, answered_by").in("id", ids);
     const now = new Date().toISOString();
     for (const r of rows ?? []) {
       if ((r.answer ?? "").trim().length < 10) {
         skipped++;
         continue;
       }
-      await supabase
+      await db
         .from("questions")
         .update({
           status: "answered",
@@ -189,7 +187,7 @@ export async function bulkQuestions(_prev: FormState, formData: FormData): Promi
     }
   } else {
     const status = op.data === "reject" ? "rejected" : "in_review";
-    const { error, count } = await supabase.from("questions").update({ status }, { count: "exact" }).in("id", ids);
+    const { error, count } = await db.from("questions").update({ status }, { count: "exact" }).in("id", ids);
     if (error) return { ok: false, message: "পরিবর্তন করা যায়নি।" };
     done = count ?? ids.length;
   }

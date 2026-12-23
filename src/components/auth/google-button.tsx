@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
-import { signInWithGoogle, signInWithGoogleIdToken } from "@/app/actions/auth";
+import { signInWithGoogleIdToken } from "@/app/actions/auth";
 
 /* Minimal typings for Google Identity Services. */
 interface GsiButtonOptions {
@@ -46,21 +45,6 @@ async function makeNonce(): Promise<{ raw: string; hashed: string }> {
   return { raw, hashed };
 }
 
-/** Fallback when Google's script can't load: the redirect flow through Supabase. */
-function RedirectButton({ label }: { label: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="flex h-11 w-full items-center justify-center gap-3 rounded-full border bg-white px-4 text-sm font-semibold text-foreground shadow-sm transition hover:border-primary/40 hover:bg-muted/40 disabled:opacity-60"
-    >
-      {pending && <span className="size-4 animate-spin rounded-full border-2 border-primary/30 border-t-primary" aria-hidden />}
-      {pending ? "Google-এ নেওয়া হচ্ছে…" : label}
-    </button>
-  );
-}
-
 /**
  * Google's own "Sign in with Google" button (popup, shows zadulmuslim.org),
  * followed by an "অথবা" divider before the email form.
@@ -92,7 +76,7 @@ export function GoogleSignIn({
 
   useEffect(() => {
     if (!clientId) return;
-    // Google only allows origins registered for the client (not Vercel preview URLs).
+    // Google only allows origins registered for the client (not *.workers.dev preview URLs).
     const host = window.location.hostname;
     if (!(host === "zadulmuslim.org" || host.endsWith(".zadulmuslim.org") || host === "localhost")) {
       setState("fallback");
@@ -132,14 +116,10 @@ export function GoogleSignIn({
     return () => { cancelled = true; };
   }, [clientId, mode, onCredential]);
 
+  // Google only works on the registered domains; elsewhere (or if its script is blocked) the email form is used.
+  if (state === "fallback") return null;
   return (
     <div className="mb-5">
-      {state === "fallback" ? (
-        <form action={signInWithGoogle}>
-          {next && <input type="hidden" name="next" value={next} />}
-          <RedirectButton label={label} />
-        </form>
-      ) : (
         <div className="relative flex min-h-11 justify-center">
           {/* Google draws its button here. */}
           <div ref={box} className={state === "working" ? "pointer-events-none w-full opacity-40" : "flex w-full justify-center"} />
@@ -151,7 +131,6 @@ export function GoogleSignIn({
             </div>
           )}
         </div>
-      )}
       {error && <p className="mt-2 text-center text-xs text-destructive">{error}</p>}
       <div className="mt-5 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />

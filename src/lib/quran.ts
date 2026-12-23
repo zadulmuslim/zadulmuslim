@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { publicDb } from "@/lib/supabase/public";
+import { getDb } from "@/lib/db";
 import { bnSearchVariants } from "@/lib/format";
 
 export interface Surah {
@@ -22,14 +22,14 @@ export interface Ayah {
 }
 
 export const getSurahs = cache(async (): Promise<Surah[]> => {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("quran_surahs").select("number, name_ar, name_bn, name_translit, meaning_bn, revelation, ayah_count").order("number");
   return (data ?? []) as Surah[];
 });
 
 export async function getSurahWithAyahs(n: number): Promise<{ surah: Surah; ayahs: Ayah[] } | null> {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const surahs = await getSurahs();
   const surah = surahs.find((s) => s.number === n);
@@ -41,14 +41,14 @@ export async function getSurahWithAyahs(n: number): Promise<{ surah: Surah; ayah
 }
 
 export async function getFootnotes(surah: number, ayah: number): Promise<string | null> {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const { data } = await db.from("quran_ayahs").select("footnotes_bn").eq("surah", surah).eq("ayah", ayah).maybeSingle();
   return data?.footnotes_bn ?? null;
 }
 
 export const getSources = cache(async () => {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("content_sources").select("key, title_bn, attribution, url, license, version").order("key");
   return data ?? [];
@@ -68,7 +68,7 @@ export function splitBasmala(surah: number, ayah: number, text: string, basmala:
 
 /** Ayahs whose Bengali translation contains the term (either Unicode form). */
 export async function searchAyahs(term: string, limit = 8) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return { rows: [] as { surah: number; ayah: number; text_bn: string | null }[], count: 0 };
   const t = term.replace(/[%,()*]/g, " ").trim();
   if (!t) return { rows: [], count: 0 };

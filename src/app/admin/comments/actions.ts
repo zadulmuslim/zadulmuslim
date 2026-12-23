@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { actionUser } from "@/lib/auth/action-guard";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/db";
 import { logActivity } from "@/lib/audit";
 
 const id = z.uuid();
@@ -11,7 +11,7 @@ export async function moderateComment(commentId: string, op: "hide" | "show" | "
   const { user, error } = await actionUser("editor");
   if (!user) return { error };
   if (!id.safeParse(commentId).success) return { error: "মন্তব্যটি পাওয়া যায়নি।" };
-  const db = createAdminClient();
+  const db = (await getDb());
   const { data: c } = await db.from("comments").select("id, body").eq("id", commentId).maybeSingle();
   if (!c) return { error: "মন্তব্যটি পাওয়া যায়নি।" };
   const short = c.body.slice(0, 60);

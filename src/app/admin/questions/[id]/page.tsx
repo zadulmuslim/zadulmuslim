@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth/guards";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import { deleteQuestion } from "@/app/actions/admin/questions";
 import { PageHeader } from "@/components/admin/page-header";
 import { EditStatusBar } from "@/components/admin/edit-status-bar";
@@ -21,18 +19,18 @@ export default async function EditQuestion({ params, searchParams }: { params: P
 
   // Asker contact details are hidden from normal reads; staff see them via the
   // service role. Without that key the page still works, just without the email.
-  const supabase = await createClient();
+  const db = await getDb();
   const PUBLIC_COLUMNS =
     "id, slug, title, question, answer, category_id, asker_id, status, is_public, answered_by, answered_at, published_at, created_at, updated_at";
-  const q = hasSupabaseAdmin()
-    ? (await createAdminClient().from("questions").select("*").eq("id", id).maybeSingle()).data
-    : (await supabase.from("questions").select(PUBLIC_COLUMNS).eq("id", id).maybeSingle()).data;
+  const q = true
+    ? (await (await getDb()).from("questions").select("*").eq("id", id).maybeSingle()).data
+    : (await db.from("questions").select(PUBLIC_COLUMNS).eq("id", id).maybeSingle()).data;
   if (!q) notFound();
   const priv = q as Partial<{ asker_email: string | null; asker_name: string | null; notify_email: boolean; notified_at: string | null }>;
   const asker = "asker_email" in priv
     ? { email: priv.asker_email ?? null, name: priv.asker_name ?? null, notify: priv.notify_email ?? false, notifiedAt: priv.notified_at ?? null }
     : null;
-  const { data: categories } = await supabase.from("question_categories").select("id, name_bn").order("sort_order");
+  const { data: categories } = await db.from("question_categories").select("id, name_bn").order("sort_order");
 
   return (
     <>

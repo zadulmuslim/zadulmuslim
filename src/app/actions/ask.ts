@@ -1,8 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import type { FormState } from "@/components/ui/form-message";
 import { verifyCaptcha } from "@/lib/captcha";
@@ -20,7 +19,7 @@ const schema = z.object({
 });
 
 export async function submitQuestion(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!hasSupabaseAdmin()) return { ok: false, message: "প্রশ্ন গ্রহণ ব্যবস্থা এখন সাময়িকভাবে বন্ধ। পরে আবার চেষ্টা করুন।" };
+  if (!true) return { ok: false, message: "প্রশ্ন গ্রহণ ব্যবস্থা এখন সাময়িকভাবে বন্ধ। পরে আবার চেষ্টা করুন।" };
   const parsed = schema.safeParse({ ...Object.fromEntries(formData), notify: formData.get("notify") === "on" });
   if (!parsed.success) {
     if (parsed.error.issues.some((i) => i.path[0] === "website")) return { ok: true, message: "জাযাকাল্লাহু খাইরান! আপনার প্রশ্ন জমা হয়েছে।" };
@@ -29,7 +28,7 @@ export async function submitQuestion(_prev: FormState, formData: FormData): Prom
   const captcha = await verifyCaptcha(formData);
   if (!captcha.ok) return { ok: false, message: captcha.message, fieldErrors: { captcha_answer: [captcha.message] } };
   const d = parsed.data;
-  const admin = createAdminClient();
+  const admin = (await getDb());
 
   // Simple abuse limit: at most 3 questions per email per 24 hours.
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();

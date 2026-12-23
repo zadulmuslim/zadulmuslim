@@ -3,10 +3,10 @@ import { siteConfig } from "@/config/site";
 
 /**
  * Transactional email through Resend's HTTP API (no SDK needed).
- * Only RESEND_API_KEY is required in Vercel; EMAIL_FROM is optional
+ * Only the RESEND_API_KEY Worker secret is required; EMAIL_FROM is optional
  * (defaults to "যাদুল মুসলিম <no-reply@zadulmuslim.org>" — the domain must be
- * verified in Resend). Supabase's own auth emails use Resend via SMTP
- * (configured in the Supabase dashboard). Without a key nothing is sent.
+ * verified in Resend). All account emails (confirm, reset, OTP) are sent
+ * from here. Without a key nothing is sent.
  */
 export const DEFAULT_FROM = "যাদুল মুসলিম <no-reply@zadulmuslim.org>";
 
@@ -42,7 +42,7 @@ export async function sendEmail(msg: { to: string; subject: string; html: string
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** Branded wrapper matching the Supabase auth templates. */
+/** Branded wrapper for every account email. */
 export function brandedEmail({ heading, paragraphs, button }: { heading: string; paragraphs: string[]; button?: { label: string; url: string } }): string {
   const body = paragraphs.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.8;">${p}</p>`).join("");
   const btn = button
@@ -63,3 +63,51 @@ ${siteConfig.nameBn} · ${siteConfig.footerAbout}<br><a href="${siteConfig.url}"
 }
 
 export { esc as escapeHtml };
+
+// ── Account emails  ──
+export async function sendConfirmEmail(to: string, name: string | null, url: string) {
+  return sendEmail({
+    to,
+    subject: "আপনার ইমেইল যাচাই করুন — যাদুল মুসলিম",
+    html: brandedEmail({
+      heading: "ইমেইল যাচাই করুন",
+      paragraphs: [
+        `${name ? `প্রিয় ${esc(name)}, ` : ""}যাদুল মুসলিমে অ্যাকাউন্ট খোলার জন্য জাযাকাল্লাহু খাইরান। নিচের বোতামে চাপ দিয়ে ইমেইল ঠিকানাটি যাচাই করুন।`,
+        "লিংকটি ২৪ ঘণ্টা কার্যকর থাকবে। আপনি অ্যাকাউন্ট না খুলে থাকলে এই ইমেইল উপেক্ষা করুন।",
+      ],
+      button: { label: "ইমেইল যাচাই করুন", url },
+    }),
+    text: `যাদুল মুসলিমে আপনার ইমেইল যাচাই করুন: ${url}\nলিংকটি ২৪ ঘণ্টা কার্যকর।`,
+  });
+}
+
+export async function sendResetEmail(to: string, url: string) {
+  return sendEmail({
+    to,
+    subject: "পাসওয়ার্ড পরিবর্তনের লিংক — যাদুল মুসলিম",
+    html: brandedEmail({
+      heading: "পাসওয়ার্ড পরিবর্তন করুন",
+      paragraphs: [
+        "আপনার অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তনের অনুরোধ পেয়েছি। নিচের বোতামে চাপ দিয়ে নতুন পাসওয়ার্ড দিন।",
+        "লিংকটি ১ ঘণ্টা কার্যকর এবং একবারই ব্যবহার করা যাবে। আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন — আপনার পাসওয়ার্ড অপরিবর্তিত থাকবে।",
+      ],
+      button: { label: "নতুন পাসওয়ার্ড দিন", url },
+    }),
+    text: `পাসওয়ার্ড পরিবর্তনের লিংক (১ ঘণ্টা কার্যকর): ${url}`,
+  });
+}
+
+export async function sendPasswordChangedEmail(to: string) {
+  return sendEmail({
+    to,
+    subject: "আপনার পাসওয়ার্ড পরিবর্তন হয়েছে — যাদুল মুসলিম",
+    html: brandedEmail({
+      heading: "পাসওয়ার্ড পরিবর্তন হয়েছে",
+      paragraphs: [
+        "আপনার যাদুল মুসলিম অ্যাকাউন্টের পাসওয়ার্ড এইমাত্র পরিবর্তন করা হয়েছে এবং অন্য সব ডিভাইস থেকে লগআউট করা হয়েছে।",
+        "এটি আপনি না করে থাকলে দ্রুত “পাসওয়ার্ড ভুলে গেছেন” থেকে পাসওয়ার্ড রিসেট করুন এবং আমাদের জানান।",
+      ],
+    }),
+    text: "আপনার যাদুল মুসলিম অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তন হয়েছে। আপনি না করে থাকলে দ্রুত পাসওয়ার্ড রিসেট করুন।",
+  });
+}

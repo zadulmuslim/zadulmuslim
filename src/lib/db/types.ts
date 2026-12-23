@@ -1,7 +1,4 @@
-/**
- * Database types matching supabase/migrations. Regenerate after schema changes:
- *   npx supabase gen types typescript --project-id <id> > src/lib/supabase/database.types.ts
- */
+/** Row types for the D1 database (migrations/*.sql). Keep in sync with the SQL schema. */
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 type UserRole = "member" | "editor" | "admin" | "super_admin";
@@ -26,6 +23,19 @@ type FK<Col extends string, Ref extends string, Name extends string> = {
 export type Database = {
   public: {
     Tables: {
+      users: Table<{
+        id: string; email: string; password_hash: string | null; email_verified_at: string | null; google_sub: string | null;
+        last_sign_in_at: string | null; created_at: string; updated_at: string;
+      }, "id" | "email">;
+      sessions: Table<{
+        id: string; token_hash: string; user_id: string; remember: boolean; user_agent: string | null;
+        expires_at: string; created_at: string; last_seen_at: string;
+      }, "token_hash" | "user_id" | "expires_at">;
+      auth_tokens: Table<{
+        token_hash: string; user_id: string; purpose: "confirm" | "reset" | "email_change"; new_email: string | null; expires_at: string; created_at: string;
+      }, "token_hash" | "user_id" | "purpose" | "expires_at">;
+      hadith_category_map: Table<{ hadith_id: number; category_id: number }, "hadith_id" | "category_id">;
+      rate_limits: Table<{ key: string; count: number; reset_at: string }, "key" | "reset_at">;
       profiles: Table<{
         id: string; display_name: string | null; role: UserRole; avatar_media_id: string | null;
         bio: string | null; location: string | null; occupation: string | null; phone: string | null;

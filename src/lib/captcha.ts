@@ -1,8 +1,7 @@
 import "server-only";
 import type { CaptchaChallenge } from "@/lib/captcha-types";
 import { randomBytes, randomInt } from "node:crypto";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import { hasSigningSecret, normalizeDigits, safeEqual, sign } from "@/lib/auth/secret";
 
 /**
@@ -108,7 +107,7 @@ const WRONG: CaptchaResult = { ok: false, message: "নিরাপত্তা 
 /** Verifies the captcha fields of a submitted form (captcha_token, captcha_answer). */
 export async function verifyCaptcha(formData: FormData): Promise<CaptchaResult> {
   if (!captchaEnabled()) {
-    if (process.env.VERCEL_ENV === "production") return { ok: false, message: "নিরাপত্তা যাচাই সাময়িকভাবে বন্ধ। পরে আবার চেষ্টা করুন।" };
+    if (process.env.NODE_ENV === "production") return { ok: false, message: "নিরাপত্তা যাচাই সাময়িকভাবে বন্ধ। পরে আবার চেষ্টা করুন।" };
     return { ok: true }; // local/preview without secrets
   }
   const token = String(formData.get("captcha_token") ?? "");
@@ -122,8 +121,8 @@ export async function verifyCaptcha(formData: FormData): Promise<CaptchaResult> 
   if (age < MIN_AGE_MS) return WRONG;
 
   // One use per challenge — consumed before checking, so guesses can't be retried.
-  if (hasSupabaseAdmin()) {
-    const { error } = await createAdminClient().from("captcha_used").insert({ nonce, expires_at: new Date(issued + TTL_MS).toISOString() });
+  if (true) {
+    const { error } = await (await getDb()).from("captcha_used").insert({ nonce, expires_at: new Date(issued + TTL_MS).toISOString() });
     if (error) return error.code === "23505" ? { ok: false, message: "এই নিরাপত্তা প্রশ্নটি আগেই ব্যবহার হয়েছে। নতুন প্রশ্নের উত্তর দিন।" } : WRONG;
   }
   return safeEqual(sig, sign("captcha", `${nonce}.${iat}.${answer}`)) ? { ok: true } : WRONG;

@@ -6,8 +6,8 @@ import { errorResponse, noStore } from "@/lib/api/http";
 /**
  * POST /api/media/direct (multipart/form-data: file, category, altText?)
  * Server-side upload for small images such as profile photos and inline
- * article images. Vercel limits request bodies to ~4.5 MB — use the
- * presigned flow (/api/media/uploads) for anything larger.
+ * article images. Use the signed upload flow
+ * (/api/media/uploads) for anything larger.
  */
 const DIRECT_LIMIT = 4 * 1024 * 1024;
 

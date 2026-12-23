@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { deleteLecture } from "@/app/actions/admin/library";
 import { PageHeader } from "@/components/admin/page-header";
 import { EditStatusBar } from "@/components/admin/edit-status-bar";
@@ -15,10 +15,10 @@ export default async function EditLecture({ params, searchParams }: { params: Pr
   const { id } = await params;
   const { saved } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
-  const supabase = await createClient();
-  const { data: l } = await supabase.from("lectures").select("*").eq("id", id).maybeSingle();
+  const db = await getDb();
+  const { data: l } = await db.from("lectures").select("*").eq("id", id).maybeSingle();
   if (!l) notFound();
-  const m = await mediaRefs(supabase, [l.thumbnail_media_id, l.video_media_id, l.audio_media_id]);
+  const m = await mediaRefs(db, [l.thumbnail_media_id, l.video_media_id, l.audio_media_id]);
   const pick = (mid: string | null) => (mid && m[mid]) || null;
   return (
     <>

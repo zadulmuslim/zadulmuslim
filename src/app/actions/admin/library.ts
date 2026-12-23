@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { actionUser } from "@/lib/auth/action-guard";
 import { slugify } from "@/lib/format";
 import { logActivity } from "@/lib/audit";
@@ -49,8 +49,8 @@ export async function saveLecture(_prev: FormState, formData: FormData): Promise
     return { ok: false, message: "প্রকাশের আগে YouTube লিংক, ভিডিও বা অডিও ফাইল দিন।" };
   }
 
-  const supabase = await createClient();
-  const existing = d.id ? (await supabase.from("lectures").select("published_at").eq("id", d.id).maybeSingle()).data : null;
+  const db = await getDb();
+  const existing = d.id ? (await db.from("lectures").select("published_at").eq("id", d.id).maybeSingle()).data : null;
   if (d.id && !existing) return { ok: false, message: "বয়ানটি পাওয়া যায়নি।" };
   const status = STATUS[d.intent];
   const minutes = Number(d.duration_min.replace(/[০-৯]/g, (c) => String(c.charCodeAt(0) - 0x09e6)));
@@ -71,10 +71,10 @@ export async function saveLecture(_prev: FormState, formData: FormData): Promise
 
   let id = d.id;
   if (id) {
-    const { error } = await supabase.from("lectures").update(row).eq("id", id);
+    const { error } = await db.from("lectures").update(row).eq("id", id);
     if (error) return dbError(error, "বয়ান");
   } else {
-    const { data, error } = await supabase.from("lectures").insert(row).select("id").single();
+    const { data, error } = await db.from("lectures").insert(row).select("id").single();
     if (error || !data) return dbError(error, "বয়ান");
     id = data.id;
   }
@@ -88,9 +88,9 @@ export async function deleteLecture(formData: FormData): Promise<void> {
   const auth = await actionUser("editor");
   if (!auth.user) throw new Error(auth.error);
   const id = z.uuid().parse(formData.get("id"));
-  const supabase = await createClient();
-  const { data: old } = await supabase.from("lectures").select("title").eq("id", id).maybeSingle();
-  await supabase.from("lectures").delete().eq("id", id);
+  const db = await getDb();
+  const { data: old } = await db.from("lectures").select("title").eq("id", id).maybeSingle();
+  await db.from("lectures").delete().eq("id", id);
   await logActivity(auth.user, { action: "lecture.delete", entity: "lecture", entityId: id, summary: `মুছে ফেলা হয়েছে: ${old?.title ?? ""}` });
   revalidatePath("/lectures");
   revalidatePath("/admin/lectures");
@@ -119,8 +119,8 @@ export async function saveBook(_prev: FormState, formData: FormData): Promise<Fo
   const d = parsed.data;
   if (d.intent === "publish" && !d.file_media_id) return { ok: false, message: "প্রকাশের আগে বইয়ের PDF ফাইল দিন।" };
 
-  const supabase = await createClient();
-  const existing = d.id ? (await supabase.from("books").select("published_at").eq("id", d.id).maybeSingle()).data : null;
+  const db = await getDb();
+  const existing = d.id ? (await db.from("books").select("published_at").eq("id", d.id).maybeSingle()).data : null;
   if (d.id && !existing) return { ok: false, message: "বইটি পাওয়া যায়নি।" };
   const status = STATUS[d.intent];
   const row = {
@@ -137,10 +137,10 @@ export async function saveBook(_prev: FormState, formData: FormData): Promise<Fo
 
   let id = d.id;
   if (id) {
-    const { error } = await supabase.from("books").update(row).eq("id", id);
+    const { error } = await db.from("books").update(row).eq("id", id);
     if (error) return dbError(error, "বই");
   } else {
-    const { data, error } = await supabase.from("books").insert(row).select("id").single();
+    const { data, error } = await db.from("books").insert(row).select("id").single();
     if (error || !data) return dbError(error, "বই");
     id = data.id;
   }
@@ -154,9 +154,9 @@ export async function deleteBook(formData: FormData): Promise<void> {
   const auth = await actionUser("editor");
   if (!auth.user) throw new Error(auth.error);
   const id = z.uuid().parse(formData.get("id"));
-  const supabase = await createClient();
-  const { data: old } = await supabase.from("books").select("title").eq("id", id).maybeSingle();
-  await supabase.from("books").delete().eq("id", id);
+  const db = await getDb();
+  const { data: old } = await db.from("books").select("title").eq("id", id).maybeSingle();
+  await db.from("books").delete().eq("id", id);
   await logActivity(auth.user, { action: "book.delete", entity: "book", entityId: id, summary: `মুছে ফেলা হয়েছে: ${old?.title ?? ""}` });
   revalidatePath("/library");
   revalidatePath("/admin/books");

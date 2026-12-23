@@ -1,15 +1,11 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { createClient } from "@/lib/supabase/browser";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { UserRole } from "@/lib/storage/categories";
 
 /**
- * Who is looking at the public site — read in the browser so public pages
- * stay static and CDN-cached. The session is read from the cookie (no network);
- * the small profile query runs once per user, and again after visiting /account
- * (where name/photo can change).
+ * Who is looking at the public site — read in the browser (via /api/me) so
+ * public pages stay cacheable. Loaded once, and again on account/auth pages.
  */
 export interface Viewer {
   status: "loading" | "anonymous" | "signed-in";
@@ -25,54 +21,29 @@ export const useViewer = () => useContext(ViewerContext);
 export function ViewerProvider({ children }: { children: React.ReactNode }) {
   const [viewer, setViewer] = useState<Viewer>({ status: "loading" });
   const pathname = usePathname();
-  const loadedFor = useRef<string | null>(null);
+  const loaded = useRef(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) return setViewer({ status: "anonymous" });
-    const supabase = createClient();
+    // Load once, and again on account/auth pages where the session or profile can change.
+    const refresh = !loaded.current || /^\/(account|login|signup|reset-password|admin)/.test(pathname);
+    if (!refresh) return;
     let cancelled = false;
-
     (async () => {
-      const { data } = await supabase.auth.getSession();
-      const user = data.session?.user;
-      if (cancelled) return;
-      if (!user) {
-        loadedFor.current = null;
-        return setViewer({ status: "anonymous" });
+      try {
+        const res = await fetch("/api/me", { cache: "no-store", credentials: "same-origin" });
+        const data = (await res.json()) as Viewer;
+        if (!cancelled) {
+          loaded.current = true;
+          setViewer(data.status === "signed-in" ? data : { status: "anonymous" });
+        }
+      } catch {
+        if (!cancelled) setViewer({ status: "anonymous" });
       }
-      const refresh = loadedFor.current !== user.id || pathname.startsWith("/account");
-      if (!refresh) return;
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("display_name, role, avatar:avatar_media_id(public_url)")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (cancelled) return;
-      loadedFor.current = user.id;
-      setViewer({
-        status: "signed-in",
-        email: user.email ?? undefined,
-        name: profile?.display_name ?? user.email?.split("@")[0],
-        avatarUrl: profile?.avatar?.public_url ?? null,
-        role: profile?.role ?? "member",
-      });
     })();
-
     return () => {
       cancelled = true;
     };
   }, [pathname]);
-
-  useEffect(() => {
-    if (!isSupabaseConfigured()) return;
-    const { data: sub } = createClient().auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        loadedFor.current = null;
-        setViewer({ status: "anonymous" });
-      }
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
 
   return <ViewerContext.Provider value={viewer}>{children}</ViewerContext.Provider>;
 }

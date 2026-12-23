@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { sectionPages, siteConfig } from "@/config/site";
-import { publicDb } from "@/lib/supabase/public";
+import { getDb } from "@/lib/db";
 import { DUA_SECTIONS } from "@/lib/hadith";
 
 export const revalidate = 3600;
@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: path === "" ? "daily" : "weekly",
     priority: path === "" ? 1 : 0.7,
   }));
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return fixed;
   const [qa, articles, hadiths, cats, lectures, books] = await Promise.all([
     db.from("questions").select("slug, updated_at").eq("status", "answered").eq("is_public", true).limit(5000),

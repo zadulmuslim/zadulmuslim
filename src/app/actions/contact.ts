@@ -2,8 +2,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { hasSupabaseAdmin } from "@/lib/env";
+import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { verifyCaptcha } from "@/lib/captcha";
 import { brandedEmail, escapeHtml, sendEmail } from "@/lib/email";
@@ -23,7 +22,7 @@ const schema = z.object({
 });
 
 export async function sendContactMessage(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!hasSupabaseAdmin()) return { ok: false, message: "বার্তা পাঠানোর ব্যবস্থা এখন সাময়িকভাবে বন্ধ। সরাসরি ইমেইল করুন।" };
+  if (!true) return { ok: false, message: "বার্তা পাঠানোর ব্যবস্থা এখন সাময়িকভাবে বন্ধ। সরাসরি ইমেইল করুন।" };
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     if (parsed.error.issues.some((i) => i.path[0] === "website")) return { ok: true, message: "জাযাকাল্লাহু খাইরান! আপনার বার্তা পৌঁছেছে।" };
@@ -32,7 +31,7 @@ export async function sendContactMessage(_prev: FormState, formData: FormData): 
   const captcha = await verifyCaptcha(formData);
   if (!captcha.ok) return { ok: false, message: captcha.message, fieldErrors: { captcha_answer: [captcha.message] } };
   const d = parsed.data;
-  const db = createAdminClient();
+  const db = (await getDb());
 
   // At most 3 messages per email in 24 hours.
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
@@ -94,7 +93,7 @@ export async function updateContactMessage(id: string, op: "read" | "replied" | 
   const { user, error } = await actionUser("editor");
   if (!user) return { error };
   if (!z.uuid().safeParse(id).success) return { error: "বার্তাটি পাওয়া যায়নি।" };
-  const db = createAdminClient();
+  const db = (await getDb());
   const res = op === "delete" ? await db.from("contact_messages").delete().eq("id", id) : await db.from("contact_messages").update({ status: op }).eq("id", id);
   if (res.error) return { error: "সম্ভব হয়নি, আবার চেষ্টা করুন।" };
   revalidatePath("/admin/messages");

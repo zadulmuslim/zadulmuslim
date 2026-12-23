@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getDb } from "@/lib/db";
 import { roleAtLeast, type UserRole } from "@/lib/storage/categories";
+import { readSession } from "./core";
 
 export interface SessionUser {
   id: string;
@@ -18,37 +18,31 @@ export interface SessionUser {
   displayName: string | null;
 }
 
-/** Current user (verified with Supabase Auth) and their role from public.profiles. */
+/** Current user from the session cookie, with their role and staff verification. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   await connection(); // always per-request: never prerender a page that depends on the session
-  if (!isSupabaseConfigured()) return null;
-  const supabase = await createClient();
-  // getClaims() verifies the JWT locally when the project uses asymmetric
-  // signing keys (no network call); otherwise it falls back to the Auth server.
-  const { data, error } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  if (error || !claims?.sub) return null;
+  const session = await readSession().catch(() => null);
+  if (!session) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, display_name")
-    .eq("id", claims.sub)
-    .maybeSingle();
+  const db = await getDb();
+  const row = await db.d1
+    .prepare(
+      `SELECT p.role, p.display_name AS displayName,
+              EXISTS (SELECT 1 FROM staff_sessions ss WHERE ss.session_id = ?) AS verified
+         FROM profiles p WHERE p.id = ?`,
+    )
+    .bind(session.id, session.userId)
+    .first<{ role: UserRole; displayName: string | null; verified: number }>();
 
-  const actualRole: UserRole = profile?.role ?? "member";
-  let verified = true;
-  if (roleAtLeast(actualRole, "editor")) {
-    const { data: ok } = await supabase.rpc("session_verified");
-    verified = ok === true;
-  }
-
+  const actualRole: UserRole = row?.role ?? "member";
+  const verified = !roleAtLeast(actualRole, "editor") || row?.verified === 1;
   return {
-    id: claims.sub,
-    email: typeof claims.email === "string" ? claims.email : null,
+    id: session.userId,
+    email: session.email,
     role: verified ? actualRole : "member",
     actualRole,
     needsOtp: !verified,
-    sessionId: typeof claims.session_id === "string" ? claims.session_id : null,
-    displayName: profile?.display_name ?? null,
+    sessionId: session.id,
+    displayName: row?.displayName ?? null,
   };
 });

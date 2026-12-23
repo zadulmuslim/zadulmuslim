@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
 import { RowActions } from "@/components/admin/row-actions";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -15,8 +15,8 @@ const KIND = { video: "ভিডিও", audio: "অডিও", nasheed: "হা
 
 export default async function AdminLectures({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
-  const supabase = await createClient();
-  const { data } = await supabase.from("lectures").select("id, title, slug, speaker, kind, status, updated_at").order("updated_at", { ascending: false }).limit(200);
+  const db = await getDb();
+  const { data } = await db.from("lectures").select("id, title, slug, speaker, kind, status, updated_at").order("updated_at", { ascending: false }).limit(200);
   return (
     <>
       <PageHeader title="বয়ান ও ভিডিও" description="YouTube লিংক বা অডিও-ভিডিও ফাইল দিয়ে বয়ান যোগ করুন।" />

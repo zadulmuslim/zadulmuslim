@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { deleteArticle } from "@/app/actions/admin/articles";
 import { PageHeader } from "@/components/admin/page-header";
 import { EditStatusBar } from "@/components/admin/edit-status-bar";
@@ -15,10 +15,10 @@ export default async function EditArticle({ params, searchParams }: { params: Pr
   const { saved } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const supabase = await createClient();
+  const db = await getDb();
   const [{ data: a }, { data: categories }] = await Promise.all([
-    supabase.from("articles").select("*, media:featured_media_id(id, public_url)").eq("id", id).maybeSingle(),
-    supabase.from("article_categories").select("id, name_bn").order("sort_order"),
+    db.from("articles").select("*, media:featured_media_id(id, public_url)").eq("id", id).maybeSingle(),
+    db.from("article_categories").select("id, name_bn").order("sort_order"),
   ]);
   if (!a) notFound();
   const featured = a.media?.public_url ? { id: a.media.id, url: a.media.public_url } : null;

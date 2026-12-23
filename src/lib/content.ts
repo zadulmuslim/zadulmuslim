@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { publicDb } from "@/lib/supabase/public";
+import { getDb } from "@/lib/db";
 import { bnSearchVariants } from "@/lib/format";
 
 /** Public content queries (published only — RLS enforces it too). */
@@ -8,21 +8,21 @@ import { bnSearchVariants } from "@/lib/format";
 export const QA_COLUMNS = "id, slug, title, question, answer, published_at, answered_at, category_id, question_categories(name_bn, slug)" as const;
 
 export const getQuestionCategories = cache(async () => {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("question_categories").select("id, slug, name_bn, sort_order").order("sort_order");
   return data ?? [];
 });
 
 export const getArticleCategories = cache(async () => {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("article_categories").select("id, slug, name_bn, description_bn, sort_order").order("sort_order");
   return data ?? [];
 });
 
 export async function listQuestions(opts: { categoryId?: string; q?: string; page?: number; pageSize?: number }) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return { rows: [], count: 0 };
   const size = opts.pageSize ?? 20;
   const page = Math.max(1, opts.page ?? 1);
@@ -43,14 +43,14 @@ export async function listQuestions(opts: { categoryId?: string; q?: string; pag
 }
 
 export const getQuestionBySlug = cache(async (slug: string) => {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const { data } = await db.from("questions").select(QA_COLUMNS).eq("slug", slug).eq("status", "answered").eq("is_public", true).maybeSingle();
   return data;
 });
 
 export async function relatedQuestions(categoryId: string | null, excludeId: string, limit = 5) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   let query = db.from("questions").select("id, slug, title").eq("status", "answered").eq("is_public", true).neq("id", excludeId).order("published_at", { ascending: false }).limit(limit);
   if (categoryId) query = query.eq("category_id", categoryId);
@@ -61,7 +61,7 @@ export async function relatedQuestions(categoryId: string | null, excludeId: str
 const ARTICLE_LIST_COLUMNS = "id, slug, title, excerpt, author_name, reading_minutes, published_at, article_categories(name_bn, slug), media:featured_media_id(public_url, alt_text)" as const;
 
 export async function listArticles(opts: { categoryId?: string; q?: string; page?: number; pageSize?: number }) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return { rows: [], count: 0 };
   const size = opts.pageSize ?? 12;
   const page = Math.max(1, opts.page ?? 1);
@@ -81,7 +81,7 @@ export async function listArticles(opts: { categoryId?: string; q?: string; page
 }
 
 export const getArticleBySlug = cache(async (slug: string) => {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const { data } = await db
     .from("articles")
@@ -93,7 +93,7 @@ export const getArticleBySlug = cache(async (slug: string) => {
 });
 
 export async function relatedArticles(categoryId: string | null, excludeId: string, limit = 3) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return [];
   let query = db.from("articles").select(ARTICLE_LIST_COLUMNS).eq("status", "published").neq("id", excludeId).order("published_at", { ascending: false }).limit(limit);
   if (categoryId) query = query.eq("category_id", categoryId);
@@ -103,7 +103,7 @@ export async function relatedArticles(categoryId: string | null, excludeId: stri
 
 /** Everything the homepage needs, in parallel. */
 export async function getHomepageData() {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return null;
   const [qCats, aCats, recentQ, allQ, articles, qCount, aCount] = await Promise.all([
     getQuestionCategories(),
@@ -136,7 +136,7 @@ export async function getHomepageData() {
 
 /** All published articles of one category, oldest first (chapter order for Seerah). */
 export async function articlesInCategory(slug: string) {
-  const db = publicDb();
+  const db = (await getDb());
   if (!db) return { category: null, rows: [] };
   const { data: category } = await db.from("article_categories").select("id, slug, name_bn, description_bn").eq("slug", slug).maybeSingle();
   if (!category) return { category: null, rows: [] };

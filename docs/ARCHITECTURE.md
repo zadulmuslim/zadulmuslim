@@ -1,5 +1,7 @@
 # Zadulmuslim (যাদুল মুসলিম) — Architecture
 
+> **Note (Dec 2026):** the site now runs on Cloudflare Workers + D1 + R2 bindings; Supabase and Vercel are gone. Where this page mentions them, [CLOUDFLARE.md](CLOUDFLARE.md) is the current reference.
+
 > **ইলম, আমল ও সেবা — এক ঠিকানায়**
 > Associated platforms: ফিকহ লাইট · হিদায়াহ হাব
 

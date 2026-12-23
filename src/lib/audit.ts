@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth/session";
 
 export type AuditEntity = "question" | "article" | "media" | "user" | "category" | "lecture" | "book" | "comment";
@@ -14,8 +14,8 @@ export async function logActivity(
   entry: { action: string; entity: AuditEntity; entityId?: string | null; summary?: string; metadata?: Record<string, unknown> },
 ): Promise<void> {
   try {
-    const supabase = await createClient();
-    await supabase.from("audit_log").insert({
+    const db = await getDb();
+    await db.from("audit_log").insert({
       actor_id: user.id,
       actor_name: user.displayName ?? user.email,
       action: entry.action,
