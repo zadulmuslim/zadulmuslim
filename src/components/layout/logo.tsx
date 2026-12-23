@@ -2,18 +2,16 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-export function Logo({ className, onDark = true, compactOnMobile = false }: { className?: string; onDark?: boolean; compactOnMobile?: boolean }) {
+/** Monogram tile + wordmark. The wordmark hides where space is tight. */
+export function Logo({ className, wordmark = "lg" }: { className?: string; wordmark?: "always" | "lg" | "never"; onDark?: boolean; compactOnMobile?: boolean }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2.5", className)} aria-label={`${siteConfig.nameBn} — হোম`}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-lg text-brand-deep shadow-inner" aria-hidden>
-        ☪
+    <Link href="/" className={cn("flex shrink-0 items-center gap-2", className)} aria-label={`${siteConfig.nameBn} — হোম`}>
+      <span className="grid size-9 place-items-center rounded-md bg-primary text-[15px] font-bold leading-none text-white" aria-hidden>
+        যা
       </span>
-      <span className="flex flex-col leading-tight">
-        <span className={cn("text-lg font-bold", onDark ? "text-white" : "text-primary")}>{siteConfig.nameBn}</span>
-        <span className={cn("text-[11px]", onDark ? "text-gold-soft/80" : "text-muted-foreground", compactOnMobile && "hidden min-[400px]:block")}>
-          {siteConfig.associatedPlatforms.join(" · ")}
-        </span>
-      </span>
+      {wordmark !== "never" && (
+        <span className={cn("text-lg font-bold tracking-tight text-foreground", wordmark === "lg" && "hidden xl:inline")}>{siteConfig.nameBn}</span>
+      )}
     </Link>
   );
 }

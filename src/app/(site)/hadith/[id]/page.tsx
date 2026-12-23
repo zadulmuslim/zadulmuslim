@@ -47,20 +47,20 @@ export default async function HadithDetail({ params }: { params: Promise<{ id: s
     <article className="mx-auto max-w-3xl px-4 py-8 md:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "হাদীস", href: "/hadith" }, ...(tags[0] ? [{ label: tags[0].title_bn, href: `/hadith/category/${tags[0].id}` }] : []), { label: `হাদীস ${toBnDigits(h.id)}` }]} />
-      <h1 className="text-2xl font-bold leading-snug text-primary md:text-3xl">{h.title_bn}</h1>
+      <h1 className="text-2xl font-bold leading-snug md:text-3xl">{h.title_bn}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <GradeBadge grade={h.grade_bn} className="text-xs" />
         {h.attribution_bn && <span className="text-muted-foreground">বর্ণনায়: {h.attribution_bn}</span>}
       </div>
 
       {h.hadeeth_ar && (
-        <div className="mt-6 rounded-2xl border bg-card p-5 shadow-sm">
+        <div className="mt-6 rounded-lg border bg-card p-5">
           <p lang="ar" dir="rtl" className="font-arabic text-2xl leading-[2.1]">{h.hadeeth_ar}</p>
           {h.attribution_ar && <p lang="ar" dir="rtl" className="font-arabic mt-2 text-sm text-muted-foreground">[{h.attribution_ar}]</p>}
         </div>
       )}
 
-      <section className="mt-5 rounded-2xl border-l-4 border-accent bg-card p-5 shadow-sm">
+      <section className="mt-5 rounded-lg border-l-4 border-accent bg-card p-5">
         <h2 className="mb-2 text-sm font-bold text-accent-foreground/80">অনুবাদ</h2>
         <p className="whitespace-pre-line text-lg leading-relaxed">{h.hadeeth_bn}</p>
       </section>
@@ -73,7 +73,7 @@ export default async function HadithDetail({ params }: { params: Promise<{ id: s
       )}
 
       {h.hints_bn?.length > 0 && (
-        <section className="mt-6 rounded-2xl bg-secondary/40 p-5">
+        <section className="mt-6 rounded-lg bg-secondary/40 p-5">
           <h2 className="mb-3 flex items-center gap-2 text-xl font-bold text-primary"><Lightbulb className="size-5 text-accent" /> হাদীসের শিক্ষা</h2>
           <ol className="list-decimal space-y-2 pl-5 leading-relaxed marker:font-bold marker:text-primary">
             {h.hints_bn.map((t, i) => <li key={i}>{t}</li>)}
@@ -83,7 +83,7 @@ export default async function HadithDetail({ params }: { params: Promise<{ id: s
 
       {tags.length > 0 && (
         <ul className="mt-6 flex flex-wrap gap-2">
-          {tags.map((c) => <li key={c.id}><Link href={`/hadith/category/${c.id}`} className="inline-block rounded-full border bg-card px-3 py-1 text-xs hover:border-accent hover:text-primary">#{c.title_bn}</Link></li>)}
+          {tags.map((c) => <li key={c.id}><Link href={`/hadith/category/${c.id}`} className="inline-block rounded-full border bg-card px-3 py-1 text-xs hover:border-primary hover:text-primary">#{c.title_bn}</Link></li>)}
         </ul>
       )}
       <PostReactions type="hadith" id={h.id} />

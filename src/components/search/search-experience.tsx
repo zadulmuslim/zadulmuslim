@@ -76,7 +76,7 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
           addRecent(q);
           input.current?.blur();
         }}
-        className="flex items-center gap-2 rounded-full border bg-card p-1.5 shadow-sm focus-within:ring-2 focus-within:ring-ring"
+        className="flex items-center gap-2 rounded-full border bg-card p-1.5 focus-within:ring-2 focus-within:ring-ring"
       >
         {loading ? <Loader2 className="ml-3 size-5 animate-spin text-primary" /> : <Search className="ml-3 size-5 text-muted-foreground" aria-hidden />}
         <input
@@ -93,7 +93,7 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
 
       <nav aria-label="ফলাফলের ধরন" className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
         {TYPES.map((t) => (
-          <button key={t.v} type="button" onClick={() => setType(t.v)} aria-pressed={type === t.v} className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm", type === t.v ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-accent")}>
+          <button key={t.v} type="button" onClick={() => setType(t.v)} aria-pressed={type === t.v} className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm", type === t.v ? "border-primary bg-primary font-semibold text-white" : "bg-card hover:border-primary")}>
             <t.icon className="size-3.5" /> {t.label}
             {q.trim() && all && <span className={cn("rounded-full px-1.5 text-[11px]", type === t.v ? "bg-white/20" : "bg-secondary")}>{toBnDigits(count(t.v))}</span>}
           </button>
@@ -109,7 +109,7 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
           {data.shortcuts.length > 0 && (
             <div className="grid gap-2 sm:grid-cols-2">
               {data.shortcuts.map((s) => (
-                <Link key={s.href + s.title} href={s.href} className="flex items-center gap-3 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 hover:bg-accent/20">
+                <Link key={s.href + s.title} href={s.href} className="flex items-center gap-3 rounded-lg border border-accent/50 bg-accent/10 px-4 py-3 hover:bg-accent/20">
                   <ArrowRight className="size-4 shrink-0 text-primary" />
                   <span><span className="block font-semibold">{s.title}</span><span className="text-xs text-muted-foreground">{s.hint}</span></span>
                 </Link>
@@ -118,11 +118,11 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
           )}
           {data.groups.filter((g) => g.hits.length).map((g) => (
             <section key={g.type}>
-              <div className="mb-2 flex items-end justify-between border-b-2 border-accent/70 pb-2">
+              <div className="mb-2 flex items-end justify-between border-b pb-2">
                 <h2 className="text-lg font-bold text-primary">{g.label} <span className="text-sm font-normal text-muted-foreground">({toBnDigits(g.count)})</span></h2>
                 {g.count > g.hits.length && <button type="button" onClick={() => setType(g.type as T)} className="text-sm font-semibold text-primary hover:underline">সব দেখুন →</button>}
               </div>
-              <ul className="divide-y overflow-hidden rounded-xl border bg-card">{g.hits.map((h) => <HitItem key={h.href} h={h} q={q} />)}</ul>
+              <ul className="divide-y overflow-hidden rounded-lg border bg-card">{g.hits.map((h) => <HitItem key={h.href} h={h} q={q} />)}</ul>
             </section>
           ))}
         </div>
@@ -132,7 +132,7 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
         <section className="mt-6">
           <p className="mb-2 text-sm text-muted-foreground">{toBnDigits(group.count)}টি ফলাফল</p>
           {group.hits.length ? (
-            <ul className="divide-y overflow-hidden rounded-xl border bg-card">{[...group.hits, ...extra].map((h) => <HitItem key={h.href} h={h} q={q} />)}</ul>
+            <ul className="divide-y overflow-hidden rounded-lg border bg-card">{[...group.hits, ...extra].map((h) => <HitItem key={h.href} h={h} q={q} />)}</ul>
           ) : null}
           {group.count > group.hits.length + extra.length && (
             <div className="mt-4 text-center">
@@ -145,12 +145,12 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
       )}
 
       {q.trim() && data && !loading && data.total === 0 && !data.shortcuts.length && (
-        <div className="mt-10 rounded-xl border bg-card px-6 py-12 text-center">
+        <div className="mt-10 rounded-lg border bg-card px-6 py-12 text-center">
           <p className="text-muted-foreground">“{q}” — কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা সরাসরি প্রশ্ন করুন।</p>
-          <Link href="/ask" className="mt-4 inline-block rounded-full bg-accent px-5 py-2 text-sm font-semibold text-brand-deep">প্রশ্ন করুন</Link>
+          <Link href="/ask" className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</Link>
         </div>
       )}
-      {q.trim() && !data && loading && <div className="mt-6 space-y-3">{[0, 1, 2].map((k) => <div key={k} className="h-20 animate-pulse rounded-xl bg-secondary/60" />)}</div>}
+      {q.trim() && !data && loading && <div className="mt-6 space-y-3">{[0, 1, 2].map((k) => <div key={k} className="h-20 animate-pulse rounded-lg bg-secondary/60" />)}</div>}
     </div>
   );
 }

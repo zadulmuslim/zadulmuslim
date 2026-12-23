@@ -173,7 +173,7 @@ export function Comments({ type, id, title = "মন্তব্য" }: { type: 
   const total = thread?.total ?? 0;
 
   return (
-    <section ref={sectionRef} id="comments" className="mt-10 scroll-mt-24 rounded-2xl border border-border bg-card p-4 sm:p-6">
+    <section ref={sectionRef} id="comments" className="mt-10 scroll-mt-24 rounded-lg border border-border bg-card p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold text-foreground">
           {title} {thread && <span className="text-muted-foreground">({toBnDigits(total)})</span>}
@@ -197,10 +197,10 @@ export function Comments({ type, id, title = "মন্তব্য" }: { type: 
           onSubmit={(body) => post({ action: "create", type, id: targetId, body })}
         />
       ) : viewer.status === "anonymous" ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-primary/5 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-primary/5 px-4 py-3 text-sm">
           <span className="text-foreground">মন্তব্য করতে লগইন করুন।</span>
           <div className="flex gap-2">
-            <Link href={`/login?next=${encodeURIComponent(pathname + "#comments")}`} className="rounded-lg bg-primary px-3 py-1.5 font-medium text-white hover:bg-brand-deep">লগইন</Link>
+            <Link href={`/login?next=${encodeURIComponent(pathname + "#comments")}`} className="rounded-lg bg-primary px-3 py-1.5 font-medium text-white hover:bg-primary/90">লগইন</Link>
             <Link href={`/signup?next=${encodeURIComponent(pathname + "#comments")}`} className="rounded-lg border border-primary/30 px-3 py-1.5 font-medium text-primary hover:bg-primary/5">নিবন্ধন</Link>
           </div>
         </div>
@@ -274,7 +274,7 @@ function Skeleton() {
         <div key={i} className="flex gap-3">
           <div className="size-9 animate-pulse rounded-full bg-muted" />
           <div className="flex-1 space-y-2">
-            <div className="h-16 w-3/4 animate-pulse rounded-2xl bg-muted/70" />
+            <div className="h-16 w-3/4 animate-pulse rounded-lg bg-muted/70" />
             <div className="h-3 w-32 animate-pulse rounded bg-muted/70" />
           </div>
         </div>
@@ -317,7 +317,7 @@ function Composer({
   return (
     <div className="flex items-start gap-2">
       {avatar}
-      <div className={cn("flex-1 rounded-2xl bg-muted ring-1 ring-border transition focus-within:ring-2 focus-within:ring-primary/40", small ? "px-3 py-1.5" : "px-4 py-2")}>
+      <div className={cn("flex-1 rounded-lg bg-muted ring-1 ring-border transition focus-within:ring-2 focus-within:ring-primary/40", small ? "px-3 py-1.5" : "px-4 py-2")}>
         <textarea
           ref={ref}
           rows={1}
@@ -340,7 +340,7 @@ function Composer({
               type="button"
               onClick={() => void submit()}
               disabled={!text.trim() || busy}
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white transition hover:bg-brand-deep disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white transition hover:bg-primary/90 disabled:opacity-40"
               title="Ctrl+Enter"
             >
               {busy ? <span className="size-3 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : (
@@ -423,7 +423,7 @@ function CommentItem({
   ];
 
   return (
-    <article id={`comment-${c.id}`} className={cn("flex scroll-mt-28 gap-2 rounded-2xl transition-shadow duration-700", c.hidden && "opacity-60", focused && "ring-2 ring-accent ring-offset-4 ring-offset-card")}>
+    <article id={`comment-${c.id}`} className={cn("flex scroll-mt-28 gap-2 rounded-lg transition-shadow duration-700", c.hidden && "opacity-60", focused && "ring-2 ring-accent ring-offset-4 ring-offset-card")}>
       <PersonAvatar name={c.author.name} url={c.author.avatar} size={small ? 28 : 36} />
       <div className="min-w-0 flex-1">
         {editing ? (
@@ -441,7 +441,7 @@ function CommentItem({
           />
         ) : (
           <>
-            <div className="w-fit max-w-full rounded-2xl bg-muted px-3.5 py-2">
+            <div className="w-fit max-w-full rounded-lg bg-muted px-3.5 py-2">
               <div className="flex flex-wrap items-center gap-x-1.5 text-[13px] font-semibold text-foreground">
                 {c.author.name}
                 {c.author.badge && <span className="rounded bg-primary/10 px-1.5 py-px text-[10px] font-semibold text-primary">{c.author.badge}</span>}
@@ -489,7 +489,7 @@ function Menu({ items }: { items: { label: string; onClick: () => void; danger?:
         <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-xl bg-card py-1 shadow-lg ring-1 ring-border">
+        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-lg bg-card py-1 shadow-lg ring-1 ring-border">
           {items.map((it) => (
             <button
               key={it.label}

@@ -15,12 +15,13 @@ export const metadata: Metadata = {
 export default async function QuranPage() {
   const surahs = await getSurahs();
   return (
-    <section className="mx-auto max-w-6xl px-4 py-8 md:py-12">
+    <section className="mx-auto max-w-6xl px-4 py-4 md:py-6">
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "আল-কুরআন" }]} />
-      <div className="mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-deep to-primary px-6 py-8 text-center text-white shadow-md">
+      <div className="mb-8 surface overflow-hidden px-6 pb-6 text-center ">
+        <div className="cover-band -mx-6 mb-5 h-12" aria-hidden />
         <p lang="ar" dir="rtl" className="font-quran text-3xl text-accent md:text-4xl">ٱلْقُرْءَانُ ٱلْكَرِيمُ</p>
         <h1 className="mt-2 text-3xl font-bold">আল-কুরআন</h1>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">১১৪টি সূরা · ৬২৩৬টি আয়াত — আরবি মূল পাঠ ও বাংলা অর্থ, ব্যাখ্যামূলক টীকাসহ।</p>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">১১৪টি সূরা · ৬২৩৬টি আয়াত — আরবি মূল পাঠ ও বাংলা অর্থ, ব্যাখ্যামূলক টীকাসহ।</p>
       </div>
       <SurahList surahs={surahs} />
       <QuranSources className="mt-10" />

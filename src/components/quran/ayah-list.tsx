@@ -60,7 +60,7 @@ function AyahItem({ surah, a, showBn, size, juzStart }: { surah: number; a: A; s
           <span className="h-px flex-1 bg-accent/50" />
         </p>
       )}
-      <div className="rounded-2xl border bg-card p-4 shadow-sm target:ring-2 target:ring-accent sm:p-5">
+      <div className="rounded-lg border bg-card p-4 target:ring-2 target:ring-accent sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <a href={`#a-${a.ayah}`} className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-primary">{toBnDigits(surah)}:{toBnDigits(a.ayah)}</a>
           <div className="flex items-center gap-0.5">
@@ -84,7 +84,7 @@ function AyahItem({ surah, a, showBn, size, juzStart }: { surah: number; a: A; s
               {open ? "টীকা বন্ধ করুন" : "টীকা ও ব্যাখ্যা"}
             </button>
             {open && !loading && (
-              <div className="mt-3 rounded-xl bg-secondary/40 p-4">
+              <div className="mt-3 rounded-lg bg-secondary/40 p-4">
                 {notes ? <NotesBody text={notes} /> : <p className="text-sm text-muted-foreground">টীকা লোড করা যায়নি।</p>}
               </div>
             )}
@@ -117,11 +117,11 @@ export function AyahList({ surah, ayahs }: { surah: number; ayahs: A[] }) {
     <div>
       <div className="sticky top-16 z-20 mb-4 flex justify-end">
         <div className="relative">
-          <button type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} className="inline-flex items-center gap-1.5 rounded-full border bg-card/95 px-3 py-1.5 text-xs font-semibold shadow-sm backdrop-blur hover:border-accent">
+          <button type="button" onClick={() => setPanel((p) => !p)} aria-expanded={panel} className="inline-flex items-center gap-1.5 rounded-full border bg-card/95 px-3 py-1.5 text-xs font-semibold backdrop-blur hover:border-primary">
             <Settings2 className="size-4 text-primary" /> পড়ার সেটিং
           </button>
           {panel && (
-            <div className="absolute right-0 top-10 w-64 space-y-4 rounded-xl border bg-card p-4 shadow-lg">
+            <div className="absolute right-0 top-10 w-64 space-y-4 rounded-lg border bg-card p-4 shadow-lg">
               <label className="flex items-center justify-between gap-3 text-sm">
                 বাংলা অনুবাদ দেখান
                 <input type="checkbox" checked={showBn} onChange={(e) => setShowBn(e.target.checked)} className="size-4 accent-[var(--primary)]" />

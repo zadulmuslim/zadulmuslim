@@ -29,7 +29,7 @@ export default function ZakatPage() {
       </p>
       <ZakatCalculator />
       <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="rounded-2xl border bg-card p-6 shadow-sm">
+        <div className="rounded-lg border bg-card p-6">
           <h2 className="mb-4 text-xl font-bold text-primary">যাকাতের মৌলিক বিধান</h2>
           <dl className="space-y-4">
             {RULES.map(([t, b]) => (
@@ -40,7 +40,7 @@ export default function ZakatPage() {
             ))}
           </dl>
         </div>
-        <div className="h-fit rounded-2xl border border-dashed bg-card p-5 text-sm leading-relaxed text-muted-foreground">
+        <div className="h-fit rounded-lg border border-dashed bg-card p-5 text-sm leading-relaxed text-muted-foreground">
           <p className="font-semibold text-foreground">বিশেষ দ্রষ্টব্য</p>
           <p className="mt-1">এই ক্যালকুলেটর সাধারণ হিসাবের সহায়ক। ঋণ, যৌথ ব্যবসা, প্রভিডেন্ট ফান্ড বা জটিল পরিস্থিতিতে নির্ভরযোগ্য মুফতির পরামর্শ নিন।</p>
           <Link href="/ask" className="mt-3 inline-block font-semibold text-primary underline">যাকাত নিয়ে প্রশ্ন করুন</Link>

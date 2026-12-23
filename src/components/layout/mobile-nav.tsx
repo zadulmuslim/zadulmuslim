@@ -7,6 +7,8 @@ import { navGroups, quickLinks, siteConfig } from "@/config/site";
 import { signOut } from "@/app/actions/auth";
 import { roleAtLeast, ROLE_LABEL_BN } from "@/lib/storage/categories";
 import { Avatar, useViewer } from "./viewer";
+import { Logo } from "./logo";
+import { iconFor } from "./nav-icons";
 import { cn } from "@/lib/utils";
 
 /** Full-screen mobile drawer: account, quick tiles, grouped sections, CTA. */
@@ -34,12 +36,12 @@ export function MobileNav() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="grid size-10 place-items-center rounded-full text-white hover:bg-white/10"
+        className="grid size-9 place-items-center rounded-full hover:bg-muted"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        aria-label="মেনু খুলুন"
+        aria-label="মেনু ও প্রোফাইল"
       >
-        <Menu className="size-5" />
+        {viewer.status === "signed-in" ? <Avatar viewer={viewer} size={32} /> : <Menu className="size-5 text-muted-foreground" />}
       </button>
 
       <div
@@ -57,9 +59,9 @@ export function MobileNav() {
           open ? "visible translate-x-0 shadow-2xl" : "invisible -translate-x-full shadow-none",
         )}
       >
-        <div className="flex items-center justify-between bg-brand-deep px-4 py-3 text-white">
-          <span className="font-bold">{siteConfig.nameBn}</span>
-          <button type="button" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-white/10" aria-label="মেনু বন্ধ করুন">
+        <div className="flex items-center justify-between border-b bg-card px-4 py-2.5">
+          <Logo wordmark="always" />
+          <button type="button" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full hover:bg-muted" aria-label="মেনু বন্ধ করুন">
             <X className="size-5" />
           </button>
         </div>
@@ -99,11 +101,8 @@ export function MobileNav() {
 
           {/* Quick tiles */}
           <div className="grid grid-cols-4 gap-2 border-b px-4 py-4">
-            {quickLinks.slice(0, 8).map((q) => (
-              <Link key={q.label} href={q.href} className={cn("flex flex-col items-center gap-1 rounded-xl border bg-card px-1 py-2.5 text-center", pathname === q.href && "border-accent")}>
-                <span className="text-xl" aria-hidden>{q.icon}</span>
-                <span className="text-[11px] leading-tight">{q.label}</span>
-              </Link>
+            {quickLinks.filter((q) => !["/", "/quran", "/hadith", "/articles", "/qa"].includes(q.href)).slice(0, 8).map((q) => (
+              <QuickTile key={q.label} href={q.href} label={q.label} active={pathname === q.href} />
             ))}
           </div>
 
@@ -128,7 +127,7 @@ export function MobileNav() {
                     {g.columns.flatMap((c) => c.links).map((l) => (
                       <li key={l.label}>
                         <Link href={l.href} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-secondary">
-                          {l.icon && <span aria-hidden>{l.icon}</span>}
+                          {(() => { const I = iconFor(l.href); return <I className="size-4 text-primary" aria-hidden />; })()}
                           {l.label}
                         </Link>
                       </li>
@@ -141,8 +140,8 @@ export function MobileNav() {
 
           {/* CTA */}
           <div className="p-4">
-            <Link href="/ask" className="flex items-center justify-center gap-2 rounded-xl bg-brand-deep px-4 py-3.5 font-semibold text-white">
-              <MessageCircleQuestion className="size-5 text-accent" />
+            <Link href="/ask" className="flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 font-semibold text-white">
+              <MessageCircleQuestion className="size-5" />
               আলেমগণকে প্রশ্ন করুন
             </Link>
           </div>
@@ -160,5 +159,15 @@ export function MobileNav() {
         </div>
       </aside>
     </div>
+  );
+}
+
+function QuickTile({ href, label, active }: { href: string; label: string; active: boolean }) {
+  const Icon = iconFor(href);
+  return (
+    <Link href={href} className={cn("flex flex-col items-center gap-1.5 rounded-lg border bg-card px-1 py-2.5 text-center", active && "border-primary")}>
+      <Icon className="size-5 text-primary" aria-hidden />
+      <span className="text-[11px] leading-tight">{label}</span>
+    </Link>
   );
 }

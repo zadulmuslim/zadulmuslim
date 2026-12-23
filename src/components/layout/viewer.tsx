@@ -57,12 +57,12 @@ export function Avatar({ viewer, size = 32, className = "" }: { viewer: Viewer; 
       alt=""
       width={size}
       height={size}
-      className={`shrink-0 rounded-full border-2 border-accent object-cover ${className}`}
+      className={`shrink-0 rounded-full ring-1 ring-black/10 object-cover ${className}`}
       style={{ width: size, height: size }}
     />
   ) : (
     <span
-      className={`grid shrink-0 place-items-center rounded-full border-2 border-accent bg-primary font-bold text-white ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full bg-primary font-semibold text-white ${className}`}
       style={{ width: size, height: size, fontSize: size * 0.42 }}
       aria-hidden
     >

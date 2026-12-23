@@ -5,7 +5,7 @@ import { toBnDigits } from "@/lib/utils";
 
 export function LectureCard({ l }: { l: L }) {
   return (
-    <Link href={`/lectures/${l.slug}`} className="group block overflow-hidden rounded-xl border bg-card shadow-sm transition hover:border-accent hover:shadow-md">
+    <Link href={`/lectures/${l.slug}`} className="group block overflow-hidden rounded-lg border bg-card transition hover:border-primary hover:border-primary/40">
       <div className="relative aspect-video bg-gradient-to-br from-brand-deep to-primary">
         {l.thumb ? (
           // eslint-disable-next-line @next/next/no-img-element

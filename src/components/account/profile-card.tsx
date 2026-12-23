@@ -45,7 +45,7 @@ export function ProfileCard({ p }: { p: ProfileView }) {
   const joined = new Date(p.joined).toLocaleDateString("bn-BD", { timeZone: "Asia/Dhaka", month: "long", year: "numeric" });
 
   return (
-    <div className="overflow-hidden rounded-3xl border bg-card shadow-sm">
+    <div className="surface overflow-hidden">
       {/* Cover */}
       <div className="hero-pattern relative h-28 sm:h-36">
         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
@@ -53,7 +53,7 @@ export function ProfileCard({ p }: { p: ProfileView }) {
           <button
             type="button"
             onClick={() => { setEditing(true); setSaved(false); }}
-            className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-sm font-semibold text-primary shadow-sm transition hover:bg-white"
+            className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-sm font-semibold text-primary transition hover:bg-white"
           >
             <Pencil className="size-3.5" aria-hidden /> প্রোফাইল সম্পাদনা
           </button>

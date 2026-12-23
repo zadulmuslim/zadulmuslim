@@ -38,8 +38,16 @@ export function HeaderSearch() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="সার্চ করুন (/)" title="সার্চ করুন (/)" className="grid size-10 place-items-center rounded-full text-white hover:bg-white/10">
-        <Search className="size-5" />
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label="সার্চ করুন (/)"
+        title="সার্চ করুন (/)"
+        className="flex h-9 w-full min-w-0 items-center gap-2 rounded-md bg-[#e8eef3] px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-[#dfe7ee] lg:w-[260px] xl:w-[300px]"
+      >
+        <Search className="size-4 shrink-0" aria-hidden />
+        <span className="truncate">কুরআন, হাদীস, মাসআলা খুঁজুন</span>
       </button>
       {open && mounted && createPortal(<SearchPalette onClose={() => setOpen(false)} />, document.body)}
     </>
@@ -106,12 +114,12 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
   }
 
   let idx = -1;
-  const itemCls = (i: number) => cn("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition", i === active ? "bg-primary/10" : "hover:bg-secondary/60");
+  const itemCls = (i: number) => cn("flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition", i === active ? "bg-primary/10" : "hover:bg-secondary/60");
   const hasResults = Boolean(data && (data.shortcuts.length || data.total));
 
   return (
     <div className="fixed inset-0 z-[90] flex items-start justify-center bg-[#0a1b28]/60 backdrop-blur-[2px] sm:p-6 sm:pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onKeyDown={onKeyDown}>
-      <div role="dialog" aria-modal="true" aria-label="অনুসন্ধান" className="flex h-full w-full flex-col overflow-hidden bg-card shadow-2xl sm:h-auto sm:max-h-[78vh] sm:max-w-2xl sm:rounded-2xl">
+      <div role="dialog" aria-modal="true" aria-label="অনুসন্ধান" className="flex h-full w-full flex-col overflow-hidden bg-card shadow-2xl sm:h-auto sm:max-h-[78vh] sm:max-w-2xl sm:rounded-lg">
         <div className="flex items-center gap-2 border-b px-4">
           {loading ? <Loader2 className="size-5 shrink-0 animate-spin text-primary" /> : <Search className="size-5 shrink-0 text-muted-foreground" />}
           <input
@@ -157,7 +165,7 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
                 <p className="mb-2 flex items-center gap-1.5 px-1 text-xs font-semibold text-muted-foreground"><Sparkles className="size-3.5 text-accent" /> জনপ্রিয় বিষয়</p>
                 <div className="flex flex-wrap gap-2 px-1">
                   {SUGGESTIONS.map((s) => (
-                    <button key={s} type="button" onClick={() => setQ(s)} className="rounded-full border px-3 py-1.5 text-sm hover:border-accent hover:text-primary">{s}</button>
+                    <button key={s} type="button" onClick={() => setQ(s)} className="rounded-full border px-3 py-1.5 text-sm hover:border-primary hover:text-primary">{s}</button>
                   ))}
                 </div>
               </div>
@@ -222,7 +230,7 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
               })()}
             </>
           )}
-          {q.trim() && !data && loading && <div className="space-y-2 p-2">{[0, 1, 2, 3].map((k) => <div key={k} className="h-14 animate-pulse rounded-xl bg-secondary/60" />)}</div>}
+          {q.trim() && !data && loading && <div className="space-y-2 p-2">{[0, 1, 2, 3].map((k) => <div key={k} className="h-14 animate-pulse rounded-lg bg-secondary/60" />)}</div>}
           {error && <p className="p-4 text-center text-sm text-destructive">সার্চ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>}
         </div>
 

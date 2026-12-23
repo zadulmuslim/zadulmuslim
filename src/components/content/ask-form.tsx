@@ -59,7 +59,7 @@ export function AskForm({ categories, defaultEmail, defaultName, captcha }: { ca
         <Textarea id="question" name="question" required rows={8} maxLength={5000} placeholder="আপনার পরিস্থিতি সহজ ভাষায় লিখুন। কারো নাম বা ব্যক্তিগত পরিচয় লিখবেন না।" />
         <FieldError state={state} name="question" />
       </div>
-      <fieldset className="space-y-2 rounded-xl border bg-secondary/30 p-4 text-sm">
+      <fieldset className="space-y-2 rounded-lg border bg-secondary/30 p-4 text-sm">
         <legend className="px-1 font-medium">উত্তর প্রকাশ</legend>
         <label className="flex items-start gap-2">
           <input type="radio" name="privacy" value="public" defaultChecked className="mt-1 accent-[var(--primary)]" />

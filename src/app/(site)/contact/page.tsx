@@ -44,9 +44,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHero crumb="যোগাযোগ" title="যোগাযোগ করুন" subtitle="পরামর্শ, ভুল সংশোধন, প্রযুক্তিগত সমস্যা বা সহযোগিতার প্রস্তাব — যেকোনো বিষয়ে আমাদের লিখুন। আপনার মতামত এই প্ল্যাটফর্মকে আরও উপকারী করে তোলে।" />
-      <section className="mx-auto -mt-8 max-w-6xl px-4 pb-14">
+      <section className="mx-auto mt-4 max-w-6xl px-4 pb-14">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="rounded-3xl border bg-card p-5 shadow-sm sm:p-8">
+          <div className="rounded-lg border bg-card p-5 sm:p-8">
             <h2 className="text-xl font-bold text-primary">বার্তা পাঠান</h2>
             <p className="mb-6 mt-1 text-sm text-muted-foreground">সব ঘর পূরণ করুন। আপনার ইমেইল শুধু উত্তর দেওয়ার কাজে ব্যবহার হবে।</p>
             <ContactForm
@@ -61,8 +61,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <aside className="space-y-4">
             <ul className="space-y-3">
               {info.map(({ icon: Icon, title, body }) => (
-                <li key={title} className="flex gap-3 rounded-2xl border bg-card p-4 shadow-sm">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-5" aria-hidden /></span>
+                <li key={title} className="flex gap-3 rounded-lg border bg-card p-4">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="size-5" aria-hidden /></span>
                   <div className="min-w-0 text-sm">
                     <p className="text-xs text-muted-foreground">{title}</p>
                     <div className="mt-0.5">{body}</div>
@@ -71,14 +71,14 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               ))}
             </ul>
 
-            <Link href="/ask" className="block rounded-2xl bg-gradient-to-br from-brand-deep to-primary p-5 text-white shadow-sm transition hover:shadow-md">
-              <MessageCircleQuestion className="size-6 text-accent" aria-hidden />
+            <Link href="/ask" className="surface block p-5 transition hover:border-primary/40">
+              <MessageCircleQuestion className="size-6 text-primary" aria-hidden />
               <p className="mt-2 font-bold">শরঈ প্রশ্ন আছে?</p>
-              <p className="mt-1 text-sm text-white/80">মাসআলা জানতে “প্রশ্ন করুন” পাতা ব্যবহার করুন — আলেমগণ যাচাই করে উত্তর দেবেন।</p>
-              <span className="mt-3 inline-flex rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-brand-deep">প্রশ্ন করুন</span>
+              <p className="mt-1 text-sm text-muted-foreground">মাসআলা জানতে “প্রশ্ন করুন” পাতা ব্যবহার করুন — আলেমগণ যাচাই করে উত্তর দেবেন।</p>
+              <span className="mt-3 inline-flex rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</span>
             </Link>
 
-            <div className="flex gap-3 rounded-2xl border border-dashed bg-card/60 p-4 text-xs text-muted-foreground">
+            <div className="flex gap-3 rounded-lg border border-dashed bg-card/60 p-4 text-xs text-muted-foreground">
               <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
               আপনার তথ্য গোপন থাকে এবং কোনো তৃতীয় পক্ষের কাছে বিক্রি করা হয় না।
             </div>
@@ -89,7 +89,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <h2 className="flex items-center gap-2 text-xl font-bold text-primary"><HelpCircle className="size-5" aria-hidden />সচরাচর জিজ্ঞাসা</h2>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {FAQ.map((f) => (
-              <details key={f.q} className="group rounded-2xl border bg-card p-4 shadow-sm open:border-primary/30">
+              <details key={f.q} className="group rounded-lg border bg-card p-4 open:border-primary/30">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
                   {f.q}
                   <span className="text-xl leading-none text-primary transition group-open:rotate-45">+</span>

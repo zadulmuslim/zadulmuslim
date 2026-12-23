@@ -33,11 +33,11 @@ export default async function HadithCategoryPage({ params, searchParams }: { par
       {subs.length > 0 && (
         <ul className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
           {subs.map((s) => (
-            <li key={s.id}><Link href={`/hadith/category/${s.id}`} className="block whitespace-nowrap rounded-full border bg-card px-4 py-1.5 text-sm hover:border-accent">{s.title_bn} <span className="text-xs text-muted-foreground">({toBnDigits(s.hadeeths_count)})</span></Link></li>
+            <li key={s.id}><Link href={`/hadith/category/${s.id}`} className="block whitespace-nowrap rounded-full border bg-card px-4 py-1.5 text-sm hover:border-primary">{s.title_bn} <span className="text-xs text-muted-foreground">({toBnDigits(s.hadeeths_count)})</span></Link></li>
           ))}
         </ul>
       )}
-      {rows.length ? <HadithList rows={rows} /> : <p className="rounded-xl border bg-card px-4 py-10 text-center text-sm text-muted-foreground">এই বিষয়ে এখনো কোনো হাদীস নেই।</p>}
+      {rows.length ? <HadithList rows={rows} /> : <p className="rounded-lg border bg-card px-4 py-10 text-center text-sm text-muted-foreground">এই বিষয়ে এখনো কোনো হাদীস নেই।</p>}
       <Pagination page={page} pageCount={Math.ceil(count / 20)} makeHref={(n) => `/hadith/category/${id}?page=${n}`} />
       <HadithSources className="mt-10" />
     </section>

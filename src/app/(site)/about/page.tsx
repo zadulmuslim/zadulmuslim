@@ -68,9 +68,9 @@ export default async function AboutPage() {
 
       <div className="mx-auto max-w-6xl px-4 pb-16">
         {stats.length > 0 && (
-          <ul className="-mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {stats.map((s) => (
-              <li key={s.label} className="rounded-2xl border bg-card p-4 text-center shadow-sm">
+              <li key={s.label} className="rounded-lg border bg-card p-4 text-center">
                 <p className="text-2xl font-bold tabular-nums text-primary">{toBnDigits(s.value.toLocaleString("en-US"))}</p>
                 <p className="text-xs text-muted-foreground">{s.label}</p>
               </li>
@@ -89,7 +89,7 @@ export default async function AboutPage() {
               আমরা চাই — একজন পাঠক নামাজের সময় দেখা থেকে শুরু করে কুরআন তিলাওয়াত, হাদীস অধ্যয়ন, দৈনন্দিন মাসআলা জানা ও যাকাত হিসাব — সবকিছু এক জায়গায়, বিজ্ঞাপনের বিরক্তি ছাড়াই পান।
             </p>
           </div>
-          <figure className="rounded-3xl border bg-card p-6 text-center shadow-sm md:p-8">
+          <figure className="rounded-lg border bg-card p-6 text-center md:p-8">
             <p className="font-arabic text-2xl leading-loose text-primary md:text-3xl" dir="rtl" lang="ar">وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ</p>
             <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
               “আর তোমরা পাথেয় সংগ্রহ করো; নিশ্চয়ই সর্বোত্তম পাথেয় হলো তাকওয়া।”
@@ -105,8 +105,8 @@ export default async function AboutPage() {
           <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {OFFER.map(({ href, icon: Icon, title, text }) => (
               <li key={href}>
-                <Link href={href} className="group flex h-full flex-col rounded-2xl border bg-card p-4 shadow-sm sm:p-5 transition hover:-translate-y-0.5 hover:border-accent hover:shadow-md">
-                  <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white"><Icon className="size-5" aria-hidden /></span>
+                <Link href={href} className="group flex h-full flex-col rounded-lg border bg-card p-4 sm:p-5 transition hover:-translate-y-0.5 hover:border-primary hover:border-primary/40">
+                  <span className="grid size-11 place-items-center rounded-lg bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white"><Icon className="size-5" aria-hidden /></span>
                   <h3 className="mt-3 font-bold">{title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
                 </Link>
@@ -116,12 +116,12 @@ export default async function AboutPage() {
         </section>
 
         {/* Method */}
-        <section className="mt-14 rounded-3xl bg-secondary/50 p-6 md:p-10">
+        <section className="mt-14 rounded-lg bg-secondary/50 p-6 md:p-10">
           <h2 className="text-2xl font-bold text-primary">আমাদের কাজের পদ্ধতি</h2>
           <ul className="mt-6 grid gap-5 md:grid-cols-2">
             {METHOD.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-accent shadow-sm"><Icon className="size-5" aria-hidden /></span>
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-card text-accent"><Icon className="size-5" aria-hidden /></span>
                 <div>
                   <h3 className="font-bold">{title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
@@ -129,7 +129,7 @@ export default async function AboutPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 rounded-2xl border border-accent/40 bg-card p-4 text-sm leading-relaxed">
+          <p className="mt-6 rounded-lg border border-accent/40 bg-card p-4 text-sm leading-relaxed">
             <strong>বিশেষ দ্রষ্টব্য:</strong> এখানে প্রকাশিত প্রশ্নোত্তর ও প্রবন্ধ সাধারণ দিকনির্দেশনা। ব্যক্তিগত, পারিবারিক বা আর্থিক জটিল বিষয়ে চূড়ান্ত সিদ্ধান্তের আগে সরাসরি নির্ভরযোগ্য মুফতি বা আলেমের পরামর্শ নিন।
           </p>
         </section>
@@ -141,7 +141,7 @@ export default async function AboutPage() {
             <p className="mt-2 text-sm text-muted-foreground">কুরআন ও হাদীসের পাঠ নিচের নির্ভরযোগ্য উৎস থেকে তাদের শর্ত মেনে অপরিবর্তিতভাবে নেওয়া হয়েছে।</p>
             <ul className="mt-5 grid gap-4 md:grid-cols-3">
               {sources.map((s) => (
-                <li key={s.key} className="rounded-2xl border bg-card p-5 shadow-sm">
+                <li key={s.key} className="rounded-lg border bg-card p-5">
                   <h3 className="font-bold">{s.title_bn}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.attribution}</p>
                   {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline" dir="ltr">{s.url.replace(/^https?:\/\//, "")}</a>}
@@ -152,7 +152,7 @@ export default async function AboutPage() {
         )}
 
         {/* Get involved */}
-        <section className="hero-pattern mt-14 overflow-hidden rounded-3xl p-8 text-center text-white md:p-12">
+        <section className="hero-pattern mt-10 overflow-hidden rounded-lg p-8 text-center text-white md:p-12">
           <Users className="mx-auto size-8 text-accent" aria-hidden />
           <h2 className="mt-3 text-2xl font-bold">এই কাজে আপনিও অংশ নিন</h2>
           <p className="mx-auto mt-2 max-w-xl text-white/85">প্রশ্ন করুন, উপকারী লেখা শেয়ার করুন, ভুল চোখে পড়লে জানান — প্রতিটি অংশগ্রহণ অন্যদের জন্য সদকায়ে জারিয়া হতে পারে।</p>

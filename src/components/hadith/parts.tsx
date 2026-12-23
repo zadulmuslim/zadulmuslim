@@ -24,7 +24,7 @@ export function GradeBadge({ grade, className }: { grade: string | null; classNa
 
 export function HadithList({ rows }: { rows: HadithSummary[] }) {
   return (
-    <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+    <ul className="divide-y overflow-hidden rounded-lg border bg-card">
       {rows.map((h) => (
         <li key={h.id}>
           <Link href={`/hadith/${h.id}`} className="group flex items-start gap-3 px-4 py-4 hover:bg-secondary/40 sm:px-5">
@@ -48,7 +48,7 @@ export async function HadithSources({ className }: { className?: string }) {
   const s = (await getSources()).find((x) => x.key === "hadith_bn");
   if (!s) return null;
   return (
-    <p className={cn("rounded-xl border border-dashed bg-card p-4 text-xs leading-relaxed text-muted-foreground", className)}>
+    <p className={cn("rounded-lg border border-dashed bg-card p-4 text-xs leading-relaxed text-muted-foreground", className)}>
       <strong className="text-foreground">উৎস ও স্বত্ব:</strong> {s.attribution} (
       <a href={s.url} target="_blank" rel="noreferrer" className="text-primary underline" dir="ltr">hadeethenc.com</a>){s.version ? ` · সংস্করণ: ${s.version}` : ""} · {s.license}
     </p>

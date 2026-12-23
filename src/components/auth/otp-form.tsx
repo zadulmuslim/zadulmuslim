@@ -29,7 +29,7 @@ export function OtpForm({ next, email, active, initialWait, ttl }: { next: strin
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-xl bg-secondary/40 p-4 text-sm">
+      <div className="flex items-start gap-3 rounded-lg bg-secondary/40 p-4 text-sm">
         <MailCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
         <p>
           {hasCode

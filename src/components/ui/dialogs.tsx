@@ -127,7 +127,7 @@ function DialogView({ req, onClose }: { req: Request; onClose: (v: unknown) => v
         aria-labelledby={titleId}
         aria-describedby={req.opts.message ? descId : undefined}
         className={cn(
-          "relative w-full max-w-md overflow-hidden rounded-2xl border bg-card shadow-2xl transition-all duration-200 motion-reduce:transition-none",
+          "relative w-full max-w-md overflow-hidden rounded-lg border bg-card shadow-2xl transition-all duration-200 motion-reduce:transition-none",
           shown ? "translate-y-0 scale-100 opacity-100" : "translate-y-4 scale-95 opacity-0",
         )}
       >
