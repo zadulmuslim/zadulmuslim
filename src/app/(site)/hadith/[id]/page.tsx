@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!h) return {};
   const title = h.title_bn.replace(/^[“"]|[”"]$/g, "").slice(0, 90);
   return {
-    title: `${title} — হাদীস`,
+    title: `${title} – হাদীস`,
     description: h.hadeeth_bn.slice(0, 160),
     alternates: { canonical: `/hadith/${h.id}` },
     openGraph: { title, type: "article", url: `/hadith/${h.id}` },

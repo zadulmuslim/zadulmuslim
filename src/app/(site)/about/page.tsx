@@ -10,7 +10,7 @@ import { toBnDigits } from "@/lib/utils";
 export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে",
-  description: "যাদুল মুসলিম — কুরআন, হাদীস, প্রশ্নোত্তর ও দৈনন্দিন আমলের নির্ভরযোগ্য বাংলা প্ল্যাটফর্ম। আমাদের লক্ষ্য, কাজের পদ্ধতি ও তথ্যসূত্র।",
+  description: "যাদুল মুসলিম – কুরআন, হাদীস, প্রশ্নোত্তর ও দৈনন্দিন আমলের নির্ভরযোগ্য বাংলা প্ল্যাটফর্ম। আমাদের লক্ষ্য, কাজের পদ্ধতি ও তথ্যসূত্র।",
   alternates: { canonical: "/about" },
 };
 
@@ -32,8 +32,8 @@ async function counts() {
 const OFFER = [
   { href: "/quran", icon: BookOpen, title: "আল-কুরআন", text: "আরবি মূল পাঠ ও প্রাঞ্জল বাংলা অনুবাদ, আয়াত ধরে সার্চ ও শেয়ার।" },
   { href: "/hadith", icon: ScrollText, title: "হাদীস", text: "মান নির্ণয় ও ব্যাখ্যাসহ বাছাইকৃত হাদীস, বিষয়ভিত্তিক সাজানো।" },
-  { href: "/qa", icon: MessageCircleQuestion, title: "প্রশ্নোত্তর", text: "দৈনন্দিন জীবনের মাসআলা — আলেমগণের যাচাইকৃত উত্তর।" },
-  { href: "/articles", icon: FileText, title: "প্রবন্ধ", text: "গবেষণাধর্মী ও সহজবোধ্য লেখা — আকিদা, ইবাদত, পরিবার ও সমাজ।" },
+  { href: "/qa", icon: MessageCircleQuestion, title: "প্রশ্নোত্তর", text: "দৈনন্দিন জীবনের মাসআলা – আলেমগণের যাচাইকৃত উত্তর।" },
+  { href: "/articles", icon: FileText, title: "প্রবন্ধ", text: "গবেষণাধর্মী ও সহজবোধ্য লেখা – আকিদা, ইবাদত, পরিবার ও সমাজ।" },
   { href: "/prayer-times", icon: Clock, title: "নামাজের সময়", text: "৬৪ জেলার নির্ভুল সময়সূচি, সাহরি-ইফতার ও মাসিক তালিকা।" },
   { href: "/zakat", icon: HandCoins, title: "যাকাত হিসাব", text: "সম্পদ লিখলেই নিসাব যাচাই ও যাকাতের পরিমাণ।" },
   { href: "/lectures", icon: PlayCircle, title: "বয়ান", text: "নির্ভরযোগ্য আলেমদের অডিও-ভিডিও আলোচনা।" },
@@ -62,7 +62,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageHero crumb="আমাদের সম্পর্কে" title="আমাদের সম্পর্কে" subtitle={`${siteConfig.nameBn} — কুরআন, হাদীস, প্রশ্নোত্তর ও দৈনন্দিন আমলের নির্ভরযোগ্য বাংলা ঠিকানা। ${siteConfig.footerAbout}`}>
+      <PageHero crumb="আমাদের সম্পর্কে" title="আমাদের সম্পর্কে" subtitle={`${siteConfig.nameBn} – কুরআন, হাদীস, প্রশ্নোত্তর ও দৈনন্দিন আমলের নির্ভরযোগ্য বাংলা ঠিকানা। ${siteConfig.footerAbout}`}>
         <p className="mt-4 text-sm text-accent">{siteConfig.associatedPlatforms.join(" · ")}</p>
       </PageHero>
 
@@ -83,10 +83,10 @@ export default async function AboutPage() {
           <div>
             <h2 className="text-2xl font-bold text-primary">“যাদুল মুসলিম” নামের অর্থ</h2>
             <p className="mt-3 leading-relaxed">
-              আরবি <strong>“যাদ” (زاد)</strong> অর্থ পাথেয় — সফরের প্রয়োজনীয় সম্বল। “যাদুল মুসলিম” মানে মুসলিমের পাথেয়। দুনিয়ার এই সফরে একজন মুসলিমের সবচেয়ে বড় সম্বল হলো সঠিক ইলম ও তাকওয়া। সেই ইলমকে নির্ভরযোগ্য সূত্রে, সহজ বাংলায় সবার হাতের কাছে পৌঁছে দেওয়াই আমাদের লক্ষ্য।
+              আরবি <strong>“যাদ” (زاد)</strong> অর্থ পাথেয় – সফরের প্রয়োজনীয় সম্বল। “যাদুল মুসলিম” মানে মুসলিমের পাথেয়। দুনিয়ার এই সফরে একজন মুসলিমের সবচেয়ে বড় সম্বল হলো সঠিক ইলম ও তাকওয়া। সেই ইলমকে নির্ভরযোগ্য সূত্রে, সহজ বাংলায় সবার হাতের কাছে পৌঁছে দেওয়াই আমাদের লক্ষ্য।
             </p>
             <p className="mt-3 leading-relaxed text-muted-foreground">
-              আমরা চাই — একজন পাঠক নামাজের সময় দেখা থেকে শুরু করে কুরআন তিলাওয়াত, হাদীস অধ্যয়ন, দৈনন্দিন মাসআলা জানা ও যাকাত হিসাব — সবকিছু এক জায়গায়, বিজ্ঞাপনের বিরক্তি ছাড়াই পান।
+              আমরা চাই – একজন পাঠক নামাজের সময় দেখা থেকে শুরু করে কুরআন তিলাওয়াত, হাদীস অধ্যয়ন, দৈনন্দিন মাসআলা জানা ও যাকাত হিসাব – সবকিছু এক জায়গায়, বিজ্ঞাপনের বিরক্তি ছাড়াই পান।
             </p>
           </div>
           <figure className="rounded-lg border bg-card p-6 text-center md:p-8">
@@ -94,7 +94,7 @@ export default async function AboutPage() {
             <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
               “আর তোমরা পাথেয় সংগ্রহ করো; নিশ্চয়ই সর্বোত্তম পাথেয় হলো তাকওয়া।”
               <br />
-              <Link href="/quran/2#a-197" className="font-semibold text-primary hover:underline">— সূরা আল-বাকারা, আয়াত ১৯৭</Link>
+              <Link href="/quran/2#a-197" className="font-semibold text-primary hover:underline">– সূরা আল-বাকারা, আয়াত ১৯৭</Link>
             </figcaption>
           </figure>
         </section>
@@ -155,7 +155,7 @@ export default async function AboutPage() {
         <section className="hero-pattern mt-10 overflow-hidden rounded-lg p-8 text-center text-white md:p-12">
           <Users className="mx-auto size-8 text-accent" aria-hidden />
           <h2 className="mt-3 text-2xl font-bold">এই কাজে আপনিও অংশ নিন</h2>
-          <p className="mx-auto mt-2 max-w-xl text-white/85">প্রশ্ন করুন, উপকারী লেখা শেয়ার করুন, ভুল চোখে পড়লে জানান — প্রতিটি অংশগ্রহণ অন্যদের জন্য সদকায়ে জারিয়া হতে পারে।</p>
+          <p className="mx-auto mt-2 max-w-xl text-white/85">প্রশ্ন করুন, উপকারী লেখা শেয়ার করুন, ভুল চোখে পড়লে জানান – প্রতিটি অংশগ্রহণ অন্যদের জন্য সদকায়ে জারিয়া হতে পারে।</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/ask" className="rounded-full bg-accent px-6 py-2.5 font-semibold text-brand-deep hover:bg-accent/90">প্রশ্ন করুন</Link>
             <Link href="/contact" className="rounded-full border border-white/40 px-6 py-2.5 font-semibold hover:bg-white/10">যোগাযোগ করুন</Link>

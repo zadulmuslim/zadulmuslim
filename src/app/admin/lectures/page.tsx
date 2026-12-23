@@ -25,7 +25,7 @@ export default async function AdminLectures({ searchParams }: { searchParams: Pr
       </div>
       {deleted && <FormMessage state={{ ok: true, message: "বয়ানটি মুছে ফেলা হয়েছে।" }} className="mb-4" />}
       {data?.length ? (
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card">
           {data.map((l) => (
             <li key={l.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
@@ -38,7 +38,7 @@ export default async function AdminLectures({ searchParams }: { searchParams: Pr
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl border bg-card px-4 py-10 text-center text-sm text-muted-foreground">এখনো কোনো বয়ান যোগ করা হয়নি।</p>
+        <p className="rounded-lg border bg-card px-4 py-10 text-center text-sm text-muted-foreground">এখনো কোনো বয়ান যোগ করা হয়নি।</p>
       )}
     </>
   );

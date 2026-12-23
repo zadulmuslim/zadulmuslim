@@ -3,7 +3,7 @@ import { toBnDigits } from "@/lib/utils";
 
 /**
  * Prayer times for Bangladesh: University of Islamic Sciences, Karachi
- * (Fajr 18°, Isha 18°) with Hanafi Asr — the convention used by the
+ * (Fajr 18°, Isha 18°) with Hanafi Asr – the convention used by the
  * Islamic Foundation Bangladesh. All times are shown in Asia/Dhaka.
  */
 export const TZ = "Asia/Dhaka";

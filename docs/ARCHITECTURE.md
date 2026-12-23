@@ -1,8 +1,8 @@
-# Zadulmuslim (যাদুল মুসলিম) — Architecture
+# Zadulmuslim (যাদুল মুসলিম) – Architecture
 
 > **Note (Dec 2026):** the site now runs on Cloudflare Workers + D1 + R2 bindings; Supabase and Vercel are gone. Where this page mentions them, [CLOUDFLARE.md](CLOUDFLARE.md) is the current reference.
 
-> **ইলম, আমল ও সেবা — এক ঠিকানায়**
+> **ইলম, আমল ও সেবা – এক ঠিকানায়**
 > Associated platforms: ফিকহ লাইট · হিদায়াহ হাব
 
 ## Stack (final)
@@ -37,9 +37,9 @@ Browser ──GET──► /api/media/:id/download ─302─► signed R2 URL (p
 
 All brand strings come from `src/config/site.ts`:
 
-- `nameBn` = **যাদুল মুসলিম** — every Bengali UI surface (header, footer, titles, OG `siteName`).
-- `name` = **Zadulmuslim** — package name, technical identifiers, `applicationName`, English metadata.
-- `tagline` = **ইলম, আমল ও সেবা — এক ঠিকানায়**.
+- `nameBn` = **যাদুল মুসলিম** – every Bengali UI surface (header, footer, titles, OG `siteName`).
+- `name` = **Zadulmuslim** – package name, technical identifiers, `applicationName`, English metadata.
+- `tagline` = **ইলম, আমল ও সেবা – এক ঠিকানায়**.
 - `associatedPlatforms` = ফিকহ লাইট, হিদায়াহ হাব.
 
 `npm run check:brand` fails the build pipeline if the earlier working name or any Supabase file-storage call appears in source, config or docs.
@@ -72,7 +72,7 @@ src/
   data/home.ts                      homepage content until it is served from Supabase
   lib/
     env.ts                          validated server env (server-only)
-    storage/                        ★ storage abstraction (R2) — see STORAGE.md
+    storage/                        ★ storage abstraction (R2) – see STORAGE.md
     supabase/                       server / browser / admin / proxy clients + DB types
     auth/session.ts                 current user + role
     auth/guards.ts                  requireUser / requireStaff / requireAdmin (pages)
@@ -85,10 +85,10 @@ supabase/
 
 ## Data model (summary)
 
-- `profiles` — 1:1 with `auth.users`, `role` = member | editor | admin (only admins change roles).
-- `media` — one row per R2 object: `bucket`, `object_key`, `public_url`, `mime_type`, `size_bytes`, `original_filename`, `visibility`, `status`, `owner_id`, `metadata`.
+- `profiles` – 1:1 with `auth.users`, `role` = member | editor | admin (only admins change roles).
+- `media` – one row per R2 object: `bucket`, `object_key`, `public_url`, `mime_type`, `size_bytes`, `original_filename`, `visibility`, `status`, `owner_id`, `metadata`.
 - `articles` (+ `article_categories`, `article_media` for inline images) → `featured_media_id`.
-- `questions` (+ `question_categories`) — asker email hidden from public reads.
+- `questions` (+ `question_categories`) – asker email hidden from public reads.
 - `lectures` → `thumbnail_media_id`, `video_media_id`, `audio_media_id` (or `external_video_url`).
 - `books` → `cover_media_id`, `file_media_id`.
 

@@ -48,7 +48,7 @@ async function notifyAsker(id: string): Promise<string | null> {
   ];
   const res = await sendEmail({
     to: q.asker_email,
-    subject: `আপনার প্রশ্নের উত্তর দেওয়া হয়েছে — ${siteConfig.nameBn}`,
+    subject: `আপনার প্রশ্নের উত্তর দেওয়া হয়েছে – ${siteConfig.nameBn}`,
     html: brandedEmail({ heading: "আপনার প্রশ্নের উত্তর", paragraphs, button: url ? { label: "উত্তর পড়ুন", url } : undefined }),
     text: `আপনার প্রশ্ন "${q.title}"-এর উত্তর দেওয়া হয়েছে।\n${url ?? q.answer ?? ""}`,
   });

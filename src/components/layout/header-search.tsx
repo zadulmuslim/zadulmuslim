@@ -216,7 +216,7 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
               })}
               {!hasResults && !loading && (
                 <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-                  “{q}” — কিছু পাওয়া যায়নি। বানান পরিবর্তন করে বা ছোট শব্দে চেষ্টা করুন।
+                  “{q}” – কিছু পাওয়া যায়নি। বানান পরিবর্তন করে বা ছোট শব্দে চেষ্টা করুন।
                 </div>
               )}
               {(() => {
@@ -224,7 +224,7 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
                 const i = idx;
                 return (
                   <button id={`sr-${i}`} data-idx={i} type="button" role="option" aria-selected={i === active} onMouseEnter={() => setActive(i)} onClick={() => go(`/search?q=${encodeURIComponent(q.trim())}`)} className={cn(itemCls(i), "mt-1 items-center justify-center border border-dashed font-semibold text-primary")}>
-                    <Search className="size-4" /> “{q.trim()}” — সব ফলাফল দেখুন {data.total ? `(${toBnDigits(data.total)})` : ""}
+                    <Search className="size-4" /> “{q.trim()}” – সব ফলাফল দেখুন {data.total ? `(${toBnDigits(data.total)})` : ""}
                   </button>
                 );
               })()}

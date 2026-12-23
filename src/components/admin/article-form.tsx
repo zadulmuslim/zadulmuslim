@@ -65,7 +65,7 @@ export function ArticleForm({
       </div>
 
       <aside className="space-y-4">
-        <div className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-sm">
+        <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
           <SubmitButton name="intent" value="publish" pendingText="প্রকাশ হচ্ছে…">{published ? "পরিবর্তন প্রকাশ করুন" : "প্রকাশ করুন"}</SubmitButton>
           <SubmitButton name="intent" value="draft" variant="outline" pendingText="সংরক্ষণ হচ্ছে…">
             {published ? "খসড়ায় ফিরিয়ে নিন" : "খসড়া সংরক্ষণ"}
@@ -74,7 +74,7 @@ export function ArticleForm({
             <SubmitButton name="intent" value="archive" variant="ghost" pendingText="…">আর্কাইভ করুন</SubmitButton>
           )}
         </div>
-        <div className="space-y-4 rounded-xl border bg-card p-4 shadow-sm">
+        <div className="space-y-4 rounded-lg border bg-card p-4">
           <div>
             <Label>প্রধান ছবি</Label>
             <ImagePicker name="featured_media_id" category="article-featured" initial={values?.featured} />
@@ -82,7 +82,7 @@ export function ArticleForm({
           <div>
             <Label htmlFor="category_id">বিষয়</Label>
             <NativeSelect id="category_id" name="category_id" defaultValue={values?.category_id ?? ""}>
-              <option value="">— বিষয় বেছে নিন —</option>
+              <option value="">– বিষয় বেছে নিন –</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name_bn}</option>)}
             </NativeSelect>
           </div>

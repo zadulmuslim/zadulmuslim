@@ -4,7 +4,7 @@ import { siteConfig } from "@/config/site";
 /**
  * Transactional email through Resend's HTTP API (no SDK needed).
  * Only the RESEND_API_KEY Worker secret is required; EMAIL_FROM is optional
- * (defaults to "যাদুল মুসলিম <no-reply@zadulmuslim.org>" — the domain must be
+ * (defaults to "যাদুল মুসলিম <no-reply@zadulmuslim.org>" – the domain must be
  * verified in Resend). All account emails (confirm, reset, OTP) are sent
  * from here. Without a key nothing is sent.
  */
@@ -68,7 +68,7 @@ export { esc as escapeHtml };
 export async function sendConfirmEmail(to: string, name: string | null, url: string) {
   return sendEmail({
     to,
-    subject: "আপনার ইমেইল যাচাই করুন — যাদুল মুসলিম",
+    subject: "আপনার ইমেইল যাচাই করুন – যাদুল মুসলিম",
     html: brandedEmail({
       heading: "ইমেইল যাচাই করুন",
       paragraphs: [
@@ -84,12 +84,12 @@ export async function sendConfirmEmail(to: string, name: string | null, url: str
 export async function sendResetEmail(to: string, url: string) {
   return sendEmail({
     to,
-    subject: "পাসওয়ার্ড পরিবর্তনের লিংক — যাদুল মুসলিম",
+    subject: "পাসওয়ার্ড পরিবর্তনের লিংক – যাদুল মুসলিম",
     html: brandedEmail({
       heading: "পাসওয়ার্ড পরিবর্তন করুন",
       paragraphs: [
         "আপনার অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তনের অনুরোধ পেয়েছি। নিচের বোতামে চাপ দিয়ে নতুন পাসওয়ার্ড দিন।",
-        "লিংকটি ১ ঘণ্টা কার্যকর এবং একবারই ব্যবহার করা যাবে। আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন — আপনার পাসওয়ার্ড অপরিবর্তিত থাকবে।",
+        "লিংকটি ১ ঘণ্টা কার্যকর এবং একবারই ব্যবহার করা যাবে। আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন – আপনার পাসওয়ার্ড অপরিবর্তিত থাকবে।",
       ],
       button: { label: "নতুন পাসওয়ার্ড দিন", url },
     }),
@@ -100,7 +100,7 @@ export async function sendResetEmail(to: string, url: string) {
 export async function sendPasswordChangedEmail(to: string) {
   return sendEmail({
     to,
-    subject: "আপনার পাসওয়ার্ড পরিবর্তন হয়েছে — যাদুল মুসলিম",
+    subject: "আপনার পাসওয়ার্ড পরিবর্তন হয়েছে – যাদুল মুসলিম",
     html: brandedEmail({
       heading: "পাসওয়ার্ড পরিবর্তন হয়েছে",
       paragraphs: [

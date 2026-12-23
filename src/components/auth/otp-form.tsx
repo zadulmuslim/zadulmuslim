@@ -2,8 +2,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { MailCheck } from "lucide-react";
 import { resendLoginCode, verifyLoginCode } from "@/app/actions/auth";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FloatingInput } from "@/components/ui/floating-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { toBnDigits } from "@/lib/utils";
@@ -43,9 +42,9 @@ export function OtpForm({ next, email, active, initialWait, ttl }: { next: strin
           <input type="hidden" name="next" value={next} />
           <FormMessage state={state} />
           <div>
-            <Label htmlFor="code">যাচাই কোড</Label>
-            <Input
+            <FloatingInput
               id="code"
+              label="ইমেইলে পাওয়া ৬ সংখ্যার কোড"
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -53,8 +52,7 @@ export function OtpForm({ next, email, active, initialWait, ttl }: { next: strin
               maxLength={6}
               autoFocus
               required
-              placeholder="••••••"
-              className="h-14 rounded-lg text-center font-mono text-2xl tracking-[0.5em]"
+              className="text-center font-mono text-2xl tracking-[0.5em]"
             />
           </div>
           <SubmitButton className="w-full" pending={redirecting || undefined} pendingText={redirecting ? "প্রবেশ করানো হচ্ছে…" : "যাচাই হচ্ছে…"}>যাচাই করে প্রবেশ করুন</SubmitButton>

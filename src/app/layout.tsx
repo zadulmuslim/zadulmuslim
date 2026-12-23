@@ -13,7 +13,7 @@ import { DialogProvider } from "@/components/ui/dialogs";
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.nameBn} — ${siteConfig.tagline}`,
+    default: `${siteConfig.nameBn} – ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.nameBn}`,
   },
   description: siteConfig.description,
@@ -28,12 +28,12 @@ export const metadata: Metadata = {
     locale: siteConfig.locale,
     url: "/",
     siteName: siteConfig.nameBn,
-    title: `${siteConfig.nameBn} — ${siteConfig.tagline}`,
+    title: `${siteConfig.nameBn} – ${siteConfig.tagline}`,
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.nameBn} — ${siteConfig.tagline}`,
+    title: `${siteConfig.nameBn} – ${siteConfig.tagline}`,
     description: siteConfig.description,
   },
 };

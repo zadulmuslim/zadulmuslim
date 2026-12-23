@@ -3,7 +3,7 @@
 -- A staff member's (editor/admin/super_admin) Supabase session only carries
 -- staff powers after it has been verified with an emailed one-time code.
 -- Verification is stored per session (the JWT's session_id claim), so a
--- password alone — even used directly against the Supabase API — only ever
+-- password alone – even used directly against the Supabase API – only ever
 -- yields member-level access. Rows disappear automatically when the
 -- session ends (FK to auth.sessions with ON DELETE CASCADE).
 

@@ -7,7 +7,7 @@ import { postReactions, REACTIONS, TARGETS, targetExists, type TargetType } from
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
 
-/** GET /api/reactions?type=article&id=… — counts and the viewer's reaction. */
+/** GET /api/reactions?type=article&id=… – counts and the viewer's reaction. */
 export async function GET(req: NextRequest) {
   if (!true) return NextResponse.json({ counts: {}, mine: null, signedIn: false }, { headers: noStore });
   const type = req.nextUrl.searchParams.get("type") as TargetType;
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
 const schema = z.object({ type: z.enum(TARGETS), id: z.string().min(1).max(64), kind: z.enum(REACTIONS).nullable() });
 
-/** POST — set (or with kind=null, remove) the viewer's reaction on a post. */
+/** POST – set (or with kind=null, remove) the viewer's reaction on a post. */
 export async function POST(req: NextRequest) {
   if (!true) return NextResponse.json({ error: "সাময়িকভাবে বন্ধ আছে।" }, { status: 503 });
   const user = await getSessionUser();

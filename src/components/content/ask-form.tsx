@@ -34,7 +34,7 @@ export function AskForm({ categories, defaultEmail, defaultName, captcha }: { ca
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="name">নাম <span className="font-normal text-muted-foreground">(ঐচ্ছিক, প্রকাশ হবে না)</span></Label>
-          <Input id="name" name="name" defaultValue={defaultName} autoComplete="name" placeholder="ঐচ্ছিক — প্রকাশ করা হবে না" className="rounded-lg" />
+          <Input id="name" name="name" defaultValue={defaultName} autoComplete="name" placeholder="ঐচ্ছিক – প্রকাশ করা হবে না" className="rounded-lg" />
         </div>
         <div>
           <Label htmlFor="email">ইমেইল <span className="font-normal text-muted-foreground">(উত্তর জানানোর জন্য)</span></Label>
@@ -45,7 +45,7 @@ export function AskForm({ categories, defaultEmail, defaultName, captcha }: { ca
       <div>
         <Label htmlFor="category_id">বিষয়</Label>
         <NativeSelect id="category_id" name="category_id" defaultValue="">
-          <option value="">— বিষয় বেছে নিন (ঐচ্ছিক) —</option>
+          <option value="">– বিষয় বেছে নিন (ঐচ্ছিক) –</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name_bn}</option>)}
         </NativeSelect>
       </div>

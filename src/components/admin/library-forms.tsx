@@ -13,7 +13,7 @@ const field = "rounded-lg";
 
 function Actions({ published, noun }: { published: boolean; noun: string }) {
   return (
-    <div className="space-y-2 rounded-xl border bg-card p-4 shadow-sm">
+    <div className="space-y-2 rounded-lg border bg-card p-4">
       <SubmitButton name="intent" value="publish" className="w-full" pendingText="প্রকাশ হচ্ছে…">{published ? "পরিবর্তন প্রকাশ করুন" : `${noun} প্রকাশ করুন`}</SubmitButton>
       <SubmitButton name="intent" value="draft" variant="outline" className="w-full" pendingText="সংরক্ষণ হচ্ছে…">{published ? "অপ্রকাশিত করে খসড়ায় রাখুন" : "খসড়া সংরক্ষণ"}</SubmitButton>
     </div>

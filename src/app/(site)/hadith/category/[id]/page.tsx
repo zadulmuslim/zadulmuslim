@@ -12,7 +12,7 @@ export const revalidate = 604800;
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const id = Number((await params).id);
   const c = (await getHadithCategories()).find((x) => x.id === id);
-  return c ? { title: `${c.title_bn} — হাদীস`, alternates: { canonical: `/hadith/category/${id}` } } : {};
+  return c ? { title: `${c.title_bn} – হাদীস`, alternates: { canonical: `/hadith/category/${id}` } } : {};
 }
 
 export default async function HadithCategoryPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> }) {

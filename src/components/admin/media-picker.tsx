@@ -51,7 +51,7 @@ export function MediaPicker({ name, category, initial, kind, label }: { name: st
             </a>
           )}
           <div className="flex justify-end gap-2 border-t p-2">
-            <button type="button" onClick={() => input.current?.click()} className="rounded-full border px-3 py-1 text-xs font-medium hover:border-accent">পরিবর্তন</button>
+            <button type="button" onClick={() => input.current?.click()} className="rounded-full border px-3 py-1 text-xs font-medium hover:border-primary">পরিবর্তন</button>
             <button type="button" onClick={() => setMedia(null)} className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium text-destructive hover:border-destructive/40"><X className="size-3.5" /> সরান</button>
           </div>
         </div>
@@ -60,7 +60,7 @@ export function MediaPicker({ name, category, initial, kind, label }: { name: st
           type="button"
           onClick={() => input.current?.click()}
           disabled={progress !== null}
-          className={`flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm text-muted-foreground hover:border-accent hover:text-primary ${kind === "image" ? "aspect-video" : "py-6"}`}
+          className={`flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-sm text-muted-foreground hover:border-primary hover:text-primary ${kind === "image" ? "aspect-video" : "py-6"}`}
         >
           {progress !== null ? <><Loader2 className="size-6 animate-spin" />{toBnDigits(progress)}%</> : <><Upload className="size-6" />ফাইল বেছে নিন</>}
         </button>

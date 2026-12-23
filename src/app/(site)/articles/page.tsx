@@ -14,7 +14,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const { category } = await searchParams;
   const cat = (await getArticleCategories()).find((c) => c.slug === category);
   return {
-    title: cat ? `${cat.name_bn} — প্রবন্ধ` : "বিষয়ভিত্তিক প্রবন্ধ",
+    title: cat ? `${cat.name_bn} – প্রবন্ধ` : "বিষয়ভিত্তিক প্রবন্ধ",
     description: cat?.description_bn ?? "নির্ভরযোগ্য আলেমদের লেখা গবেষণাধর্মী ও সহজবোধ্য প্রবন্ধ।",
     alternates: { canonical: cat ? `/articles?category=${cat.slug}` : "/articles" },
   };

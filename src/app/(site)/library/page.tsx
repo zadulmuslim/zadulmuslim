@@ -6,8 +6,8 @@ import { bookSubjects, listBooks } from "@/lib/library";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "লাইব্রেরি — ইসলামী বই",
-  description: "বিষয়ভিত্তিক ইসলামী বই — অনলাইনে পড়ুন ও ডাউনলোড করুন।",
+  title: "লাইব্রেরি – ইসলামী বই",
+  description: "বিষয়ভিত্তিক ইসলামী বই – অনলাইনে পড়ুন ও ডাউনলোড করুন।",
   alternates: { canonical: "/library" },
 };
 
@@ -18,7 +18,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     <section className="mx-auto max-w-6xl px-4 py-8 md:py-12">
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "লাইব্রেরি" }]} />
       <h1 className="text-3xl font-bold text-primary">লাইব্রেরি</h1>
-      <p className="mb-6 mt-1 text-muted-foreground">বিষয়ভিত্তিক ইসলামী বই — অনলাইনে পড়ুন বা ডাউনলোড করুন।</p>
+      <p className="mb-6 mt-1 text-muted-foreground">বিষয়ভিত্তিক ইসলামী বই – অনলাইনে পড়ুন বা ডাউনলোড করুন।</p>
       {subjects.length > 0 && (
         <nav className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4" aria-label="বিষয়">
           {["", ...subjects].map((s) => (
@@ -46,7 +46,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           ))}
         </ul>
       ) : (
-        <p className="rounded-lg border bg-card px-4 py-12 text-center text-sm text-muted-foreground">বই সংকলনের কাজ চলছে — ইনশাআল্লাহ শীঘ্রই প্রকাশিত হবে।</p>
+        <p className="rounded-lg border bg-card px-4 py-12 text-center text-sm text-muted-foreground">বই সংকলনের কাজ চলছে – ইনশাআল্লাহ শীঘ্রই প্রকাশিত হবে।</p>
       )}
     </section>
   );

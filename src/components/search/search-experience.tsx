@@ -102,7 +102,7 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
 
       {error && <p className="mt-6 text-center text-sm text-destructive">সার্চ করা যায়নি। আবার চেষ্টা করুন।</p>}
 
-      {!q.trim() && <p className="mt-10 text-center text-sm text-muted-foreground">কিছু লিখুন — লেখার সাথে সাথে ফলাফল দেখাবে।</p>}
+      {!q.trim() && <p className="mt-10 text-center text-sm text-muted-foreground">কিছু লিখুন – লেখার সাথে সাথে ফলাফল দেখাবে।</p>}
 
       {q.trim() && data && type === "all" && (
         <div className="mt-6 space-y-8">
@@ -146,7 +146,7 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
 
       {q.trim() && data && !loading && data.total === 0 && !data.shortcuts.length && (
         <div className="mt-10 rounded-lg border bg-card px-6 py-12 text-center">
-          <p className="text-muted-foreground">“{q}” — কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা সরাসরি প্রশ্ন করুন।</p>
+          <p className="text-muted-foreground">“{q}” – কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা সরাসরি প্রশ্ন করুন।</p>
           <Link href="/ask" className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</Link>
         </div>
       )}

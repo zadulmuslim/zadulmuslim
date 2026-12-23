@@ -5,7 +5,7 @@ import { errorResponse, noStore, uuidParam } from "@/lib/api/http";
 import { replaceRequestSchema } from "@/lib/api/schemas";
 
 /**
- * POST /api/media/:id/replace — presigned upload for a new version of a file.
+ * POST /api/media/:id/replace – presigned upload for a new version of a file.
  * After the PUT, call /api/media/uploads/:newId/complete; the original id is
  * kept, so every article/book/lecture referencing it updates automatically.
  */

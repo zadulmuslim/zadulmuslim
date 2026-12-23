@@ -27,7 +27,7 @@ export function ListFilters({
     <div className="mb-4 space-y-3">
       <div className="flex flex-wrap gap-1.5">
         {tabs.map((t) => (
-          <Link key={t.value} href={href({ status: t.value })} className={cn("rounded-full border px-3.5 py-1 text-sm", status === t.value ? "border-primary bg-primary text-white" : "bg-card hover:border-accent")}>
+          <Link key={t.value} href={href({ status: t.value })} className={cn("rounded-full border px-3.5 py-1 text-sm", status === t.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
             {t.label}
           </Link>
         ))}

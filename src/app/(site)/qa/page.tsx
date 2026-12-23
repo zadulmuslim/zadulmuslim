@@ -15,8 +15,8 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const { category } = await searchParams;
   const cat = (await getQuestionCategories()).find((c) => c.slug === category);
   return {
-    title: cat ? `${cat.name_bn} — প্রশ্নোত্তর` : "প্রশ্নোত্তর",
-    description: "বিজ্ঞ আলেমগণের কুরআন-সুন্নাহভিত্তিক শরয়ী সমাধান — নামায, বিবাহ, আধুনিক মাসায়েল, আকিদা ও আরও অনেক বিষয়ে।",
+    title: cat ? `${cat.name_bn} – প্রশ্নোত্তর` : "প্রশ্নোত্তর",
+    description: "বিজ্ঞ আলেমগণের কুরআন-সুন্নাহভিত্তিক শরয়ী সমাধান – নামায, বিবাহ, আধুনিক মাসায়েল, আকিদা ও আরও অনেক বিষয়ে।",
     alternates: { canonical: cat ? `/qa?category=${cat.slug}` : "/qa" },
   };
 }

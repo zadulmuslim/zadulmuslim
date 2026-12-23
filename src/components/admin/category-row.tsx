@@ -21,7 +21,7 @@ export function CategoryRow({ type, values }: { type: "question" | "article"; va
   const isNew = !values?.id;
   const formId = `cat-${values?.id ?? `new-${type}`}`;
   return (
-    <div className={`rounded-xl border bg-card p-4 shadow-sm ${isNew ? "border-dashed border-primary/40" : ""}`}>
+    <div className={`rounded-lg border bg-card p-4 ${isNew ? "border-dashed border-primary/40" : ""}`}>
       <form id={formId} action={action} className="grid gap-3 sm:grid-cols-[1.4fr_1fr_88px]">
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="id" value={values?.id ?? ""} />

@@ -58,7 +58,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {ROLE_FILTERS.map((r) => (
-            <Link key={r.value} href={`/admin/users?role=${r.value}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={cn("rounded-full border px-3.5 py-1 text-sm", roleFilter === r.value ? "border-primary bg-primary text-white" : "bg-card hover:border-accent")}>
+            <Link key={r.value} href={`/admin/users?role=${r.value}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={cn("rounded-full border px-3.5 py-1 text-sm", roleFilter === r.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
               {r.label}
             </Link>
           ))}
@@ -70,9 +70,9 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
         </form>
       </div>
 
-      <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+      <ul className="divide-y overflow-hidden rounded-lg border bg-card">
         {rows.map((u) => {
-          const name = u.profile?.display_name ?? u.email ?? "—";
+          const name = u.profile?.display_name ?? u.email ?? "–";
           const manageable = canManageUser(me, { id: u.id, role: u.role });
           return (
             <li key={u.id} className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
@@ -81,7 +81,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
                   {name}
                   {u.id === me.id && <span className="text-xs text-accent">(আপনি)</span>}
                   {u.role !== "member" && (
-                    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", u.role === "super_admin" ? "bg-accent text-brand-deep" : "bg-primary/10 text-primary")}>
+                    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", u.role === "super_admin" ? "bg-[#f6ead2] text-[#7a5413]" : "bg-primary/10 text-primary")}>
                       {u.role === "super_admin" && <ShieldCheck className="size-3" />}
                       {ROLE_LABEL_BN[u.role]}
                     </span>

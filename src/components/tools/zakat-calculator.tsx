@@ -171,7 +171,7 @@ export function ZakatCalculator() {
             <p className="flex items-center gap-2 text-sm text-white/80"><HandCoins className="size-4 text-accent" /> আপনার যাকাত</p>
             <p className="mt-1 text-4xl font-bold tabular-nums">{taka(r.zakat)}</p>
             <p className={cn("mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold", r.due ? "bg-accent text-brand-deep" : "bg-white/15")}>
-              {r.due === null ? "নিসাব নির্ণয় বাকি" : r.due ? "যাকাত ফরয (নিসাব পূর্ণ)" : "নিসাব পূর্ণ হয়নি — যাকাত ফরয নয়"}
+              {r.due === null ? "নিসাব নির্ণয় বাকি" : r.due ? "যাকাত ফরয (নিসাব পূর্ণ)" : "নিসাব পূর্ণ হয়নি – যাকাত ফরয নয়"}
             </p>
           </div>
           <dl className="divide-y text-sm">

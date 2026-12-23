@@ -11,7 +11,7 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const b = await getBook(decodeURIComponent((await params).slug));
   if (!b) return {};
-  return { title: `${b.title}${b.author_name ? ` — ${b.author_name}` : ""}`, description: b.description?.slice(0, 160) ?? undefined, alternates: { canonical: `/library/${b.slug}` } };
+  return { title: `${b.title}${b.author_name ? ` – ${b.author_name}` : ""}`, description: b.description?.slice(0, 160) ?? undefined, alternates: { canonical: `/library/${b.slug}` } };
 }
 
 export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -25,7 +25,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         <div className="mx-auto aspect-[3/4] w-56 overflow-hidden rounded-lg border bg-gradient-to-br from-brand-deep to-primary shadow-md md:w-full">
           {b.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={b.cover.url} alt={`${b.title} — প্রচ্ছদ`} className="size-full object-cover" />
+            <img src={b.cover.url} alt={`${b.title} – প্রচ্ছদ`} className="size-full object-cover" />
           ) : (
             <span className="grid size-full place-items-center p-4 text-center font-bold text-white"><BookOpen className="mb-2 size-10 text-accent" />{b.title}</span>
           )}

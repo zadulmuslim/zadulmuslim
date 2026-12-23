@@ -17,7 +17,7 @@ const FILTERS = [
   { value: "archived", label: "আর্কাইভ" },
 ] as const;
 const STATUS: Record<string, { label: string; cls: string }> = {
-  new: { label: "নতুন", cls: "bg-accent/20 text-brand-deep" },
+  new: { label: "নতুন", cls: "bg-primary text-white" },
   read: { label: "পড়া হয়েছে", cls: "bg-muted text-muted-foreground" },
   replied: { label: "উত্তর দেওয়া", cls: "bg-primary/10 text-primary" },
   archived: { label: "আর্কাইভ", cls: "bg-muted text-muted-foreground" },
@@ -44,20 +44,20 @@ export default async function MessagesAdmin({ searchParams }: { searchParams: Pr
       <PageHeader title="বার্তা" description="যোগাযোগ পাতা থেকে আসা বার্তা। “উত্তর দিন” চাপলে প্রেরকের ইমেইলে উত্তর লেখার জানালা খুলবে।" />
       <div className="mb-4 flex flex-wrap gap-1.5">
         {FILTERS.map((x) => (
-          <Link key={x.value} href={`/admin/messages?f=${x.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", f === x.value ? "border-primary bg-primary text-white" : "bg-card hover:border-accent")}>
+          <Link key={x.value} href={`/admin/messages?f=${x.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", f === x.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
             {x.label}
-            {x.value === "new" && (newCount ?? 0) > 0 && <span className="ml-1.5 rounded-full bg-accent px-1.5 text-xs font-bold text-brand-deep">{toBnDigits(newCount ?? 0)}</span>}
+            {x.value === "new" && (newCount ?? 0) > 0 && <span className="ml-1.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-white">{toBnDigits(newCount ?? 0)}</span>}
           </Link>
         ))}
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">এই তালিকায় কোনো বার্তা নেই।</p>
+        <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">এই তালিকায় কোনো বার্তা নেই।</p>
       ) : (
         <ul className="space-y-3">
           {rows.map((m) => {
             const st = STATUS[m.status] ?? STATUS.read!;
             return (
-              <li key={m.id} className={cn("rounded-xl border bg-card p-4 shadow-sm", m.status === "new" && "border-l-4 border-l-accent")}>
+              <li key={m.id} className={cn("rounded-lg border bg-card p-4", m.status === "new" && "border-l-4 border-l-accent")}>
                 <details open={m.status === "new"} className="group">
                   <summary className="flex cursor-pointer list-none flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">

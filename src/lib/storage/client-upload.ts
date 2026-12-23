@@ -47,7 +47,7 @@ export async function uploadFile(
   },
 ): Promise<UploadedMedia> {
   if (isCompressibleImage(original) && original.size > MAX_ORIGINAL_IMAGE_BYTES) {
-    throw new Error("ছবিটি অনেক বড় — ৫০ মেগাবাইটের কম আকারের ছবি দিন।");
+    throw new Error("ছবিটি অনেক বড় – ৫০ মেগাবাইটের কম আকারের ছবি দিন।");
   }
   // WhatsApp-style: shrink images in the browser before they are uploaded.
   const { file } = await compressImage(original, opts.category).catch(() => ({ file: original }));

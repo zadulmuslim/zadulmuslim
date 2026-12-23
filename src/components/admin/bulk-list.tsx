@@ -65,7 +65,7 @@ export function BulkList({
   return (
     <div>
       <FormMessage state={state} className="mb-3" />
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <form
           action={action}
           onSubmit={async (e) => {
@@ -101,12 +101,12 @@ export function BulkList({
           {selected.size > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               <NativeSelect name="op" value={op} onChange={(e) => setOp(e.target.value)} className="h-9 w-44" aria-label="কাজ বেছে নিন">
-                <option value="">— কাজ বেছে নিন —</option>
+                <option value="">– কাজ বেছে নিন –</option>
                 {ops.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </NativeSelect>
               {op === "category" && (
                 <NativeSelect name="category_id" className="h-9 w-44" aria-label="নতুন বিষয়" required>
-                  <option value="">— বিষয় —</option>
+                  <option value="">– বিষয় –</option>
                   {categories.map((c) => <option key={c.id} value={c.id}>{c.name_bn}</option>)}
                 </NativeSelect>
               )}
@@ -119,7 +119,7 @@ export function BulkList({
         {rows.length ? (
           <ul className="divide-y">
             {rows.map((r) => (
-              <li key={r.id} className={`flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${selected.has(r.id) ? "bg-accent/5" : "hover:bg-secondary/40"}`}>
+              <li key={r.id} className={`flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${selected.has(r.id) ? "bg-secondary/60" : "hover:bg-secondary/40"}`}>
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <input
                     type="checkbox"

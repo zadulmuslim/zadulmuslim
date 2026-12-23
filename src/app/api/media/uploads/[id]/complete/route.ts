@@ -3,7 +3,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { completeUpload, toPublicMedia } from "@/lib/storage";
 import { errorResponse, noStore, uuidParam } from "@/lib/api/http";
 
-/** POST /api/media/uploads/:id/complete — verify the uploaded object and mark it ready. */
+/** POST /api/media/uploads/:id/complete – verify the uploaded object and mark it ready. */
 export async function POST(_request: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
     const id = uuidParam.parse((await ctx.params).id);

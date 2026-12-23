@@ -62,16 +62,16 @@ export default async function CommentsAdmin({ searchParams }: { searchParams: Pr
       <PageHeader title="মন্তব্য" description="পাঠকদের মন্তব্য দেখুন, রিপোর্ট হওয়া মন্তব্য যাচাই করুন, প্রয়োজনে লুকিয়ে রাখুন বা মুছে ফেলুন।" />
       <div className="mb-4 flex flex-wrap gap-1.5">
         {FILTERS.map((x) => (
-          <Link key={x.value} href={`/admin/comments?f=${x.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", f === x.value ? "border-primary bg-primary text-white" : "bg-card hover:border-accent")}>
+          <Link key={x.value} href={`/admin/comments?f=${x.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", f === x.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
             {x.label}
             {x.value === "reported" && reportMap.size > 0 && <span className="ml-1.5 rounded-full bg-destructive px-1.5 text-xs text-white">{toBnDigits(reportMap.size)}</span>}
           </Link>
         ))}
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">এই তালিকায় কোনো মন্তব্য নেই।</p>
+        <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">এই তালিকায় কোনো মন্তব্য নেই।</p>
       ) : (
-        <ol className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+        <ol className="divide-y overflow-hidden rounded-lg border bg-card">
           {rows.map((r) => {
             const a = author.get(r.author_id);
             const p = postOf(r.target_type, r.target_id);

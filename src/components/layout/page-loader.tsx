@@ -5,11 +5,11 @@ export function PageLoader({ label = "লোড হচ্ছে", compact = fals
       <div className="zm-loader relative size-20" aria-hidden>
         {/* Track */}
         <span className="absolute inset-0 rounded-full border-[5px] border-primary/10" />
-        {/* Outer arc — spins clockwise */}
+        {/* Outer arc – spins clockwise */}
         <span className="zm-spin absolute inset-0 rounded-full border-[5px] border-transparent border-t-accent border-r-accent/60" />
-        {/* Inner arc — spins the other way */}
+        {/* Inner arc – spins the other way */}
         <span className="zm-spin-rev absolute inset-[11px] rounded-full border-[4px] border-transparent border-b-primary border-l-primary/50" />
-        {/* Crescent — gentle pulse */}
+        {/* Crescent – gentle pulse */}
         <span className="zm-pulse absolute inset-0 grid place-items-center text-xl text-primary">☪</span>
       </div>
       <p className="flex items-end gap-1 text-sm font-medium text-muted-foreground">

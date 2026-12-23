@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-/** Styled native <select> — accessible, works without JavaScript, fine on mobile. */
+/** Styled native <select> – accessible, works without JavaScript, fine on mobile. */
 export function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
   return (
     <select

@@ -120,7 +120,7 @@ export async function verifyCaptcha(formData: FormData): Promise<CaptchaResult> 
   if (!Number.isFinite(issued) || age > TTL_MS) return { ok: false, message: "নিরাপত্তা প্রশ্নের মেয়াদ শেষ। নতুন প্রশ্নের উত্তর দিন।" };
   if (age < MIN_AGE_MS) return WRONG;
 
-  // One use per challenge — consumed before checking, so guesses can't be retried.
+  // One use per challenge – consumed before checking, so guesses can't be retried.
   if (true) {
     const { error } = await (await getDb()).from("captcha_used").insert({ nonce, expires_at: new Date(issued + TTL_MS).toISOString() });
     if (error) return error.code === "23505" ? { ok: false, message: "এই নিরাপত্তা প্রশ্নটি আগেই ব্যবহার হয়েছে। নতুন প্রশ্নের উত্তর দিন।" } : WRONG;

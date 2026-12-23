@@ -15,7 +15,7 @@ export function CommentModeration({ id, hidden, reported }: { id: string; hidden
       if (res.error) await dialog.alert({ title: "সম্ভব হয়নি", message: res.error });
       router.refresh();
     });
-  const btn = "rounded-full border bg-card px-3 py-1 text-xs font-medium hover:border-accent disabled:opacity-50";
+  const btn = "rounded-full border bg-card px-3 py-1 text-xs font-medium hover:border-primary disabled:opacity-50";
   return (
     <div className="flex flex-wrap gap-1.5">
       {hidden ? (
