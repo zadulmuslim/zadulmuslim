@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "check:brand": "node scripts/check-brand.mjs",
     "db:local": "wrangler d1 migrations apply DB --local",
-    "cf:build": "npm run db:local && opennextjs-cloudflare build",
+    "cf:build": "node scripts/ci-migrate.mjs && npm run db:local && opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "wrangler deploy",
     "cf:upload": "wrangler versions upload",
