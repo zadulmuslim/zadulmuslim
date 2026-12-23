@@ -158,3 +158,20 @@ export async function getDailyAmal(date = new Date()): Promise<DailyAmal> {
     article: a && { title: a.title, body: plainText(a.excerpt || a.body, 300), source: a.author_name?.trim() || "যাদুল মুসলিম সম্পাদনা পরিষদ", href: `/articles/${a.slug}` },
   };
 }
+
+/** Live counts for the home page figures. */
+export async function getSiteStats() {
+  const db = await getDb();
+  const { countBookHadiths, HADITH_BOOKS } = await import("@/lib/hadith-books");
+  const one = async (sql: string) => (await db.d1.prepare(sql).first<{ n: number }>())?.n ?? 0;
+  const [ayahs, surahs, topical, books, questions, articles, lectures] = await Promise.all([
+    one("SELECT count(*) AS n FROM quran_ayahs"),
+    one("SELECT count(*) AS n FROM quran_surahs"),
+    one("SELECT count(*) AS n FROM hadiths"),
+    countBookHadiths(),
+    one("SELECT count(*) AS n FROM questions WHERE status = 'answered' AND is_public = 1"),
+    one("SELECT count(*) AS n FROM articles WHERE status = 'published'"),
+    one("SELECT count(*) AS n FROM lectures WHERE status = 'published'"),
+  ]);
+  return { ayahs, surahs, hadiths: books + topical, hadithBooks: HADITH_BOOKS.length, questions, articles, lectures };
+}

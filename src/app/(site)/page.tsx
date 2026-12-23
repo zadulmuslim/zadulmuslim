@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { getHomepageData } from "@/lib/content";
-import { getDailyAmal, getHomeFeed } from "@/lib/home-feed";
+import { getDailyAmal, getHomeFeed, getSiteStats } from "@/lib/home-feed";
 import { FeedCard } from "@/components/home/feed/feed-card";
 import { PrayerNow } from "@/components/home/prayer-now";
 import { DailyAmal } from "@/components/home/daily-amal";
@@ -49,14 +49,13 @@ const POPULAR = [
 ];
 
 export default async function HomePage() {
-  const [feed, amal, data] = await Promise.all([getHomeFeed(10), getDailyAmal(), getHomepageData()]);
-  const stats = data?.stats;
+  const [feed, amal, data, site] = await Promise.all([getHomeFeed(10), getDailyAmal(), getHomepageData(), getSiteStats()]);
   const topics = (data?.questionCategories ?? []).slice(0, 10);
   const figures = [
-    { n: 6236, label: "আয়াত, অনুবাদসহ" },
-    { n: 1925, label: "সহীহ ও হাসান হাদীস" },
-    { n: stats?.questions ?? 0, label: "প্রশ্নের উত্তর" },
-    { n: stats?.articles ?? 0, label: "প্রবন্ধ" },
+    { n: site.ayahs, label: `আয়াত, ${toBnDigits(site.surahs)}টি সূরা` },
+    { n: site.hadiths, label: `হাদীস, ${toBnDigits(site.hadithBooks)}টি কিতাবসহ` },
+    { n: site.questions, label: "প্রশ্নের উত্তর" },
+    { n: site.articles, label: "প্রবন্ধ" },
   ];
 
   return (
@@ -164,7 +163,7 @@ export default async function HomePage() {
             <dl className="mt-3 grid grid-cols-2 gap-2">
               {figures.map((f) => (
                 <div key={f.label} className="rounded-xl bg-[#f3f7fa] px-3 py-2.5">
-                  <dd className="text-xl font-bold tabular-nums text-primary">{toBnDigits(f.n)}</dd>
+                  <dd className="text-xl font-bold tabular-nums text-primary">{toBnDigits(f.n.toLocaleString("en-IN"))}</dd>
                   <dt className="text-xs text-muted-foreground">{f.label}</dt>
                 </div>
               ))}
