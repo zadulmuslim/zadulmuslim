@@ -68,7 +68,7 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 pb-8 pt-7 sm:pb-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-10 lg:pb-14 lg:pt-14">
           <div className="text-white">
             <p className="text-sm font-medium text-[#f3cf8c]">{siteConfig.nameBn}</p>
-            <h1 className="mt-2 text-[28px] font-bold leading-[1.35] sm:text-4xl lg:text-[44px] lg:leading-[1.3]">{siteConfig.tagline}</h1>
+            <h1 className="mt-2 whitespace-nowrap text-[clamp(18px,5.3vw,42px)] font-bold leading-[1.35]">{siteConfig.tagline}</h1>
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base">
               কুরআন, সহীহ হাদীস, আলেমদের উত্তর দেওয়া মাসআলা ও প্রবন্ধ, এক জায়গায়, নির্ভরযোগ্য সূত্রসহ।
             </p>
