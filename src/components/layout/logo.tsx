@@ -11,7 +11,7 @@ export function Logo({ className, wordmark = "lg", tagline = false }: { classNam
       {wordmark !== "never" && (
         <span className={cn("leading-none", wordmark === "lg" && "hidden xl:block", wordmark === "header" && "lg:hidden xl:block")}>
           <span className="block text-[17px] font-bold sm:text-[19px] tracking-tight text-[#0d3550]">{siteConfig.nameBn}</span>
-          {tagline && <span className="mt-1 block text-[10.5px] text-[#9a6b16]">{siteConfig.tagline}</span>}
+          {tagline && <span className="mt-1 block whitespace-nowrap text-[10.5px] text-[#9a6b16]">{siteConfig.tagline}</span>}
         </span>
       )}
     </Link>
