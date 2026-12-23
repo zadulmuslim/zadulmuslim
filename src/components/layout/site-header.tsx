@@ -20,7 +20,7 @@ export function SiteHeader() {
           <div className="lg:hidden">
             <MobileNav />
           </div>
-          <Logo className="min-w-0" />
+          <Logo className="-mt-[5px] min-w-0" />
           <div className="ml-auto flex items-center gap-0.5 lg:ml-3 lg:mr-auto">
             <HeaderSearch />
           </div>

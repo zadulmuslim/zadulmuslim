@@ -16,8 +16,7 @@ export function SiteFooter() {
         {/* Brand */}
         <div>
           <Logo size="large" />
-          <p className="mt-3 max-w-sm text-[14px] leading-relaxed">{siteConfig.footerAbout}</p>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] md:flex-col">
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] md:flex-col">
             <li>
               <a href={`mailto:${siteConfig.contact.email}`} className="inline-flex items-center gap-1.5 hover:text-primary">
                 <Mail className="size-4 shrink-0" aria-hidden />
