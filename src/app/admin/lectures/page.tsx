@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form-message";
 import { formatBnDate } from "@/lib/format";
 
-export const metadata: Metadata = { title: "বয়ান" };
+export const metadata: Metadata = { title: "অডিও-ভিডিও" };
 const KIND = { video: "ভিডিও", audio: "অডিও", nasheed: "হামদ-নাত" } as const;
 
 export default async function AdminLectures({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
@@ -19,11 +19,11 @@ export default async function AdminLectures({ searchParams }: { searchParams: Pr
   const { data } = await db.from("lectures").select("id, title, slug, speaker, kind, status, updated_at").order("updated_at", { ascending: false }).limit(200);
   return (
     <>
-      <PageHeader title="বয়ান ও ভিডিও" description="YouTube লিংক বা অডিও-ভিডিও ফাইল দিয়ে বয়ান যোগ করুন।" />
+      <PageHeader title="অডিও-ভিডিও" description="YouTube লিংক বা অডিও-ভিডিও ফাইল দিয়ে বয়ান যোগ করুন।" />
       <div className="mb-4 flex justify-end">
-        <Button asChild><Link href="/admin/lectures/new"><Plus />নতুন বয়ান</Link></Button>
+        <Button asChild><Link href="/admin/lectures/new"><Plus />নতুন অডিও-ভিডিও</Link></Button>
       </div>
-      {deleted && <FormMessage state={{ ok: true, message: "বয়ানটি মুছে ফেলা হয়েছে।" }} className="mb-4" />}
+      {deleted && <FormMessage state={{ ok: true, message: "অডিও-ভিডিওটি মুছে ফেলা হয়েছে।" }} className="mb-4" />}
       {data?.length ? (
         <ul className="divide-y overflow-hidden rounded-lg border bg-card">
           {data.map((l) => (
@@ -33,7 +33,7 @@ export default async function AdminLectures({ searchParams }: { searchParams: Pr
                 <p className="text-xs text-muted-foreground">{KIND[l.kind]}{l.speaker ? ` · ${l.speaker}` : ""} · {formatBnDate(l.updated_at)}</p>
               </div>
               <StatusBadge status={l.status} />
-              <RowActions id={l.id} editHref={`/admin/lectures/${l.id}`} deleteAction={deleteLecture} confirmTitle="এই বয়ানটি মুছে ফেলবেন?" confirmText={`“${l.title}” স্থায়ীভাবে মুছে যাবে।`} />
+              <RowActions id={l.id} editHref={`/admin/lectures/${l.id}`} deleteAction={deleteLecture} confirmTitle="এই অডিও-ভিডিওটি মুছে ফেলবেন?" confirmText={`“${l.title}” স্থায়ীভাবে মুছে যাবে।`} />
             </li>
           ))}
         </ul>

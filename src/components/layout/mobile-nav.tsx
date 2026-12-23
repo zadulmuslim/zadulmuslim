@@ -2,13 +2,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, LayoutDashboard, LogIn, LogOut, Mail, Menu, MessageCircleQuestion, UserPlus, UserRound, X } from "lucide-react";
-import { navGroups, quickLinks, siteConfig } from "@/config/site";
+import { ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, MessageCircleQuestion, UserPlus, UserRound, X } from "lucide-react";
+import { navGroups, quickLinks } from "@/config/site";
 import { signOut } from "@/app/actions/auth";
 import { roleAtLeast, ROLE_LABEL_BN } from "@/lib/storage/categories";
 import { Avatar, useViewer } from "./viewer";
 import { Logo } from "./logo";
-import { iconFor } from "./nav-icons";
+import { SectionIcon } from "./nav-icons";
 import { cn } from "@/lib/utils";
 
 /** Full-screen mobile drawer: account, quick tiles, grouped sections, CTA. */
@@ -127,7 +127,7 @@ export function MobileNav() {
                     {g.columns.flatMap((c) => c.links).map((l) => (
                       <li key={l.label}>
                         <Link href={l.href} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-secondary">
-                          {(() => { const I = iconFor(l.href); return <I className="size-4 text-primary" aria-hidden />; })()}
+                          <SectionIcon href={l.href} className="size-6" />
                           {l.label}
                         </Link>
                       </li>
@@ -148,14 +148,12 @@ export function MobileNav() {
         </div>
 
         <div className="border-t px-4 py-3 text-xs text-muted-foreground">
-          <a href={`mailto:${siteConfig.contact.email}`} className="flex items-center gap-1.5 hover:text-primary"><Mail className="size-3.5" />{siteConfig.contact.email}</a>
-          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+          <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
             <Link href="/about" onClick={() => setOpen(false)} className="hover:text-primary">আমাদের সম্পর্কে</Link>
             <Link href="/contact" onClick={() => setOpen(false)} className="hover:text-primary">যোগাযোগ</Link>
             <Link href="/privacy" onClick={() => setOpen(false)} className="hover:text-primary">গোপনীয়তা</Link>
             <Link href="/terms" onClick={() => setOpen(false)} className="hover:text-primary">শর্তাবলি</Link>
           </p>
-          <p className="mt-1">© {siteConfig.copyrightYear} {siteConfig.nameBn}</p>
         </div>
       </aside>
     </div>
@@ -163,10 +161,9 @@ export function MobileNav() {
 }
 
 function QuickTile({ href, label, active }: { href: string; label: string; active: boolean }) {
-  const Icon = iconFor(href);
   return (
     <Link href={href} className={cn("flex flex-col items-center gap-1.5 rounded-lg border bg-card px-1 py-2.5 text-center", active && "border-primary")}>
-      <Icon className="size-5 text-primary" aria-hidden />
+      <SectionIcon href={href} className="size-8" />
       <span className="text-[11px] leading-tight">{label}</span>
     </Link>
   );

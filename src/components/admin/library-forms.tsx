@@ -68,7 +68,7 @@ export function LectureForm({ values, initialState = null }: { values?: LectureV
         </div>
       </div>
       <aside className="space-y-5">
-        <Actions published={values?.status === "published"} noun="বয়ান" />
+        <Actions published={values?.status === "published"} noun="অডিও-ভিডিও" />
         <MediaPicker name="thumbnail_media_id" category="lecture-thumbnail" kind="image" label="থাম্বনেইল (না দিলে YouTube-এর ছবি)" initial={values?.thumbnail} />
         <div>
           <Label htmlFor="duration_min">দৈর্ঘ্য (মিনিট)</Label>

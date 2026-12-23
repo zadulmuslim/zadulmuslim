@@ -32,3 +32,26 @@ export const PRIMARY_NAV = [
 ] as const;
 
 export const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+
+/** Illustrated section icons (public/icons/sections), used in menus and the home grid. */
+const SECTION_ART: Record<string, string> = {
+  "/quran": "quran", "/hadith": "hadith", "/qa": "qa", "/articles": "articles", "/seerah": "seerah",
+  "/biography": "biography", "/library": "library", "/lectures": "lectures", "/dua": "dua",
+  "/prayer-times": "prayer-times", "/zakat": "zakat", "/search": "search", "/ask": "ask",
+};
+
+export const sectionArt = (href: string): string | null => {
+  const k = SECTION_ART[href.split(/[?#]/)[0]!];
+  return k ? `/icons/sections/${k}.svg` : null;
+};
+
+/** The illustrated icon for a section, falling back to its line icon. */
+export function SectionIcon({ href, className = "size-6" }: { href: string; className?: string }) {
+  const src = sectionArt(href);
+  if (!src) {
+    const I = iconFor(href);
+    return <I className={`${className} p-0.5 text-primary`} aria-hidden />;
+  }
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" aria-hidden className={`${className} shrink-0`} width={64} height={64} />;
+}

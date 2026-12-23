@@ -105,7 +105,7 @@ export function AdminHeader({ viewer, isAdmin, pendingCount, newMessages = 0 }: 
                 <div role="menu" className="absolute right-0 top-11 w-56 rounded-lg border bg-card p-1.5 shadow-[0_4px_24px_rgb(0_0_0/0.12)]">
                   <Link role="menuitem" href="/admin/questions/new" className={menuItem}><MessageCircleQuestion className="size-4 text-muted-foreground" />নতুন প্রশ্নোত্তর</Link>
                   <Link role="menuitem" href="/admin/articles/new" className={menuItem}><FileText className="size-4 text-muted-foreground" />নতুন প্রবন্ধ</Link>
-                  <Link role="menuitem" href="/admin/lectures/new" className={menuItem}><PlayCircle className="size-4 text-muted-foreground" />নতুন বয়ান</Link>
+                  <Link role="menuitem" href="/admin/lectures/new" className={menuItem}><PlayCircle className="size-4 text-muted-foreground" />নতুন অডিও-ভিডিও</Link>
                   <Link role="menuitem" href="/admin/books/new" className={menuItem}><BookMarked className="size-4 text-muted-foreground" />নতুন বই</Link>
                 </div>
               )}
@@ -170,7 +170,7 @@ export function AdminHeader({ viewer, isAdmin, pendingCount, newMessages = 0 }: 
         >
           <div className="flex h-14 items-center justify-between border-b px-4">
             <Link href="/admin" className="flex items-center gap-2.5">
-              <span className="grid size-8 place-items-center rounded-md bg-primary text-sm font-bold text-white" aria-hidden>যা</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/logo-mark.svg" alt="" width={32} height={32} className="size-8" />
               <span className="leading-tight">
                 <span className="block text-[15px] font-bold">{siteConfig.nameBn}</span>
                 <span className="block text-[11.5px] text-muted-foreground">অ্যাডমিন প্যানেল</span>

@@ -14,7 +14,7 @@ const FILTERS = [
   { value: "reported", label: "রিপোর্ট হওয়া" },
   { value: "hidden", label: "লুকানো" },
 ] as const;
-const TYPE_LABEL: Record<string, string> = { question: "প্রশ্নোত্তর", article: "প্রবন্ধ", hadith: "হাদীস", lecture: "বয়ান" };
+const TYPE_LABEL: Record<string, string> = { question: "প্রশ্নোত্তর", article: "প্রবন্ধ", hadith: "হাদীস", lecture: "অডিও-ভিডিও" };
 
 function timeBn(iso: string) {
   return new Date(iso).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });

@@ -31,10 +31,10 @@ export function UserMenu() {
   if (viewer.status === "anonymous") {
     return (
       <div className="flex items-center gap-1.5">
-        <Link href="/signup" className="hidden rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex">
+        <Link href="/signup" className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground sm:inline-flex">
           যোগ দিন
         </Link>
-        <Link href="/login" className="inline-flex rounded-full border border-primary px-4 py-1.5 text-sm font-semibold text-primary hover:bg-secondary">
+        <Link href="/login" className="inline-flex whitespace-nowrap rounded-full border border-primary px-4 py-1.5 text-sm font-semibold text-primary hover:bg-secondary">
           লগইন
         </Link>
       </div>
