@@ -93,7 +93,7 @@ export function Captcha({ initial, resetKey, error }: { initial?: CaptchaChallen
           error && "border-destructive/60",
         )}
       >
-        <div className="flex w-[38%] max-w-[190px] shrink-0 items-center justify-center border-r bg-muted">
+        <div className="flex w-[46%] max-w-[200px] shrink-0 items-center justify-center border-r bg-[#fbf9f3]">
           {challenge ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

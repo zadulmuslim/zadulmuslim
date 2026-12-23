@@ -1,36 +1,57 @@
 import Link from "next/link";
-import { Mail, MapPin } from "lucide-react";
+import { ChevronDown, Mail, MapPin } from "lucide-react";
 import { developer, footerColumns, legalLinks, siteConfig } from "@/config/site";
 import { Logo } from "./logo";
 import { BackToTop } from "./back-to-top";
 
-/** Quiet light footer: brand, link columns, disclaimer and credits. */
+/**
+ * Light footer. Phones: brand, link groups as collapsible rows, a short note and
+ * the credits, all compact so the page does not end in a long list.
+ * Larger screens: brand column plus open link columns.
+ */
 export function SiteFooter() {
   return (
-    <footer className="mt-12 border-t bg-card text-sm text-muted-foreground print:hidden">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-8 pt-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div className="sm:col-span-2 lg:col-span-1">
+    <footer className="mt-10 border-t bg-card text-sm text-muted-foreground print:hidden">
+      <div className="mx-auto max-w-6xl px-4 pt-8 md:grid md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-8 md:pb-8 md:pt-10">
+        {/* Brand */}
+        <div>
           <Logo wordmark="always" />
-          <p className="mt-3 max-w-sm leading-relaxed">{siteConfig.footerAbout} কুরআন, হাদীস, প্রশ্নোত্তর ও দৈনন্দিন আমলের নির্ভরযোগ্য ঠিকানা।</p>
-          <ul className="mt-4 space-y-1.5">
+          <p className="mt-3 max-w-sm text-[14px] leading-relaxed">{siteConfig.footerAbout}</p>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] md:flex-col">
             <li>
-              <a href={`mailto:${siteConfig.contact.email}`} className="inline-flex items-center gap-2 hover:text-primary">
-                <Mail className="size-4" aria-hidden />
-                <span dir="ltr">{siteConfig.contact.email}</span>
+              <a href={`mailto:${siteConfig.contact.email}`} className="inline-flex items-center gap-1.5 hover:text-primary">
+                <Mail className="size-4 shrink-0" aria-hidden />
+                <span dir="ltr" className="font-sans">{siteConfig.contact.email}</span>
               </a>
             </li>
-            <li className="flex items-center gap-2"><MapPin className="size-4" aria-hidden />{siteConfig.contact.location}</li>
+            <li className="inline-flex items-center gap-1.5"><MapPin className="size-4 shrink-0" aria-hidden />{siteConfig.contact.location}</li>
           </ul>
         </div>
 
+        {/* Phones: collapsible groups */}
+        <div className="mt-6 divide-y border-y md:hidden">
+          {footerColumns.map((col) => (
+            <details key={col.title} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-[15px] font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                {col.title}
+                <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 pb-4 text-[14px]">
+                {col.links.map((l) => (
+                  <li key={l.label}><Link href={l.href} className="hover:text-primary">{l.label}</Link></li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+
+        {/* Larger screens: open columns */}
         {footerColumns.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
+          <nav key={col.title} aria-label={col.title} className="hidden md:block">
             <h2 className="mb-3 font-semibold text-foreground">{col.title}</h2>
             <ul className="space-y-2">
               {col.links.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href} className="hover:text-primary hover:underline">{l.label}</Link>
-                </li>
+                <li key={l.label}><Link href={l.href} className="hover:text-primary hover:underline">{l.label}</Link></li>
               ))}
             </ul>
           </nav>
@@ -38,25 +59,28 @@ export function SiteFooter() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4">
-        <p className="border-t py-4 text-xs leading-relaxed">
+        <p className="py-4 text-xs leading-relaxed md:border-t">
           এখানে প্রকাশিত প্রশ্নোত্তর ও প্রবন্ধ সাধারণ দিকনির্দেশনার জন্য। ব্যক্তিগত বা জটিল বিষয়ে সিদ্ধান্ত নেওয়ার আগে নির্ভরযোগ্য স্থানীয় মুফতি বা আলেমের পরামর্শ নিন।
         </p>
       </div>
 
-      <div className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-4 text-xs md:flex-row md:justify-between">
-          <p className="text-center md:text-left">
-            © {siteConfig.copyrightYear} {siteConfig.nameBn}। সর্বস্বত্ব সংরক্ষিত। Developed by{" "}
-            <a href={developer.url} target="_blank" rel="noopener" className="font-semibold text-foreground hover:text-primary hover:underline">
-              {developer.name}
-            </a>
-          </p>
-          <nav aria-label="নীতিমালা" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+      <div className="border-t bg-muted/60">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-4 text-xs md:flex-row md:items-center md:justify-between">
+          <nav aria-label="নীতিমালা" className="flex flex-wrap gap-x-4 gap-y-1.5 md:order-2 md:items-center">
             {legalLinks.map((l) => (
               <Link key={l.label} href={l.href} className="hover:text-primary hover:underline">{l.label}</Link>
             ))}
-            <BackToTop />
+            <span className="hidden md:inline-flex"><BackToTop /></span>
           </nav>
+          <div className="md:order-1">
+            <p>© {siteConfig.copyrightYear} {siteConfig.nameBn}। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p className="mt-0.5">
+              Developed by{" "}
+              <a href={developer.url} target="_blank" rel="noopener" className="font-semibold text-foreground hover:text-primary hover:underline">
+                {developer.name}
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>
