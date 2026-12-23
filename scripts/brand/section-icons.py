@@ -31,9 +31,12 @@ ICONS = {
 <path d="M44 30l8 8-14 14-9 1 1-9z" fill="{CORAL}" {S}/><path d="M41 33l8 8" {S}/>''',
 "lectures": f'''<rect x="22" y="6" width="20" height="30" rx="10" fill="{BLUE}" {S}/><path d="M22 18h6M22 24h6M36 18h6M36 24h6" stroke="{SKY}" stroke-width="2" stroke-linecap="round"/>
 <path d="M15 28a17 17 0 0 0 34 0" {S}/><path d="M32 45v9M23 56h18" {S}/><circle cx="32" cy="14" r="2.5" fill="{GOLD}"/>''',
-"dua": f'''<path d="M14 56V40c0-4-2-8-4-12a3 3 0 0 1 5-3l5 8 2-19a3 3 0 0 1 6 .5L27 40v16z" fill="{ROSE}" {S}/>
-<path d="M50 56V40c0-4 2-8 4-12a3 3 0 0 0-5-3l-5 8-2-19a3 3 0 0 0-6 .5L37 40v16z" fill="{ROSE}" {S}/>
-<path d="M32 4v5M22 7l2 4M42 7l-2 4" stroke="{GOLD}" stroke-width="2.5" stroke-linecap="round"/>''',
+"dua": f'''<g id="h" transform="translate(-3 1) rotate(-9 24 54)"><rect x="17" y="47" width="14" height="10" rx="2.5" fill="{BLUE}" {S}/>
+<path d="M19 47V23c0-6 2.8-9.5 6.4-9.5S31.8 17 31.8 23v24z" fill="{ROSE}" {S}/>
+<path d="M19 40c-2-1.5-4.4-4.6-6.4-8.4a2.8 2.8 0 0 1 4.8-2.8L19 31.5" fill="{ROSE}" {S}/>
+<path d="M22.4 16.5V29M25.4 14V29M28.6 16.5V29" stroke="{INK}" stroke-width="1.3" stroke-linecap="round"/></g>
+<use href="#h" transform="translate(64 0) scale(-1 1)"/>
+<path d="M32 5v6M22.5 8.5l2.5 4.5M41.5 8.5 39 13" stroke="{GOLD}" stroke-width="2.6" stroke-linecap="round"/>''',
 "prayer-times": f'''<circle cx="32" cy="34" r="22" fill="{SKY}" {S}/><circle cx="32" cy="34" r="16" fill="{WHITE}" {S}/>
 <path d="M32 24v10l7 5" {S} stroke-width="2.5"/><circle cx="32" cy="34" r="2" fill="{INK}"/>
 <path d="M24 10a8 8 0 0 1 16 0z" fill="{GREEN}" {S}/><path d="M32 2v4" {S}/>''',
@@ -72,6 +75,25 @@ ICONS = {
 "ask": f'''<path d="M8 12a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H26l-12 12V44a6 6 0 0 1-6-6z" fill="{GREEN}" {S}/>
 <path d="M27 19a5 5 0 1 1 7 4.6c-1.4.6-2 1.6-2 3v1.4" stroke="{WHITE}" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="35" r="2" fill="{WHITE}"/>''',
 }
+SKYW="#e6f1f8"
+WAQT = {
+"fajr": f'''<rect width="64" height="64" rx="16" fill="#fdf1dc"/><path d="M14 40a18 18 0 0 1 36 0z" fill="{GOLD}" {S}/>
+<path d="M32 12v6M18 18l4 4M46 18l-4 4M10 30h5M49 30h5" stroke="{GOLD}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M8 40h48" {S}/><path d="M14 46h14M34 46h16M20 52h24" stroke="{BLUE}" stroke-width="2.6" stroke-linecap="round"/>''',
+"dhuhr": f'''<rect width="64" height="64" rx="16" fill="#fff4cf"/><circle cx="32" cy="30" r="11" fill="{GOLD}" {S}/>
+<path d="M32 9v5M32 46v5M11 30h5M48 30h5M17 15l3.5 3.5M47 15l-3.5 3.5M17 45l3.5-3.5M47 45l-3.5-3.5" stroke="{GOLD}" stroke-width="2.6" stroke-linecap="round"/>''',
+"asr": f'''<rect width="64" height="64" rx="16" fill="#fde9d4"/><circle cx="26" cy="26" r="10" fill="{GOLD}" {S}/>
+<path d="M26 8v4M10 26h4M14 14l3 3M38 14l-3 3" stroke="{GOLD}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M26 50a8 8 0 0 1 1-15.9 10 10 0 0 1 19 2.4A6.8 6.8 0 0 1 46 50z" fill="{WHITE}" {S}/>''',
+"maghrib": f'''<rect width="64" height="64" rx="16" fill="#fbd9c9"/><path d="M16 42a16 16 0 0 1 32 0z" fill="{CORAL}" {S}/>
+<path d="M8 42h48" {S}/><path d="M14 48h12M32 48h18M20 54h22" stroke="{CORAL}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M32 16v5M19 22l3 3M45 22l-3 3" stroke="{CORAL}" stroke-width="2.6" stroke-linecap="round"/>''',
+"isha": f'''<rect width="64" height="64" rx="16" fill="#1d3f60"/><path d="M38 16a17 17 0 1 0 12 28 14 14 0 0 1-12-28z" fill="{GOLD}" {S}/>
+<path d="M44 14l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" fill="{WHITE}"/><circle cx="18" cy="18" r="1.6" fill="{WHITE}"/><circle cx="50" cy="30" r="1.3" fill="{WHITE}"/>''',
+}
+os.makedirs("public/icons/waqt", exist_ok=True)
+for k, b in WAQT.items():
+    open(f"public/icons/waqt/{k}.svg", "w").write(svg(b).replace(f'stroke="{INK}"', 'stroke="#163a52"'))
 os.makedirs("public/icons/sections", exist_ok=True)
 for k, b in ICONS.items():
     open(f"public/icons/sections/{k}.svg", "w").write(svg(b))
