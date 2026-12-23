@@ -8,6 +8,10 @@ import { DailyAmal } from "@/components/home/daily-amal";
 import { SearchTrigger } from "@/components/search/open-search";
 import { SectionIcon } from "@/components/layout/nav-icons";
 import { toBnDigits } from "@/lib/utils";
+import { upcomingEvents } from "@/lib/islamic-events";
+import { listLectures } from "@/lib/library";
+import { Tasbih } from "@/components/tools/tasbih";
+import { CalendarDays, PlayCircle } from "lucide-react";
 
 /** Refreshed every 5 minutes and immediately when content is published. */
 export const revalidate = 300;
@@ -38,6 +42,9 @@ const SECTIONS = [
   { label: "জীবনী", href: "/biography" },
   { label: "লাইব্রেরি", href: "/library" },
   { label: "যাকাত হিসাব", href: "/zakat" },
+  { label: "বিষয়ভিত্তিক আয়াত", href: "/quran?tab=topics" },
+  { label: "তাসবীহ", href: "/tasbih" },
+  { label: "কিবলা", href: "/qibla" },
   { label: "প্রশ্ন করুন", href: "/ask" },
 ];
 
@@ -49,7 +56,8 @@ const POPULAR = [
 ];
 
 export default async function HomePage() {
-  const [feed, amal, data, site] = await Promise.all([getHomeFeed(10), getDailyAmal(), getHomepageData(), getSiteStats()]);
+  const [feed, amal, data, site, lectures] = await Promise.all([getHomeFeed(10), getDailyAmal(), getHomepageData(), getSiteStats(), listLectures(undefined, 4).catch(() => [])]);
+  const events = upcomingEvents(new Date(), 4);
   const topics = (data?.questionCategories ?? []).slice(0, 10);
   const figures = [
     { n: site.ayahs, label: `আয়াত, ${toBnDigits(site.surahs)}টি সূরা` },
@@ -107,7 +115,7 @@ export default async function HomePage() {
       {/* Sections */}
       <section aria-labelledby="sections-title" className="mx-auto max-w-6xl px-3 pt-5 sm:px-4 sm:pt-7">
         <h2 id="sections-title" className="sr-only">বিভাগসমূহ</h2>
-        <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6 lg:gap-4">
+        <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3 lg:gap-4">
           {SECTIONS.map((s) => (
             <li key={s.href}>
               <Link href={s.href} className="group flex h-full flex-col items-center gap-2.5 rounded-2xl border border-[#e1ebf2] bg-white px-2 pb-3.5 pt-4 text-center transition-shadow hover:border-primary/30 hover:shadow-[0_10px_28px_-18px_rgba(11,95,138,.55)]">
@@ -122,6 +130,25 @@ export default async function HomePage() {
       <div className="edge-mobile mx-auto mt-3 grid max-w-6xl gap-3 sm:mt-5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
         <div className="min-w-0 space-y-3 sm:space-y-5">
           <DailyAmal data={amal} />
+
+          {lectures.length > 0 && (
+            <section aria-labelledby="lec-title" className="surface px-4 py-4 sm:px-6">
+              <div className="flex items-center justify-between">
+                <h2 id="lec-title" className="text-xl font-bold text-[#0d3550]">অডিও-ভিডিও</h2>
+                <Link href="/lectures" className="text-sm font-semibold text-primary hover:underline">সব দেখুন</Link>
+              </div>
+              <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                {lectures.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/lectures/${l.slug}`} className="flex items-center gap-3 rounded-xl border border-[#e7eef3] p-3 hover:border-primary/40">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#e7f3fa] text-primary"><PlayCircle className="size-6" aria-hidden /></span>
+                      <span className="min-w-0"><span className="line-clamp-2 text-[15px] font-semibold leading-snug">{l.title}</span>{l.speaker && <span className="block truncate text-xs text-muted-foreground">{l.speaker}</span>}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* Latest */}
           <section aria-labelledby="latest-title" className="space-y-2 sm:space-y-3">
@@ -155,6 +182,29 @@ export default async function HomePage() {
               <Link href="/ask" className="rounded-full bg-primary py-2 text-center text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</Link>
               <Link href="/qa" className="rounded-full border border-primary py-2 text-center text-sm font-semibold text-primary hover:bg-secondary">উত্তরগুলো দেখুন</Link>
             </div>
+          </section>
+
+          {/* Upcoming Islamic days */}
+          {events.length > 0 && (
+            <section aria-labelledby="ev-title" className="surface px-4 py-4 sm:px-5">
+              <h2 id="ev-title" className="flex items-center gap-2 text-base font-bold text-[#0d3550]"><CalendarDays className="size-5 text-primary" aria-hidden />আসন্ন ইসলামী দিবস</h2>
+              <ul className="mt-3 space-y-2">
+                {events.map((e) => (
+                  <li key={e.name} className="flex items-center gap-3 rounded-xl bg-[#f6f9fb] px-3 py-2.5">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-center leading-tight ring-1 ring-[#e3ebf1]">
+                      <span><span className="block text-base font-bold text-primary">{toBnDigits(e.days)}</span><span className="block text-[10px] text-muted-foreground">{e.days === 0 ? "আজ" : "দিন বাকি"}</span></span>
+                    </span>
+                    <span className="min-w-0"><span className="block font-semibold text-[#0d3550]">{e.name}</span><span className="block truncate text-xs text-muted-foreground">{e.hijri} · {e.date}</span></span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11px] text-muted-foreground">চাঁদ দেখার ওপর নির্ভর করে এক দিন আগে-পরে হতে পারে।</p>
+            </section>
+          )}
+
+          <section aria-labelledby="tasbih-title">
+            <h2 id="tasbih-title" className="sr-only">তাসবীহ</h2>
+            <Tasbih compact />
           </section>
 
           {/* Figures */}
