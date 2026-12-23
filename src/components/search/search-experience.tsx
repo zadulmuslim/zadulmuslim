@@ -1,4 +1,5 @@
 "use client";
+import { MicButton } from "@/components/search/mic-button";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, FileText, Library, Loader2, MessageCircleQuestion, PlayCircle, ScrollText, Search, X } from "lucide-react";
@@ -88,6 +89,7 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
           aria-label="অনুসন্ধান"
           className="h-11 min-w-0 flex-1 bg-transparent px-2 focus:outline-none"
         />
+        <MicButton onText={(t) => { setQ(t); addRecent(t); }} />
         {q && <button type="button" onClick={() => { setQ(""); input.current?.focus(); }} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-secondary" aria-label="মুছুন"><X className="size-4" /></button>}
       </form>
 

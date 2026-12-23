@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookmarkCheck, BookOpenText, Languages, Mic, Search, History } from "lucide-react";
 import { cn, toBnDigits } from "@/lib/utils";
+import { MicButton } from "@/components/search/mic-button";
 
 interface S { number: number; name_ar: string; name_bn: string; name_translit: string; meaning_bn: string; revelation: "meccan" | "medinan"; ayah_count: number }
 
@@ -84,6 +85,7 @@ export function SurahList({ surahs }: { surahs: S[] }) {
         <Search className="size-4 text-primary" aria-hidden />
         <span className="sr-only">সূরা খুঁজুন</span>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="সূরার নাম বা নম্বর লিখুন" className="h-full min-w-0 flex-1 bg-transparent text-[15px] focus:outline-none" />
+        <MicButton onText={setQ} />
       </label>
 
       <p className="mb-2 mt-5 text-sm text-muted-foreground">সূরা যেভাবে খুলবে</p>
