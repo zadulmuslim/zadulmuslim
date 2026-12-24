@@ -38,7 +38,7 @@ const SECTION_ART: Record<string, string> = {
   "/quran": "quran", "/hadith": "hadith", "/qa": "qa", "/articles": "articles", "/seerah": "seerah",
   "/biography": "biography", "/library": "library", "/lectures": "lectures", "/dua": "dua",
   "/prayer-times": "prayer-times", "/zakat": "zakat", "/search": "search", "/ask": "ask",
-  "/tasbih": "tasbih", "/qibla": "qibla", "/quran?tab=topics": "quran",
+  "/tasbih": "tasbih", "/qibla": "qibla", "/mirath": "mirath", "/quran?tab=topics": "quran",
 };
 
 export const sectionArt = (href: string): string | null => {

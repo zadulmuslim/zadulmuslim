@@ -42,7 +42,7 @@ const SECTIONS = [
   { label: "জীবনী", href: "/biography" },
   { label: "লাইব্রেরি", href: "/library" },
   { label: "যাকাত হিসাব", href: "/zakat" },
-  { label: "বিষয়ভিত্তিক আয়াত", href: "/quran?tab=topics" },
+  { label: "মিরাছ হিসাব", href: "/mirath" },
   { label: "তাসবীহ", href: "/tasbih" },
   { label: "কিবলা", href: "/qibla" },
   { label: "প্রশ্ন করুন", href: "/ask" },
