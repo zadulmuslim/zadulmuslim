@@ -6,6 +6,14 @@ import { useViewer, Avatar } from "@/components/layout/viewer";
 import { useDialog } from "@/components/ui/dialogs";
 import { ChevronDown, MessageSquareReply, MoreHorizontal } from "lucide-react";
 import { ReactionBadge } from "@/components/comments/reaction-icons";
+import { ReportDialog } from "@/components/content/report-dialog";
+
+const COMMENT_REASONS = [
+  { value: "offensive", label: "অশালীন বা আপত্তিকর", hint: "গালি, কটূক্তি বা অসম্মানজনক কথা" },
+  { value: "wrong", label: "বিভ্রান্তিকর বা ভুল তথ্য", hint: "দ্বীনের নামে ভুল কথা" },
+  { value: "spam", label: "স্প্যাম বা বিজ্ঞাপন", hint: "অপ্রাসঙ্গিক লিংক বা প্রচার" },
+  { value: "other", label: "অন্য কিছু" },
+];
 import { cn, toBnDigits } from "@/lib/utils";
 
 type TargetType = "question" | "article" | "hadith" | "lecture";
@@ -415,6 +423,7 @@ function CommentItem({
   const pathname = usePathname();
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const canModerate = Boolean(thread.viewer?.canModerate);
   const long = c.body.length > 420 && !expanded;
 
@@ -438,8 +447,7 @@ function CommentItem({
       }
       return;
     }
-    const reason = await dialog.prompt({ title: "মন্তব্য রিপোর্ট করুন", label: "কারণ (ঐচ্ছিক)", placeholder: "যেমন: অশালীন, বিভ্রান্তিকর, স্প্যাম…", confirmText: "রিপোর্ট পাঠান" });
-    if (reason !== null) await post({ action: "report", commentId: c.id, reason: reason.slice(0, 300) || undefined });
+    setReporting(true);
   };
 
   const menu = [
@@ -457,6 +465,20 @@ function CommentItem({
   const dot = <span aria-hidden className="text-[#9aa6ae]">·</span>;
 
   return (
+    <>
+    <ReportDialog
+      open={reporting}
+      onClose={() => setReporting(false)}
+      title="মন্তব্য রিপোর্ট করুন"
+      subtitle={`${c.author.name}: ${c.body.slice(0, 60)}`}
+      reasons={COMMENT_REASONS}
+      onSubmit={async (reason, details) => {
+        const label = COMMENT_REASONS.find((r) => r.value === reason)?.label ?? reason;
+        const res = await fetch("/api/comments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "report", commentId: c.id, reason: `${label}${details ? ": " + details : ""}`.slice(0, 300) }) }).catch(() => null);
+        if (res?.ok) return null;
+        return ((await res?.json().catch(() => ({}))) as { error?: string } | undefined)?.error ?? "পাঠানো যায়নি, আবার চেষ্টা করুন।";
+      }}
+    />
     <article id={`comment-${c.id}`} className={cn("flex scroll-mt-28 gap-3 rounded-lg transition-shadow duration-700", c.hidden && "opacity-60", focused && "ring-2 ring-accent ring-offset-4 ring-offset-card")}>
       <PersonAvatar name={c.author.name} url={c.author.avatar} size={small ? 32 : 40} />
       <div className="min-w-0 flex-1">
@@ -505,6 +527,7 @@ function CommentItem({
         )}
       </div>
     </article>
+    </>
   );
 }
 

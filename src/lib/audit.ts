@@ -2,7 +2,7 @@ import "server-only";
 import { getDb } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth/session";
 
-export type AuditEntity = "question" | "article" | "media" | "user" | "category" | "lecture" | "book" | "comment";
+export type AuditEntity = "question" | "article" | "media" | "user" | "category" | "lecture" | "book" | "comment" | "report";
 
 /**
  * Append to the activity log (admin-visible). Written with the actor's own

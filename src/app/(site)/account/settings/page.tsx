@@ -18,7 +18,7 @@ export default async function SettingsPage() {
           <p className="mt-1 text-[15px] text-muted-foreground">ফন্ট, লেখার আকার, কণ্ঠ, গতি ও কারী নিজের মতো ঠিক করুন। এখানে যা বাছবেন, লগইন করা অবস্থায় সাইটের সবখানে, সব ডিভাইসে সেটাই দেখাবে।</p>
         </div>
       </header>
-      <div className="surface mt-4 px-5 py-6 sm:px-6"><PrefsForm full /></div>
+      <div className="mt-4"><PrefsForm full /></div>
       <p className="mt-3 text-center text-[13px] text-muted-foreground">পরিবর্তন সঙ্গে সঙ্গে সংরক্ষিত হয়।</p>
     </section>
   );
