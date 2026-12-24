@@ -17,13 +17,28 @@ if (!local && !process.env.WORKERS_CI) {
 const target = local ? "--local" : "--remote";
 const wrangler = (args) => execFileSync("npx", ["wrangler", "d1", ...args], { encoding: "utf8", env: { ...process.env, CI: "true" }, maxBuffer: 1 << 26 });
 
+/**
+ * The stored seed version, null when the database is reachable but not seeded,
+ * or undefined when it could not be read (daily limit, outage). Reseeding
+ * rewrites every hadith (hundreds of thousands of row writes), so it must only
+ * happen when we know for certain the data is missing or older.
+ */
 function seededVersion() {
   try {
     const out = wrangler(["execute", "HADITH_DB", target, "--json", "--command", "SELECT value FROM hb_meta WHERE key = 'seed_version'"]);
     return JSON.parse(out)[0]?.results?.[0]?.value ?? null;
-  } catch { return null; }
+  } catch (e) {
+    const msg = String(e?.stdout ?? "") + String(e?.stderr ?? "") + String(e?.message ?? "");
+    if (/no such table/i.test(msg)) return null;
+    return undefined;
+  }
 }
-if (seededVersion() === SEED_VERSION && !process.argv.includes("--force")) {
+const have = seededVersion();
+if (have === undefined && !process.argv.includes("--force")) {
+  console.log("hadith-seed: could not read the seed version (database unavailable?), skipping – never reseed blindly");
+  process.exit(0);
+}
+if (have === SEED_VERSION && !process.argv.includes("--force")) {
   console.log(`hadith-seed: version ${SEED_VERSION} already seeded`);
   process.exit(0);
 }
