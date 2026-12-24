@@ -4,6 +4,7 @@ import { BookOpen, BookmarkCheck, CalendarClock, Clock3, Compass, HandCoins, Key
 import { requireUser } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { getSurahs } from "@/lib/quran";
+import { HADITH_BOOKS } from "@/lib/hadith-books";
 import { roleAtLeast, ROLE_LABEL_BN as ROLE_LABEL } from "@/lib/storage/categories";
 import { signOut } from "@/app/actions/auth";
 import { commentCountsFor, getMyActivity } from "@/lib/account";
@@ -30,10 +31,17 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     db.from("questions").select("id, title, status, slug, is_public, created_at, published_at").eq("asker_id", user.id).order("created_at", { ascending: false }).limit(50),
     getMyActivity(user.id),
   ]);
-  const [{ results: bm }, surahs] = await Promise.all([
+  const [{ results: bm }, { results: hbm }, surahs] = await Promise.all([
     db.d1.prepare("SELECT ref FROM user_bookmarks WHERE user_id = ? AND kind = 'quran' ORDER BY created_at DESC LIMIT 30").bind(user.id).all<{ ref: string }>(),
+    db.d1.prepare("SELECT ref FROM user_bookmarks WHERE user_id = ? AND kind = 'hadith' ORDER BY created_at DESC LIMIT 30").bind(user.id).all<{ ref: string }>(),
     getSurahs(),
   ]);
+  const hadithMarks = (hbm ?? []).map(({ ref }) => {
+    const [book, n] = ref.split(":") as [string, string];
+    if (book === "enc") return { ref, href: `/hadith/${n}`, label: `বিষয়ভিত্তিক হাদীস ${toBnDigits(n)}` };
+    const name = HADITH_BOOKS.find((b) => b.slug === book)?.name_bn ?? book;
+    return { ref, href: `/hadith/books/${book}/${n}`, label: `${name} ${toBnDigits(n)}` };
+  });
   const bookmarks = (bm ?? []).map((b) => { const [sn, an] = b.ref.split(":").map(Number) as [number, number]; return { sn, an, name: surahs.find((x) => x.number === sn)?.name_bn ?? "" }; });
   const prof = profile as (typeof profile & { avatar: { public_url: string | null } | null }) | null;
   const name = prof?.display_name?.trim() || user.displayName || user.email?.split("@")[0] || "সদস্য";
@@ -149,12 +157,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
           <div className="rounded-lg border bg-card p-5">
             <h2 className="mb-1 flex items-center gap-1.5 font-bold"><BookmarkCheck className="size-4 text-primary" aria-hidden />আমার বুকমার্ক</h2>
-            {bookmarks.length === 0 ? (
-              <p className="text-sm text-muted-foreground">কুরআন পড়ার সময় আয়াতের বুকমার্ক বোতামে চাপ দিন; সব ডিভাইস থেকে এখানে পাবেন।</p>
+            {bookmarks.length + hadithMarks.length === 0 ? (
+              <p className="text-sm text-muted-foreground">কুরআনের আয়াত বা হাদীসের বুকমার্ক বোতামে চাপ দিন; সব ডিভাইস থেকে এখানে পাবেন।</p>
             ) : (
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {bookmarks.map((b) => (
                   <li key={`${b.sn}:${b.an}`}><Link href={`/quran/${b.sn}#a-${b.an}`} className="block rounded-full bg-[#e7f3fa] px-3 py-1 text-sm font-semibold text-primary hover:bg-[#d8ecf7]">{b.name} {toBnDigits(b.sn)}:{toBnDigits(b.an)}</Link></li>
+                ))}
+                {hadithMarks.map((b) => (
+                  <li key={b.ref}><Link href={b.href} className="block rounded-full bg-[#fbf3e2] px-3 py-1 text-sm font-semibold text-[#7a520f] hover:bg-[#f6e8c8]">{b.label}</Link></li>
                 ))}
               </ul>
             )}
