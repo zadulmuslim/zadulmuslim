@@ -24,7 +24,7 @@ export function CommentModeration({ id, hidden, reported }: { id: string; hidden
         <button disabled={pending} onClick={() => run("hide")} className={btn}>লুকিয়ে রাখুন</button>
       )}
       {reported && !hidden && <button disabled={pending} onClick={() => run("dismiss")} className={btn}>রিপোর্ট খারিজ</button>}
-      <button disabled={pending} onClick={() => run("delete")} className={`${btn} text-destructive`}>মুছে ফেলুন</button>
+      <button disabled={pending} onClick={() => run("delete")} className={`${btn} border-destructive/40 text-destructive hover:border-destructive`}>মুছে ফেলুন</button>
     </div>
   );
 }

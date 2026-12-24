@@ -28,7 +28,7 @@ export function MessageActions({ id, status, email, subject }: { id: string; sta
       )}
       {status !== "replied" && <button disabled={pending} onClick={() => run("replied")} className={btn}><Check className="size-3.5" />উত্তর দেওয়া হয়েছে</button>}
       {status !== "archived" && <button disabled={pending} onClick={() => run("archived")} className={btn}><Archive className="size-3.5" />আর্কাইভ</button>}
-      <button disabled={pending} onClick={() => run("delete")} className={`${btn} text-destructive`}><Trash2 className="size-3.5" />মুছুন</button>
+      <button disabled={pending} onClick={() => run("delete")} className={`${btn} border-destructive/40 text-destructive hover:border-destructive`}><Trash2 className="size-3.5" />মুছুন</button>
     </div>
   );
 }

@@ -28,7 +28,7 @@ export function MediaActions({ id, url }: { id: string; url: string }) {
       </button>
       <button
         type="button"
-        className="grid size-8 place-items-center rounded-md text-destructive hover:bg-destructive/5"
+        className="grid size-8 place-items-center rounded-full border border-destructive/40 text-destructive hover:bg-destructive/5"
         aria-label="মুছে ফেলুন"
         disabled={pending}
         onClick={async () => {

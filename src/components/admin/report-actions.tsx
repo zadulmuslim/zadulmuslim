@@ -28,7 +28,7 @@ export function ReportActions({ id, status }: { id: string; status: string }) {
       {status !== "dismissed" && status !== "resolved" && <button disabled={pending} onClick={() => run("dismissed")} className={btn}><X className="size-3.5" />প্রযোজ্য নয়</button>}
       {(status === "resolved" || status === "dismissed") && <button disabled={pending} onClick={() => run("new")} className={btn}><RotateCcw className="size-3.5" />আবার খুলুন</button>}
       <button disabled={pending} onClick={addNote} className={btn}><StickyNote className="size-3.5" />নোট</button>
-      <button disabled={pending} onClick={() => run("delete")} className={`${btn} text-destructive`}><Trash2 className="size-3.5" />মুছুন</button>
+      <button disabled={pending} onClick={() => run("delete")} className={`${btn} border-destructive/40 text-destructive hover:border-destructive`}><Trash2 className="size-3.5" />মুছুন</button>
     </div>
   );
 }

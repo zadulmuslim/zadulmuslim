@@ -26,7 +26,7 @@ function DeleteBtn({ name }: { name: string }) {
         });
         if (ok) btn.form?.requestSubmit(btn);
       }}
-      className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/5 disabled:opacity-50"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-destructive/40 px-3.5 text-[13px] font-semibold text-destructive hover:bg-destructive/5 disabled:opacity-50"
       aria-label="ব্যবহারকারী মুছুন"
     >
       {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}

@@ -18,10 +18,10 @@ function DeleteSubmit({ confirmText, confirmTitle = "মুছে ফেলব�
         const btn = e.currentTarget;
         if (await dialog.confirm({ title: confirmTitle, message: confirmText, tone: "danger" })) btn.form?.requestSubmit(btn);
       }}
-      className="inline-flex items-center gap-1 rounded-full border border-transparent px-2.5 py-1 text-xs font-medium text-destructive hover:border-destructive/30 hover:bg-destructive/5 disabled:opacity-50"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-destructive/40 px-3.5 text-[13px] font-semibold text-destructive hover:bg-destructive/5 disabled:opacity-50"
     >
       {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
-      <span className="hidden sm:inline">মুছুন</span>
+      <span>মুছুন</span>
     </button>
   );
 }
