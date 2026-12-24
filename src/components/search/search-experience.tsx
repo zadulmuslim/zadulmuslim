@@ -1,8 +1,9 @@
 "use client";
+import { openAssistant } from "@/components/assistant/assistant";
 import { MicButton } from "@/components/search/mic-button";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, FileText, Library, Loader2, MessageCircleQuestion, PlayCircle, ScrollText, Search, X } from "lucide-react";
+import { ArrowRight, BookOpen, FileText, Library, Loader2, MessageCircleQuestion, PlayCircle, ScrollText, Search, X, Sparkles } from "lucide-react";
 import { addRecent, useLiveSearch, type Group, type Hit } from "./use-live-search";
 import { Highlight } from "./highlight";
 import { cn, toBnDigits } from "@/lib/utils";
@@ -150,7 +151,10 @@ export function SearchExperience({ initialQ, initialType }: { initialQ: string; 
       {q.trim() && data && !loading && data.total === 0 && !data.shortcuts.length && (
         <div className="mt-10 rounded-lg border bg-card px-6 py-12 text-center">
           <p className="text-muted-foreground">“{q}” – কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন, অথবা সরাসরি প্রশ্ন করুন।</p>
-          <Link href="/ask" className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90">প্রশ্ন করুন</Link>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={() => openAssistant(q)} className="inline-flex items-center gap-1.5 rounded-full bg-[#0d3550] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0b2a40]"><Sparkles className="size-4 text-[#f3cf8c]" />সহকারীকে জিজ্ঞেস করুন</button>
+            <Link href="/ask" className="inline-block rounded-full border border-primary px-5 py-2 text-sm font-semibold text-primary hover:bg-primary/5">আলেমের কাছে প্রশ্ন করুন</Link>
+          </div>
         </div>
       )}
       {q.trim() && !data && loading && <div className="mt-6 space-y-3">{[0, 1, 2].map((k) => <div key={k} className="h-20 animate-pulse rounded-lg bg-secondary/60" />)}</div>}
