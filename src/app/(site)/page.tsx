@@ -8,6 +8,7 @@ import { DailyAmal } from "@/components/home/daily-amal";
 import { SearchTrigger } from "@/components/search/open-search";
 import { SectionIcon } from "@/components/layout/nav-icons";
 import { SectionGrid } from "@/components/home/section-grid";
+import { LearnStrip } from "@/components/home/learn-strip";
 import { toBnDigits } from "@/lib/utils";
 import { upcomingEvents } from "@/lib/islamic-events";
 import { listLectures } from "@/lib/library";
@@ -127,6 +128,7 @@ export default async function HomePage() {
       <div className="edge-mobile mx-auto mt-3 grid max-w-6xl grid-cols-1 gap-3 sm:mt-5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
         <div className="min-w-0 space-y-3 sm:space-y-5">
           <DailyAmal data={amal} />
+          <LearnStrip />
 
           {lectures.length > 0 && (
             <section aria-labelledby="lec-title" className="surface px-4 py-4 sm:px-6">
