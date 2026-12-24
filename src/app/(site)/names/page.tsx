@@ -16,8 +16,8 @@ const TIPS = [
   { text: "জন্মের সপ্তম দিনে আকীকা করে নাম রাখা সুন্নাত, তবে আগে বা পরে রাখাও জায়েয।" },
 ];
 
-export default async function NamesPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const { tab } = await searchParams;
+export default async function NamesPage({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string }> }) {
+  const { tab, q } = await searchParams;
   return (
     <section className="mx-auto max-w-6xl px-4 py-4 md:py-6">
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "ইসলামিক নাম" }]} />
@@ -25,7 +25,7 @@ export default async function NamesPage({ searchParams }: { searchParams: Promis
         <h1 className="text-[clamp(26px,5vw,34px)] font-bold text-[#0d3550]">ইসলামিক নাম</h1>
         <p className="mx-auto mt-1 max-w-xl text-[15px] text-muted-foreground">সুন্দর অর্থবহ ছেলে ও মেয়েদের নাম, আরবি বানান ও বাংলা অর্থসহ।</p>
       </header>
-      <NameFinder initialTab={tab === "girl" || tab === "fav" ? tab : "boy"} />
+      <NameFinder initialTab={tab === "girl" || tab === "fav" ? tab : "boy"} initialQ={q?.slice(0, 30) ?? ""} />
       <section aria-labelledby="naming" className="surface mt-8 p-5">
         <h2 id="naming" className="mb-3 text-lg font-bold text-[#0d3550]">নাম রাখার সুন্নাত</h2>
         <ul className="space-y-2.5">

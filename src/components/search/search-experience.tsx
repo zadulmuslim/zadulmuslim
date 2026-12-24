@@ -10,7 +10,8 @@ import { cn, toBnDigits } from "@/lib/utils";
 const TYPES = [
   { v: "all", label: "সব", icon: Search },
   { v: "quran", label: "কুরআন", icon: BookOpen },
-  { v: "hadith", label: "হাদীস", icon: ScrollText },
+  { v: "kitab", label: "হাদীসের কিতাব", icon: ScrollText },
+  { v: "hadith", label: "বিষয়ভিত্তিক হাদীস", icon: ScrollText },
   { v: "qa", label: "প্রশ্নোত্তর", icon: MessageCircleQuestion },
   { v: "articles", label: "প্রবন্ধ", icon: FileText },
   { v: "lectures", label: "অডিও-ভিডিও", icon: PlayCircle },

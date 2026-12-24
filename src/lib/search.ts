@@ -2,18 +2,20 @@ import "server-only";
 import { getDb } from "@/lib/db";
 import { bnSearchVariants } from "@/lib/format";
 import { getSurahs } from "@/lib/quran";
+import { HADITH_BOOKS, searchBookHadiths } from "@/lib/hadith-books";
 import { toBnDigits } from "@/lib/utils";
 
 /**
  * Site-wide search used by the live search box and /search.
  * Each group returns a page of hits plus its total count.
  */
-export const SEARCH_TYPES = ["quran", "hadith", "qa", "articles", "lectures", "books"] as const;
+export const SEARCH_TYPES = ["quran", "kitab", "hadith", "qa", "articles", "lectures", "books"] as const;
 export type SearchType = (typeof SEARCH_TYPES)[number];
 
 export const TYPE_LABEL: Record<SearchType, string> = {
   quran: "আল-কুরআন",
-  hadith: "হাদীস",
+  kitab: "হাদীসের কিতাব",
+  hadith: "বিষয়ভিত্তিক হাদীস",
   qa: "প্রশ্নোত্তর",
   articles: "প্রবন্ধ",
   lectures: "অডিও-ভিডিও",
@@ -29,6 +31,12 @@ export interface Hit {
 export interface Group { type: SearchType; label: string; count: number; hits: Hit[] }
 export interface Shortcut { title: string; href: string; hint: string }
 export interface SearchResult { q: string; shortcuts: Shortcut[]; groups: Group[]; total: number }
+
+import { SALAT_GUIDE } from "@/data/salat-guide";
+import { SUNNAH_GUIDE } from "@/data/sunnah-guide";
+import { HAJJ_GUIDE } from "@/data/hajj-guide";
+import { ISLAMIC_NAMES } from "@/data/islamic-names";
+const GUIDES = [SALAT_GUIDE, SUNNAH_GUIDE, HAJJ_GUIDE];
 
 const BN_DIGITS = (s: string) => s.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6));
 const clean = (s: string) => s.replace(/[%,()*\\]/g, " ").replace(/\s+/g, " ").trim();
@@ -60,6 +68,16 @@ const PAGE_SHORTCUTS: { keys: string[]; title: string; href: string; hint: strin
   { keys: ["প্রশ্ন করুন", "প্রশ্ন করব", "জানতে চাই", "মাসআলা জানতে"], title: "প্রশ্ন করুন", href: "/ask", hint: "আলেমদের কাছে প্রশ্ন পাঠান" },
   { keys: ["বয়ান", "ভিডিও", "ওয়াজ", "লেকচার"], title: "অডিও-ভিডিও", href: "/lectures", hint: "বয়ান, দরস, হামদ-নাত" },
   { keys: ["বই", "লাইব্রেরি", "পিডিএফ", "pdf"], title: "লাইব্রেরি", href: "/library", hint: "ইসলামী বই" },
+  { keys: ["নামাজ শিক্ষা", "নামায শিক্ষা", "নামাজের নিয়ম", "ওযু", "অজু", "গোসল", "তায়াম্মুম", "salat"], title: "নামাজ শিক্ষা", href: "/salat", hint: "ওযু থেকে সালাম, ধাপে ধাপে" },
+  { keys: ["সুন্নাহ", "সুন্নাত", "সুন্নত", "sunnah"], title: "দৈনন্দিন সুন্নাহ", href: "/sunnah", hint: "জীবনের প্রতিটি কাজের সুন্নাত" },
+  { keys: ["হজ্জ", "হজ", "উমরা", "উমরাহ", "ইহরাম", "তাওয়াফ", "hajj", "umrah"], title: "হজ্জ ও উমরা গাইড", href: "/hajj", hint: "ধাপে ধাপে হজ্জ ও উমরা" },
+  { keys: ["মিরাস", "মিরাছ", "উত্তরাধিকার", "ফারায়েজ", "সম্পত্তি বণ্টন"], title: "মিরাছ ক্যালকুলেটর", href: "/mirath", hint: "উত্তরাধিকার বণ্টন" },
+  { keys: ["ফিতরা", "ফিতর", "সদকাতুল ফিতর"], title: "ফিতরা হিসাব", href: "/zakat?tab=fitra", hint: "সদকাতুল ফিতরের হিসাব" },
+  { keys: ["তাসবীহ", "তাসবিহ", "তসবি", "জপ"], title: "ডিজিটাল তাসবীহ", href: "/tasbih", hint: "যিকির গণনা" },
+  { keys: ["কিবলা", "কেবলা", "qibla"], title: "কিবলা নির্ণয়", href: "/qibla", hint: "কাবার দিক" },
+  { keys: ["নাম", "ইসলামিক নাম", "ছেলের নাম", "মেয়ের নাম", "শিশুর নাম"], title: "ইসলামিক নাম", href: "/names", hint: "অর্থসহ ছেলে ও মেয়েদের নাম" },
+  { keys: ["কুইজ", "quiz", "প্রতিযোগিতা"], title: "ইসলামী কুইজ", href: "/quiz", hint: "খেলতে খেলতে শিখুন" },
+  { keys: ["তিলাওয়াত", "তেলাওয়াত", "কারী", "ক্বারী"], title: "কুরআন তিলাওয়াত শুনুন", href: "/lectures", hint: "বিখ্যাত কারীদের কণ্ঠে" },
   { keys: ["আয়াতুল কুরসী", "আয়াতুল কুরসি", "আয়াতুল কুরসি"], title: "আয়াতুল কুরসী (২:২৫৫)", href: "/quran/2#a-255", hint: "সূরা আল-বাকারা, আয়াত ২৫৫" },
 ];
 
@@ -94,7 +112,24 @@ async function shortcuts(q: string): Promise<Shortcut[]> {
       if (!out.some((o) => o.href === p.href)) out.push({ title: p.title, href: p.href, hint: p.hint });
     }
   }
-  return out.slice(0, 5);
+  // Learning-guide chapters and sections (নামাজ শিক্ষা, সুন্নাহ, হজ্জ).
+  if (lq.length >= 2) {
+    for (const g of GUIDES) {
+      for (const c of g.chapters) {
+        const inTitle = c.title.normalize("NFC").toLowerCase().includes(lq);
+        const sec = inTitle ? undefined : c.sections.find((x) => x.title.normalize("NFC").toLowerCase().includes(lq));
+        if (inTitle || sec) {
+          const href = `${g.base}/${c.slug}${sec ? `#${sec.id}` : ""}`;
+          if (!out.some((o) => o.href === href)) out.push({ title: sec ? `${c.title}: ${sec.title}` : c.title, href, hint: g.title });
+        }
+        if (out.length >= 7) break;
+      }
+    }
+    // An Islamic name typed in full.
+    const name = ISLAMIC_NAMES.find((x) => x.bn.normalize("NFC") === q.normalize("NFC").trim());
+    if (name) out.push({ title: `${name.bn} (${name.ar})`, href: `/names?tab=${name.gender}&q=${encodeURIComponent(name.bn)}`, hint: `নামের অর্থ: ${name.meaning}` });
+  }
+  return out.slice(0, 7);
 }
 
 const orIlike = (cols: string[], q: string) => bnSearchVariants(q).flatMap((v) => cols.map((c) => `${c}.ilike.%${v}%`)).join(",");
@@ -111,6 +146,10 @@ async function searchType(type: SearchType, q: string, limit: number, offset: nu
         getSurahs(),
       ]);
       return { ...empty, count: count ?? 0, hits: (data ?? []).map((a) => ({ title: `সূরা ${surahs.find((s) => s.number === a.surah)?.name_bn ?? ""} · ${toBnDigits(a.surah)}:${toBnDigits(a.ayah)}`, href: `/quran/${a.surah}#a-${a.ayah}`, snippet: snippet(a.text_bn, q) })) };
+    }
+    case "kitab": {
+      const { rows, total } = await searchBookHadiths(q, { size: limit, page: Math.floor(offset / limit) + 1 });
+      return { ...empty, count: total, hits: rows.map((h) => ({ title: `${HADITH_BOOKS.find((b) => b.slug === h.book)?.name_bn ?? h.book}, হাদীস ${toBnDigits(h.num)}`, href: `/hadith/books/${h.book}/${h.num}`, snippet: h.snippet.replace(/<\/?mark>/g, ""), meta: h.grades[0]?.grade })) };
     }
     case "hadith": {
       const { data, count } = await db.from("hadiths").select("id, title_bn, hadeeth_bn, grade_bn, attribution_bn", { count: "exact" }).ilike("search_bn", `%${q.normalize("NFC")}%`).order("id").range(...range);
