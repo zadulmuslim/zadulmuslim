@@ -34,8 +34,13 @@ export const getHadithCategories = cache(async (): Promise<HadithCategory[]> => 
   const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("hadith_categories").select("id, title_bn, parent_id, hadeeths_count").order("id").limit(1000);
-  return (data ?? []) as HadithCategory[];
+  return ((data ?? []) as HadithCategory[]).map((c) => ({ ...c, title_bn: TITLE_FIX[c.title_bn] ?? c.title_bn }));
 });
+
+/** A few categories arrive from the source without a Bengali title. */
+const TITLE_FIX: Record<string, string> = {
+  "People of the Sunnah and the Community": "আহলুস সুন্নাহ ওয়াল জামাআহ",
+};
 
 /** All category ids under (and including) a category. */
 export function descendants(all: HadithCategory[], id: number): number[] {
