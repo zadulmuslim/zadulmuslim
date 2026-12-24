@@ -5,8 +5,8 @@ import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
-const KINDS = ["quran", "hadith", "name"] as const;
-const REF = { quran: /^\d{1,3}:\d{1,3}$/, hadith: /^[a-z]{2,12}:\d{1,5}(\.\d{1,2})?$/, name: /^(boy|girl):[\u0980-\u09FF ]{1,30}$/ } as const;
+const KINDS = ["quran", "hadith", "name", "guide"] as const;
+const REF = { quran: /^\d{1,3}:\d{1,3}$/, hadith: /^[a-z]{2,12}:\d{1,5}(\.\d{1,2})?$/, name: /^(boy|girl):[\u0980-\u09FF ]{1,30}$/, guide: /^[a-z]{2,12}:[a-z0-9-]{2,30}$/ } as const;
 const MAX = 2000;
 
 /** GET /api/bookmarks?kind=quran – the signed-in reader's bookmarks, newest first. */

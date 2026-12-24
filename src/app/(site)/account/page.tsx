@@ -103,6 +103,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             ))}
           </ul>
 
+          <div id="activity" className="scroll-mt-24" />
           <ActivityTabs
             questions={qs.map((q) => ({ id: q.id, title: q.title, status: q.status, slug: q.slug, isPublic: q.is_public, createdAt: q.created_at, publishedAt: q.published_at, comments: qComments[q.id] ?? 0 }))}
             comments={activity.comments}
@@ -175,6 +176,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <h2 className="mb-2 font-bold">দ্রুত যান</h2>
             <div className="grid grid-cols-2 gap-2 text-sm">
               {[
+                { href: "/account/bookmarks", label: "আমার সংগ্রহ", icon: BookmarkCheck },
                 { href: "/ask", label: "প্রশ্ন করুন", icon: MessageCircleQuestion },
                 { href: "/quran", label: "আল-কুরআন", icon: BookOpen },
                 { href: "/prayer-times", label: "নামাজের সময়", icon: Compass },
