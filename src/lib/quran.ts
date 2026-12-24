@@ -1,3 +1,4 @@
+import { longCache, WEEK } from "@/lib/cached";
 import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
@@ -21,12 +22,13 @@ export interface Ayah {
   has_notes: boolean;
 }
 
-export const getSurahs = cache(async (): Promise<Surah[]> => {
+const loadSurahs = longCache(async (): Promise<Surah[]> => {
   const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("quran_surahs").select("number, name_ar, name_bn, name_translit, meaning_bn, revelation, ayah_count").order("number");
   return (data ?? []) as Surah[];
-});
+}, "quran-surahs", WEEK);
+export const getSurahs = cache(() => loadSurahs());
 
 export async function getSurahWithAyahs(n: number): Promise<{ surah: Surah; ayahs: Ayah[] } | null> {
   const db = (await getDb());
@@ -47,12 +49,13 @@ export async function getFootnotes(surah: number, ayah: number): Promise<string 
   return data?.footnotes_bn ?? null;
 }
 
-export const getSources = cache(async () => {
+const loadSources = longCache(async () => {
   const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("content_sources").select("key, title_bn, attribution, url, license, version").order("key");
   return data ?? [];
-});
+}, "content-sources", WEEK);
+export const getSources = cache(() => loadSources());
 
 /** Arabic-Indic numerals for ayah markers. */
 export const arabicNum = (n: number) => n.toLocaleString("ar-EG", { useGrouping: false });

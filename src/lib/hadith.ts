@@ -1,3 +1,4 @@
+import { longCache, WEEK } from "@/lib/cached";
 import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
@@ -30,12 +31,13 @@ export const DUA_SECTIONS: { id: number; title: string }[] = [
   { id: 312, title: "দোয়া কবুলের কারণ" },
 ];
 
-export const getHadithCategories = cache(async (): Promise<HadithCategory[]> => {
+const loadHadithCategories = longCache(async (): Promise<HadithCategory[]> => {
   const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("hadith_categories").select("id, title_bn, parent_id, hadeeths_count").order("id").limit(1000);
   return ((data ?? []) as HadithCategory[]).map((c) => ({ ...c, title_bn: TITLE_FIX[c.title_bn] ?? c.title_bn }));
-});
+}, "hadith-categories", WEEK);
+export const getHadithCategories = cache(() => loadHadithCategories());
 
 /** A few categories arrive from the source without a Bengali title. */
 const TITLE_FIX: Record<string, string> = {

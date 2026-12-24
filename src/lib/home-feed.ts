@@ -1,3 +1,4 @@
+import { HOUR, longCache } from "@/lib/cached";
 import "server-only";
 import { getDb } from "@/lib/db";
 import { toBnDigits } from "@/lib/utils";
@@ -127,7 +128,7 @@ export interface DailyAmal {
 }
 
 /** "আজকের আমল": one ayah, hadith, du'a, masala and article per day, the same for everyone. */
-export async function getDailyAmal(date = new Date()): Promise<DailyAmal> {
+async function dailyAmalFor(date: Date): Promise<DailyAmal> {
   const day = Math.floor((date.getTime() + 6 * 3_600_000) / 86_400_000); // changes at midnight in Dhaka
   const db = await getDb();
   const one = async <T,>(sql: string, ...args: unknown[]) => (await db.d1.prepare(sql).bind(...args).first<T>()) ?? null;
@@ -159,14 +160,14 @@ export async function getDailyAmal(date = new Date()): Promise<DailyAmal> {
   };
 }
 
-/** Live counts for the home page figures. */
-export async function getSiteStats() {
+/** Counts for the home page figures (refreshed hourly from the cache). */
+async function siteStats() {
   const db = await getDb();
   const { countBookHadiths, HADITH_BOOKS } = await import("@/lib/hadith-books");
   const one = async (sql: string) => (await db.d1.prepare(sql).first<{ n: number }>())?.n ?? 0;
   const [ayahs, surahs, topical, books, questions, articles, lectures] = await Promise.all([
-    one("SELECT count(*) AS n FROM quran_ayahs"),
-    one("SELECT count(*) AS n FROM quran_surahs"),
+    Promise.resolve(6236),
+    Promise.resolve(114),
     one("SELECT count(*) AS n FROM hadiths"),
     countBookHadiths(),
     one("SELECT count(*) AS n FROM questions WHERE status = 'answered' AND is_public = 1"),
@@ -175,3 +176,10 @@ export async function getSiteStats() {
   ]);
   return { ayahs, surahs, hadiths: books + topical, hadithBooks: HADITH_BOOKS.length, questions, articles, lectures };
 }
+
+const cachedAmal = longCache(async (day: number) => dailyAmalFor(new Date(day * 86_400_000 - 6 * 3_600_000 + 3_600_000)), "daily-amal", 6 * HOUR);
+/** "আজকের আমল" for a date: worked out once per day and kept in the cache. */
+export function getDailyAmal(date = new Date()): Promise<DailyAmal> {
+  return cachedAmal(Math.floor((date.getTime() + 6 * 3_600_000) / 86_400_000));
+}
+export const getSiteStats = longCache(siteStats, "site-stats", HOUR);
