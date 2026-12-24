@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 /** Full-screen mobile drawer: account, quick tiles, grouped sections, CTA. */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
-  const [section, setSection] = useState<number | null>(null);
+  const [section, setSection] = useState<number | null>(0);
   const pathname = usePathname();
   const viewer = useViewer();
 
@@ -101,7 +101,7 @@ export function MobileNav() {
 
           {/* Quick tiles */}
           <div className="grid grid-cols-4 gap-2 border-b px-4 py-4">
-            {quickLinks.filter((q) => !["/", "/quran", "/hadith", "/articles", "/qa"].includes(q.href)).slice(0, 8).map((q) => (
+            {quickLinks.map((q) => (
               <QuickTile key={q.label} href={q.href} label={q.label} active={pathname === q.href} />
             ))}
           </div>
@@ -123,12 +123,12 @@ export function MobileNav() {
                   <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", section === i && "rotate-180")} />
                 </button>
                 {section === i && (
-                  <ul className="bg-secondary/40 px-4 pb-3 pt-1">
+                  <ul className="grid grid-cols-2 gap-2 bg-secondary/40 px-4 pb-4 pt-1">
                     {g.columns.flatMap((c) => c.links).map((l) => (
                       <li key={l.label}>
-                        <Link href={l.href} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-secondary">
-                          <SectionIcon href={l.href} className="size-6" />
-                          {l.label}
+                        <Link href={l.href} aria-current={pathname === l.href ? "page" : undefined} className={cn("flex h-full items-center gap-2 rounded-xl border bg-card px-2.5 py-2.5 text-[14px] font-medium leading-tight", pathname === l.href && "border-primary text-primary")}>
+                          <SectionIcon href={l.href} className="size-7" />
+                          <span className="min-w-0">{l.label}</span>
                         </Link>
                       </li>
                     ))}

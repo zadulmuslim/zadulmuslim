@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronRight, LayoutGrid, PenLine } from "lucide-react";
+import { ChevronDown, LayoutGrid, PenLine } from "lucide-react";
 import { navGroups } from "@/config/site";
 import { SectionIcon } from "./nav-icons";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,7 @@ export function MegaMenu() {
             {navGroups.map((g) => {
               const links = g.columns.flatMap((c) => c.links);
               const tools = links.filter((l) => l.description);
-              const topics = links.filter((l) => !l.description && l.href !== g.href);
+              const topics = links.filter((l) => !l.description);
               return (
                 <section key={g.label} aria-labelledby={`mg-${g.href}`} className="flex flex-col px-5 py-6 first:pl-0 last:pr-0">
                   <h2 id={`mg-${g.href}`} className="text-base font-semibold">{g.label}</h2>
@@ -87,9 +87,6 @@ export function MegaMenu() {
                     </ul>
                   )}
 
-                  <Link href={g.href} className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-primary hover:underline">
-                    সব দেখুন <ChevronRight className="size-4" aria-hidden />
-                  </Link>
                 </section>
               );
             })}
