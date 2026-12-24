@@ -14,6 +14,8 @@ import type { D1Database, D1PreparedStatement } from "./types-d1";
 import { SCHEMA, type TableName, type RowOf } from "./schema";
 
 export interface DbError { message: string; code?: string; details?: string }
+const DB_DOWN = /exceeded|7500|overloaded|Network connection lost|reset because its code was updated/i;
+
 export interface DbResult<T> { data: T; error: DbError | null; count: number | null }
 
 type Op = "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "like" | "ilike" | "in" | "is" | "not_is" | "raw";
@@ -375,7 +377,11 @@ export class QueryBuilder<T = Record<string, unknown>, Res = T[] | null> impleme
       }
       return { data: rows, error: null, count };
     } catch (e) {
-      console.error(`[db] ${this.mode} ${this.table}:`, e instanceof Error ? e.message : e);
+      const msg = e instanceof Error ? e.message : String(e);
+      console.error(`[db] ${this.mode} ${this.table}:`, msg);
+      // When the database itself is unavailable (daily limit, outage) a read must
+      // fail loudly: returning "no rows" would turn every page into a false 404.
+      if (this.mode === "select" && DB_DOWN.test(msg)) throw new Error("ডাটাবেস সাময়িকভাবে বন্ধ: " + msg);
       return { data: null, error: mapError(e), count: null };
     }
   }
