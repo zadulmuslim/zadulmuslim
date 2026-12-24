@@ -61,7 +61,7 @@
     "R2_BUCKET_NAME": "zadulmuslim-media",
     "R2_PRIVATE_BUCKET_NAME": "zadulmuslim-private",
     "R2_PUBLIC_URL": "https://media.zadulmuslim.org",
-    "EMAIL_FROM": "যাদুল মুসলিম <no-reply@zadulmuslim.org>",
+    "EMAIL_FROM": "Zadulmuslim <no-reply@zadulmuslim.org>",
     "GOOGLE_AUTH_ENABLED": "true",
     "GOOGLE_CLIENT_ID": "624640286850-3g8so2v9vcqv0d5o8kml50uahd5eefgn.apps.googleusercontent.com"
   },
@@ -119,7 +119,7 @@
         "R2_BUCKET_NAME": "zadulmuslim-media",
         "R2_PRIVATE_BUCKET_NAME": "zadulmuslim-private",
         "R2_PUBLIC_URL": "https://media.zadulmuslim.org",
-        "EMAIL_FROM": "যাদুল মুসলিম <no-reply@zadulmuslim.org>",
+        "EMAIL_FROM": "Zadulmuslim <no-reply@zadulmuslim.org>",
         "GOOGLE_AUTH_ENABLED": "true",
         "GOOGLE_CLIENT_ID": "624640286850-3g8so2v9vcqv0d5o8kml50uahd5eefgn.apps.googleusercontent.com"
       }

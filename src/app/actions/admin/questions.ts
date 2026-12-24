@@ -43,14 +43,21 @@ async function notifyAsker(id: string): Promise<string | null> {
 
   const url = q.is_public && q.slug ? `${siteConfig.url}/qa/${encodeURIComponent(q.slug)}` : null;
   const paragraphs = [
-    `আপনার প্রশ্ন <strong>“${escapeHtml(q.title)}”</strong>-এর উত্তর দেওয়া হয়েছে। জাযাকাল্লাহু খাইরান।`,
-    ...(url ? [] : [escapeHtml(q.answer ?? "").replace(/\n/g, "<br>")]),
+    `${q.asker_name ? `Dear ${escapeHtml(q.asker_name)}, y` : "Y"}our question has been answered by our scholars. JazakAllahu khairan for asking.`,
+    ...(url ? [] : [`<span style="display:block;padding:10px 12px;border-left:3px solid #0b5f8a;background:#f7f9fb;border-radius:4px;">${escapeHtml(q.answer ?? "").replace(/\n/g, "<br>")}</span>`]),
   ];
   const res = await sendEmail({
     to: q.asker_email,
-    subject: `আপনার প্রশ্নের উত্তর দেওয়া হয়েছে – ${siteConfig.nameBn}`,
-    html: brandedEmail({ heading: "আপনার প্রশ্নের উত্তর", paragraphs, button: url ? { label: "উত্তর পড়ুন", url } : undefined }),
-    text: `আপনার প্রশ্ন "${q.title}"-এর উত্তর দেওয়া হয়েছে।\n${url ?? q.answer ?? ""}`,
+    subject: `Your question has been answered – ${siteConfig.name}`,
+    html: brandedEmail({
+      heading: "Your question has been answered",
+      preheader: q.title,
+      paragraphs,
+      rows: [["Question", escapeHtml(q.title)]],
+      button: url ? { label: "Read the answer", url } : undefined,
+      note: url ? undefined : "This answer was shared only with you, as you asked.",
+    }),
+    text: `Your question "${q.title}" has been answered.\n${url ?? q.answer ?? ""}`,
   });
   if (!res.sent) return "প্রশ্নকারীকে ইমেইল পাঠানো যায়নি।";
   await admin.from("questions").update({ notified_at: new Date().toISOString() }).eq("id", id);

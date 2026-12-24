@@ -38,12 +38,14 @@ export async function GET(request: NextRequest) {
       if (old?.email) {
         await sendEmail({
           to: old.email,
-          subject: "আপনার ইমেইল ঠিকানা পরিবর্তন হয়েছে – যাদুল মুসলিম",
+          subject: "Your email address was changed – Zadulmuslim",
           html: brandedEmail({
-            heading: "ইমেইল ঠিকানা পরিবর্তন হয়েছে",
-            paragraphs: ["আপনার যাদুল মুসলিম অ্যাকাউন্টের ইমেইল ঠিকানা পরিবর্তন করা হয়েছে। এটি আপনি না করে থাকলে অবিলম্বে আমাদের সঙ্গে যোগাযোগ করুন।"],
+            heading: "Your email address was changed",
+            preheader: "A security notice about your account.",
+            paragraphs: [`The email address on your Zadulmuslim account was changed to <strong>${result.newEmail.replace(/[<>&"]/g, "")}</strong>. This address will no longer receive account emails.`],
+            note: "If you did not make this change, contact us right away by replying to this email.",
           }),
-          text: "আপনার যাদুল মুসলিম অ্যাকাউন্টের ইমেইল ঠিকানা পরিবর্তন হয়েছে। আপনি না করে থাকলে আমাদের জানান।",
+          text: `The email address on your Zadulmuslim account was changed to ${result.newEmail}. If you did not make this change, reply to this email right away.`,
         });
       }
       return go("/account?email=updated");
