@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookmarkCheck, SlidersHorizontal, ChevronDown, GraduationCap, Heart, LayoutDashboard, LogOut, MessageCircleQuestion, PenLine, Settings, Trophy, Type, UserRoundPen } from "lucide-react";
 import { openReadingSettings } from "@/components/reading/reading-prefs";
-import { signOut } from "@/app/actions/auth";
+import { ConfirmSignOut } from "@/components/account/confirm-sign-out";
 import { roleAtLeast, ROLE_LABEL_BN } from "@/lib/storage/categories";
 import { Avatar, useViewer } from "./viewer";
 
@@ -111,11 +111,11 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
             )}
           </div>
           <div className="border-t p-1.5 text-sm">
-            <form action={signOut}>
+            <ConfirmSignOut>
               <button role="menuitem" type="submit" className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[#a1352b] hover:bg-[#fdf1ef]">
                 <LogOut className="size-4" /> লগআউট
               </button>
-            </form>
+            </ConfirmSignOut>
           </div>
         </div>
       )}

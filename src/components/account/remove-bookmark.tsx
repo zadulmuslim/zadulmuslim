@@ -2,11 +2,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { X } from "lucide-react";
+import { useDialog } from "@/components/ui/dialogs";
 
 /** Removes one saved item from the account, then refreshes the list. */
 export function RemoveBookmark({ kind, refKey, label }: { kind: string; refKey: string; label: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const dialog = useDialog();
   return (
     <button
       type="button"
@@ -14,6 +16,7 @@ export function RemoveBookmark({ kind, refKey, label }: { kind: string; refKey: 
       aria-label={`${label} সরান`}
       title="সরান"
       onClick={async () => {
+        if (!(await dialog.confirm({ title: "সংগ্রহ থেকে সরাবেন?", message: `“${label}” আপনার সংগ্রহ থেকে সরে যাবে।`, tone: "danger", confirmText: "সরিয়ে দিন", cancelText: "রেখে দিন" }))) return;
         setBusy(true);
         await fetch("/api/bookmarks", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ kind, add: [], remove: [refKey] }) }).catch(() => {});
         router.refresh();

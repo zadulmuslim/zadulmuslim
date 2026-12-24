@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BookMarked, ExternalLink, FileText, FilePlus2, HelpCircle, KeyRound, LogOut, Mail, MessageCircleQuestion, MessagesSquare, PlayCircle, UserRound } from "lucide-react";
 import { developer, siteConfig } from "@/config/site";
-import { signOut } from "@/app/actions/auth";
+import { ConfirmSignOut } from "@/components/account/confirm-sign-out";
 import { HijriDate } from "@/components/layout/hijri-date";
 import { toBnDigits } from "@/lib/utils";
 
@@ -91,9 +91,9 @@ export function AdminFooter({ viewer, pendingQuestions, reportedComments, newMes
             <li><Link href="/account/password" className={link}><KeyRound className="size-4" aria-hidden />পাসওয়ার্ড পরিবর্তন</Link></li>
             <li><a href={`mailto:${siteConfig.contact.email}`} className={link}><Mail className="size-4" aria-hidden />সহায়তা: ইমেইল করুন</a></li>
             <li>
-              <form action={signOut}>
+              <ConfirmSignOut>
                 <button type="submit" className={`${link} w-full text-left hover:text-destructive`}><LogOut className="size-4" aria-hidden />লগআউট</button>
-              </form>
+              </ConfirmSignOut>
             </li>
           </ul>
         </div>

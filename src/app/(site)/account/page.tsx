@@ -6,7 +6,7 @@ import { getDb } from "@/lib/db";
 import { getSurahs } from "@/lib/quran";
 import { HADITH_BOOKS } from "@/lib/hadith-books";
 import { roleAtLeast, ROLE_LABEL_BN as ROLE_LABEL } from "@/lib/storage/categories";
-import { signOut } from "@/app/actions/auth";
+import { ConfirmSignOut } from "@/components/account/confirm-sign-out";
 import { commentCountsFor, getMyActivity } from "@/lib/account";
 import { ProfileCard } from "@/components/account/profile-card";
 import { ActivityTabs } from "@/components/account/activity-tabs";
@@ -150,9 +150,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             {isStaff && <p className="mb-2 flex items-center gap-1.5 text-xs text-primary"><ShieldCheck className="size-3.5" />স্টাফ অ্যাকাউন্ট: লগইনে ইমেইল কোড যাচাই চালু আছে</p>}
             <div className="mt-2 space-y-1">
               <Link href="/account/password" className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-muted"><KeyRound className="size-4 text-primary" />পাসওয়ার্ড পরিবর্তন করুন</Link>
-              <form action={signOut}>
+              <ConfirmSignOut>
                 <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-destructive hover:bg-destructive/5"><LogOut className="size-4" />লগআউট</button>
-              </form>
+              </ConfirmSignOut>
             </div>
           </div>
 

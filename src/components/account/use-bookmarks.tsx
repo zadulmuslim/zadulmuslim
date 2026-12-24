@@ -5,6 +5,14 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { BookmarkCheck, X } from "lucide-react";
 import { useViewer } from "@/components/layout/viewer";
+import { useDialog } from "@/components/ui/dialogs";
+
+const UNDO: Record<Kind, { title: string; message: string; confirmText: string }> = {
+  quran: { title: "বুকমার্ক সরাবেন?", message: "আয়াতটি আপনার সংগ্রহ থেকে সরে যাবে।", confirmText: "সরিয়ে দিন" },
+  hadith: { title: "বুকমার্ক সরাবেন?", message: "হাদীসটি আপনার সংগ্রহ থেকে সরে যাবে।", confirmText: "সরিয়ে দিন" },
+  name: { title: "প্রিয় তালিকা থেকে সরাবেন?", message: "নামটি আপনার প্রিয় তালিকা থেকে সরে যাবে।", confirmText: "সরিয়ে দিন" },
+  guide: { title: "শেষ করা চিহ্ন সরাবেন?", message: "এই অধ্যায়টি আবার অসম্পূর্ণ দেখাবে।", confirmText: "চিহ্ন সরান" },
+};
 
 export type Kind = "quran" | "hadith" | "name" | "guide";
 /** Bookmarks made on this browser before the account system; moved into the account at sign-in. */
@@ -23,6 +31,7 @@ export function useBookmarks(kind: Kind) {
   const viewer = useViewer();
   const [refs, setRefs] = useState<string[]>([]);
   const [needLogin, setNeedLogin] = useState(false);
+  const dialog = useDialog();
 
   useEffect(() => {
     if (viewer.status !== "signed-in") return;
@@ -43,12 +52,13 @@ export function useBookmarks(kind: Kind) {
     return () => { cancelled = true; };
   }, [viewer.status, kind]);
 
-  const toggle = useCallback((ref: string) => {
+  const toggle = useCallback(async (ref: string) => {
     if (viewer.status !== "signed-in") { setNeedLogin(true); return; }
     const on = !refs.includes(ref);
+    if (!on && !(await dialog.confirm({ ...UNDO[kind], tone: "danger", cancelText: "রেখে দিন" }))) return;
     setRefs((r) => (on ? [ref, ...r] : r.filter((x) => x !== ref)));
     send(kind, on ? [ref] : [], on ? [] : [ref]).catch(() => setRefs((r) => (on ? r.filter((x) => x !== ref) : [ref, ...r])));
-  }, [viewer.status, refs, kind]);
+  }, [viewer.status, refs, kind, dialog]);
 
   return { refs, toggle, needLogin, closeLogin: () => setNeedLogin(false), signedIn: viewer.status === "signed-in" };
 }

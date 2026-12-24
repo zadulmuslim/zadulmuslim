@@ -1,4 +1,5 @@
 "use client";
+import { useDialog } from "@/components/ui/dialogs";
 import { useMemo, useState } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { calculate, fracText, fracValue, HEIRS, type HeirKey } from "@/lib/mirath";
@@ -9,6 +10,7 @@ const num = (s: string) => Number(s.replace(/[০-৯]/g, (d) => String("০১�
 
 /** Hanafi inheritance calculator: estate after debts, funeral and bequest, then each heir's share. */
 export function MirathCalculator() {
+  const dialog = useDialog();
   const [gender, setGender] = useState<"male" | "female">("male");
   const [counts, setCounts] = useState<Partial<Record<HeirKey, number>>>({});
   const [estate, setEstate] = useState(""), [debt, setDebt] = useState(""), [funeral, setFuneral] = useState(""), [will, setWill] = useState("");
@@ -59,7 +61,7 @@ export function MirathCalculator() {
         <section className="surface p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-[#0d3550]">৩. জীবিত ওয়ারিস</h2>
-            <button type="button" onClick={() => setCounts({})} className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><RotateCcw className="size-4" />মুছুন</button>
+            <button type="button" onClick={async () => { if (await dialog.confirm({ title: "সব মুছে ফেলবেন?", message: "বাছাই করা সব ওয়ারিশ মুছে যাবে।", tone: "danger", confirmText: "মুছে ফেলুন", cancelText: "না" })) setCounts({}); }} className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><RotateCcw className="size-4" />মুছুন</button>
           </div>
           {groups.map((g) => (
             <div key={g} className="mt-4">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, MessageCircleQuestion, UserPlus, UserRound, X } from "lucide-react";
 import { navGroups, quickLinks } from "@/config/site";
-import { signOut } from "@/app/actions/auth";
+import { ConfirmSignOut } from "@/components/account/confirm-sign-out";
 import { roleAtLeast, ROLE_LABEL_BN } from "@/lib/storage/categories";
 import { Avatar, useViewer } from "./viewer";
 import { Logo } from "./logo";
@@ -85,9 +85,9 @@ export function MobileNav() {
                   {roleAtLeast(viewer.role, "editor") ? (
                     <Link href="/admin" className="flex items-center justify-center gap-1.5 rounded-lg border bg-card py-2 font-medium"><LayoutDashboard className="size-4 text-primary" />অ্যাডমিন</Link>
                   ) : (
-                    <form action={signOut}>
+                    <ConfirmSignOut>
                       <button type="submit" className="flex w-full items-center justify-center gap-1.5 rounded-lg border bg-card py-2 font-medium text-destructive"><LogOut className="size-4" />লগআউট</button>
-                    </form>
+                    </ConfirmSignOut>
                   )}
                 </div>
               </div>

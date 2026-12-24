@@ -8,6 +8,7 @@ import { ArrowRight, BookOpen, Clock, CornerDownLeft, FileText, Library, Loader2
 import { addRecent, clearRecent, getRecent, useLiveSearch } from "@/components/search/use-live-search";
 import { Highlight } from "@/components/search/highlight";
 import { cn, toBnDigits } from "@/lib/utils";
+import { useDialog } from "@/components/ui/dialogs";
 
 const ICON: Record<string, React.ElementType> = { quran: BookOpen, hadith: ScrollText, qa: MessageCircleQuestion, articles: FileText, lectures: PlayCircle, books: Library };
 const SUGGESTIONS = ["আয়াতুল কুরসী", "নামাজের সময়", "যাকাত", "সূরা ইয়াসীন", "সকাল-সন্ধ্যার যিকির", "নিয়ত", "ওযু", "রোযা"];
@@ -71,6 +72,7 @@ function SearchPalette({ onClose, voice = false }: { onClose: () => void; voice?
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const [recent, setRecent] = useState<string[]>([]);
+  const dialog = useDialog();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const { data, loading, error } = useLiveSearch(q, { limit: 4 });
@@ -161,7 +163,7 @@ function SearchPalette({ onClose, voice = false }: { onClose: () => void; voice?
                 <div>
                   <div className="mb-1 flex items-center justify-between px-1 text-xs font-semibold text-muted-foreground">
                     <span>সাম্প্রতিক সার্চ</span>
-                    <button type="button" onClick={() => { clearRecent(); setRecent([]); }} className="hover:text-destructive">মুছে ফেলুন</button>
+                    <button type="button" onClick={async () => { if (await dialog.confirm({ title: "সাম্প্রতিক খোঁজ মুছবেন?", message: "আগের সব খোঁজের তালিকা মুছে যাবে।", tone: "danger", confirmText: "মুছে ফেলুন", cancelText: "না" })) { clearRecent(); setRecent([]); } }} className="hover:text-destructive">মুছে ফেলুন</button>
                   </div>
                   {recent.map((r) => {
                     idx++;
