@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { D1Database } from "@/lib/db/types-d1";
 import BOOKS from "@/data/hadith-books.json";
+import { longCache, WEEK } from "@/lib/cached";
 
 /** The six books, Muwatta Malik and Arba'in Nawawi (Bengali + Arabic) – stored in the HADITH_DB database. */
 export interface HadithBook { slug: string; name_bn: string; name_ar: string; title_bn: string; author_bn: string; about_bn: string; hadith_count: number; chapter_count: number }
@@ -25,19 +26,21 @@ function safeGrades(s: string) {
   try { return JSON.parse(s) as BookHadith["grades"]; } catch { return []; }
 }
 
-export const getChapters = cache(async (book: string): Promise<BookChapter[]> => {
+const chaptersOf = longCache(async (book: string): Promise<BookChapter[]> => {
   const db = await hdb();
   const { results } = await db.prepare("SELECT num, name_bn, name_en, first, last, count FROM hb_chapters WHERE book = ? ORDER BY num").bind(book).all<BookChapter>();
   return results ?? [];
-});
+}, "hb-chapters", WEEK);
+export const getChapters = cache((book: string) => chaptersOf(book));
 
+/** One page of a chapter. The total comes from hb_chapters (already loaded), not a count over the hadiths. */
 export async function chapterHadiths(book: string, chapter: number, page: number, size = 20) {
   const db = await hdb();
-  const [{ results }, total] = await Promise.all([
+  const [{ results }, chapters] = await Promise.all([
     db.prepare("SELECT id, book, num, ar_num, chapter, text_bn, text_ar, grades FROM hb_hadiths WHERE book = ? AND chapter = ? ORDER BY num LIMIT ? OFFSET ?").bind(book, chapter, size, (page - 1) * size).all<Row>(),
-    db.prepare("SELECT count(*) AS n FROM hb_hadiths WHERE book = ? AND chapter = ?").bind(book, chapter).first<{ n: number }>(),
+    getChapters(book),
   ]);
-  return { rows: (results ?? []).map(parse), total: total?.n ?? 0 };
+  return { rows: (results ?? []).map(parse), total: chapters.find((c) => c.num === chapter)?.count ?? (results?.length ?? 0) };
 }
 
 export async function getBookHadith(book: string, num: number) {
@@ -103,15 +106,7 @@ export function toCard(h: BookHadith, book: HadithBook, chapterName?: string) {
   return { book: book.slug, bookName: book.name_bn, num: h.num, numLabel: fmtNum(h.num), intlLabel: h.ar_num != null && Math.floor(h.ar_num) !== h.num ? fmtNum(Math.floor(h.ar_num)) : undefined, chapterName, text_bn: h.text_bn, text_ar: h.text_ar, grades, href: `/hadith/books/${book.slug}/${h.num}` };
 }
 
-/** Hadiths in the books database (0 if it is not reachable). */
+/** Hadiths in the books database: the fixed per-book totals, so no table scan on every page view. */
 export async function countBookHadiths(): Promise<number> {
-  try {
-    const db = await hdb();
-    const n = (await db.prepare("SELECT count(*) AS n FROM hb_hadiths").first<{ n: number }>())?.n ?? 0;
-    // An empty result means the page was rendered before the data was reachable (e.g. at build time).
-    if (n > 0) return n;
-  } catch {}
-  {
-    return HADITH_BOOKS.reduce((s, b) => s + b.hadith_count, 0);
-  }
+  return HADITH_BOOKS.reduce((s, b) => s + b.hadith_count, 0);
 }

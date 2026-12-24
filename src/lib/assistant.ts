@@ -106,7 +106,8 @@ async function pageContext(path: string): Promise<Source | null> {
 /** Sources for a question: the current page, page shortcuts and search hits across the site. */
 export async function gather(model: Ai, question: string, history: ChatMsg[], path: string): Promise<Source[]> {
   const [keys, here] = await Promise.all([plan(model, question, history), pageContext(path)]);
-  const results = await Promise.all(keys.map((k) => search(k, { types: ["qa", "articles", "kitab", "hadith", "quran"], limit: 3 }).catch(() => null)));
+  // The first keyword searches everything; the rest skip the Quran (a text scan) to keep database reads low.
+  const results = await Promise.all(keys.slice(0, 3).map((k, i) => search(k, { types: i === 0 ? ["qa", "articles", "kitab", "hadith", "quran"] : ["qa", "articles", "kitab"], limit: 3 }).catch(() => null)));
   const seen = new Set<string>();
   const out: Source[] = [];
   if (here) { out.push(here); seen.add(here.href); }

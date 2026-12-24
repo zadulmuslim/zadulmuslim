@@ -1,3 +1,4 @@
+import { HOUR, longCache } from "@/lib/cached";
 import "server-only";
 import { getDb } from "@/lib/db";
 import { bnSearchVariants } from "@/lib/format";
@@ -174,7 +175,7 @@ async function searchType(type: SearchType, q: string, limit: number, offset: nu
   }
 }
 
-export async function search(rawQ: string, opts: { types?: SearchType[]; limit?: number; offset?: number } = {}): Promise<SearchResult> {
+async function searchUncached(rawQ: string, opts: { types?: SearchType[]; limit?: number; offset?: number } = {}): Promise<SearchResult> {
   const q = clean(rawQ).slice(0, 80);
   if (q.length < 2 && !/^\d{1,3}$/.test(BN_DIGITS(q))) return { q, shortcuts: [], groups: [], total: 0 };
   const types = opts.types?.length ? opts.types : [...SEARCH_TYPES];
@@ -184,3 +185,6 @@ export async function search(rawQ: string, opts: { types?: SearchType[]; limit?:
   ]);
   return { q, shortcuts: sc as Shortcut[], groups: groups as Group[], total: (groups as Group[]).reduce((s, g) => s + g.count, 0) };
 }
+
+/** Search results kept for an hour: the same words typed by many readers read the database once. */
+export const search = longCache(searchUncached, "site-search", HOUR);

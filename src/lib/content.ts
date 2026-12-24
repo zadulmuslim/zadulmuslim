@@ -1,3 +1,4 @@
+import { HOUR, longCache } from "@/lib/cached";
 import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
@@ -7,12 +8,13 @@ import { bnSearchVariants } from "@/lib/format";
 
 export const QA_COLUMNS = "id, slug, title, question, answer, published_at, answered_at, category_id, question_categories(name_bn, slug)" as const;
 
-export const getQuestionCategories = cache(async () => {
+const loadQuestionCategories = longCache(async () => {
   const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("question_categories").select("id, slug, name_bn, sort_order").order("sort_order");
   return data ?? [];
-});
+}, "question-categories", HOUR, ["categories"]);
+export const getQuestionCategories = cache(() => loadQuestionCategories());
 
 export const getArticleCategories = cache(async () => {
   const db = (await getDb());
