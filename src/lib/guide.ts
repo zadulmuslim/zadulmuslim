@@ -13,7 +13,8 @@ export type Block =
   | { t: "dua"; title?: string; ar: string; tr: string; bn: string; refs?: Ref[]; note?: string }
   | { t: "quran"; title?: string; at: [number, number, number?]; tr?: string }
   | { t: "table"; head: string[]; rows: string[][]; caption?: string }
-  | { t: "note"; text: string; tone?: "info" | "warn" };
+  | { t: "note"; text: string; tone?: "info" | "warn" }
+  | { t: "items"; items: { text: string; refs?: Ref[] }[] };
 
 export interface GuideSection { id: string; title: string; blocks: Block[] }
 export interface GuideChapter { slug: string; title: string; summary: string; icon: string; sections: GuideSection[] }

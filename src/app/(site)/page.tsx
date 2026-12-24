@@ -7,6 +7,7 @@ import { PrayerNow } from "@/components/home/prayer-now";
 import { DailyAmal } from "@/components/home/daily-amal";
 import { SearchTrigger } from "@/components/search/open-search";
 import { SectionIcon } from "@/components/layout/nav-icons";
+import { SectionGrid } from "@/components/home/section-grid";
 import { toBnDigits } from "@/lib/utils";
 import { upcomingEvents } from "@/lib/islamic-events";
 import { listLectures } from "@/lib/library";
@@ -40,8 +41,10 @@ const SECTIONS = [
   { label: "প্রবন্ধ", href: "/articles" },
   { label: "অডিও-ভিডিও", href: "/lectures" },
   { label: "সীরাত", href: "/seerah" },
+  { label: "সুন্নাহ", href: "/sunnah" },
   { label: "জীবনী", href: "/biography" },
   { label: "লাইব্রেরি", href: "/library" },
+  { label: "হজ্জ ও উমরা", href: "/hajj" },
   { label: "যাকাত হিসাব", href: "/zakat" },
   { label: "মিরাছ হিসাব", href: "/mirath" },
   { label: "তাসবীহ", href: "/tasbih" },
@@ -116,16 +119,7 @@ export default async function HomePage() {
       {/* Sections */}
       <section aria-labelledby="sections-title" className="mx-auto max-w-6xl px-3 pt-5 sm:px-4 sm:pt-7">
         <h2 id="sections-title" className="sr-only">বিভাগসমূহ</h2>
-        <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3 lg:gap-4">
-          {SECTIONS.map((s) => (
-            <li key={s.href}>
-              <Link href={s.href} className="group flex h-full flex-col items-center gap-2.5 rounded-2xl border border-[#e1ebf2] bg-white px-2 pb-3.5 pt-4 text-center transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
-                <SectionIcon href={s.href} className="size-12 transition-transform group-hover:scale-105 lg:size-14" />
-                <span className="text-[13.5px] font-semibold leading-tight text-[#0d3550] sm:text-[14.5px]">{s.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <SectionGrid sections={SECTIONS} />
       </section>
 
       <div className="edge-mobile mx-auto mt-3 grid max-w-6xl grid-cols-1 gap-3 sm:mt-5 sm:px-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
