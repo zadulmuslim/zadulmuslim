@@ -11,8 +11,8 @@ type Tab = "boy" | "girl" | "fav";
 const key = (n: IslamicName) => `${n.gender}:${n.bn}`;
 const firstLetter = (s: string) => s.trim().charAt(0);
 
-export function NameFinder() {
-  const [tab, setTab] = useState<Tab>("boy");
+export function NameFinder({ initialTab = "boy" }: { initialTab?: Tab }) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [q, setQ] = useState("");
   const [letter, setLetter] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);

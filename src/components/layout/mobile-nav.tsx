@@ -39,9 +39,9 @@ export function MobileNav() {
         className="grid size-9 place-items-center rounded-full hover:bg-muted"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        aria-label="মেনু ও প্রোফাইল"
+        aria-label="মেনু"
       >
-        {viewer.status === "signed-in" ? <Avatar viewer={viewer} size={32} /> : <Menu className="size-5 text-muted-foreground" />}
+        <Menu className="size-5 text-muted-foreground" />
       </button>
 
       <div

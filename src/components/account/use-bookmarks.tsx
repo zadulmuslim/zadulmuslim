@@ -6,9 +6,9 @@ import { useCallback, useEffect, useState } from "react";
 import { BookmarkCheck, X } from "lucide-react";
 import { useViewer } from "@/components/layout/viewer";
 
-type Kind = "quran" | "hadith" | "name";
+export type Kind = "quran" | "hadith" | "name" | "guide";
 /** Bookmarks made on this browser before the account system; moved into the account at sign-in. */
-const LEGACY: Record<Kind, string> = { quran: "zm-quran-bookmarks", hadith: "zm-hadith-bookmarks", name: "zm-name-favourites" };
+const LEGACY: Record<Kind, string> = { quran: "zm-quran-bookmarks", hadith: "zm-hadith-bookmarks", name: "zm-name-favourites", guide: "zm-guide-progress-legacy" };
 
 async function send(kind: Kind, add: string[], remove: string[]) {
   const res = await fetch("/api/bookmarks", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ kind, add, remove }) });
