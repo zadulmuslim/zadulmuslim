@@ -108,6 +108,22 @@ export function GuideBlock({ block }: { block: Block }): ReactNode {
           </table>
         </div>
       );
+    case "items":
+      return (
+        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          {block.items.map((x) => (
+            <li key={x.text} className="flex gap-3 px-4 py-3">
+              <span className="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-[#e9f6ef] text-[#1f8a5b]" aria-hidden>
+                <svg viewBox="0 0 16 16" className="size-3"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] leading-[1.7]"><Rich text={x.text} /></span>
+                {x.refs && x.refs.length > 0 && <RefLinks refs={x.refs} className="mt-0.5" />}
+              </span>
+            </li>
+          ))}
+        </ul>
+      );
     case "note":
       return (
         <p className={cn("rounded-xl border-l-4 px-4 py-3 text-[15px] leading-relaxed", block.tone === "warn" ? "border-[#c0392b] bg-[#fdf1ef]" : "border-[#e6b740] bg-[#fdf8ec]")}>

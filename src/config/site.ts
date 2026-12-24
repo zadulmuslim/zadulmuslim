@@ -37,6 +37,8 @@ export const mainNav = [
   { label: "অডিও-ভিডিও", href: "/lectures" },
   { label: "দু'আ", href: "/dua" },
   { label: "নামাজ শিক্ষা", href: "/salat" },
+  { label: "সুন্নাহ", href: "/sunnah" },
+  { label: "হজ্জ ও উমরা", href: "/hajj" },
   { label: "যাকাত ক্যালকুলেশন", href: "/zakat" },
   { label: "নামাজের সময়", href: "/prayer-times" },
 ] as const;
@@ -86,6 +88,8 @@ export const footerColumns = [
     title: "আমল ও টুলস",
     links: [
       { label: "নামাজ শিক্ষা", href: "/salat" },
+      { label: "সুন্নাহ", href: "/sunnah" },
+      { label: "হজ্জ ও উমরা", href: "/hajj" },
       { label: "নামাজের সময়", href: "/prayer-times" },
       { label: "দু'আ", href: "/dua" },
       { label: "যাকাত ক্যালকুলেশন", href: "/zakat" },
@@ -212,6 +216,8 @@ export const navGroups: NavGroup[] = [
         title: "শিক্ষা ও আমল",
         links: [
           { label: "নামাজ শিক্ষা", href: "/salat", description: "ওযু থেকে সালাম, ধাপে ধাপে", icon: "🧎" },
+          { label: "সুন্নাহ", href: "/sunnah", description: "দৈনন্দিন জীবনের সুন্নাত", icon: "🌿" },
+          { label: "হজ্জ ও উমরা", href: "/hajj", description: "ইহরাম থেকে বিদায়ী তাওয়াফ", icon: "🕋" },
           { label: "নামাজের সময়", href: "/prayer-times", description: "আপনার এলাকার ওয়াক্ত", icon: "🕌" },
           { label: "দু'আ", href: "/dua", description: "কুরআন-হাদীসের দু'আ", icon: "🤲" },
         ],
