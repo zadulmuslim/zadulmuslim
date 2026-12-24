@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookmarkCheck, BookOpenText, Languages, Mic, Search, History } from "lucide-react";
+import { useBookmarks } from "@/components/account/use-bookmarks";
 import { cn, toBnDigits } from "@/lib/utils";
 import { MicButton } from "@/components/search/mic-button";
 
@@ -32,7 +33,7 @@ export function SurahList({ surahs }: { surahs: S[] }) {
   const [type, setType] = useState<"all" | "meccan" | "medinan">("all");
   const [mode, setMode] = useState<QuranMode>("translation");
   const [last, setLast] = useState<{ s: number; a: number } | null>(null);
-  const [marks, setMarks] = useState<string[]>([]);
+  const { refs: marks } = useBookmarks("quran");
 
   useEffect(() => {
     try {
@@ -40,7 +41,6 @@ export function SurahList({ surahs }: { surahs: S[] }) {
       if (m && MODES.some((x) => x.v === m)) setMode(m);
       const l = JSON.parse(localStorage.getItem(LAST_KEY) ?? "null");
       if (l?.s) setLast(l);
-      setMarks(JSON.parse(localStorage.getItem("zm-quran-bookmarks") ?? "[]"));
     } catch {}
   }, []);
   function pick(m: QuranMode) {
@@ -72,7 +72,7 @@ export function SurahList({ surahs }: { surahs: S[] }) {
         <div className="mb-4 rounded-2xl border bg-white p-3.5">
           <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#0d3550]"><BookmarkCheck className="size-4 text-primary" aria-hidden />বুকমার্ক করা আয়াত</p>
           <ul className="flex flex-wrap gap-1.5">
-            {marks.slice(-20).reverse().map((m) => {
+            {marks.slice(0, 20).map((m) => {
               const [sn, an] = m.split(":").map(Number) as [number, number];
               const su = surahs.find((x) => x.number === sn);
               return su ? <li key={m}><Link href={href(sn, an)} className="block rounded-full bg-[#e7f3fa] px-3 py-1 text-sm font-semibold text-primary hover:bg-[#d8ecf7]">{su.name_bn} {toBnDigits(sn)}:{toBnDigits(an)}</Link></li> : null;
