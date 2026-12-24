@@ -10,6 +10,10 @@ const DHIKR = [
   { ar: "لَا إِلٰهَ إِلَّا اللّٰهُ", bn: "লা ইলাহা ইল্লাল্লাহ", mean: "আল্লাহ ছাড়া কোনো ইলাহ নেই" },
   { ar: "أَسْتَغْفِرُ اللّٰهَ", bn: "আস্তাগফিরুল্লাহ", mean: "আমি আল্লাহর কাছে ক্ষমা চাই" },
   { ar: "سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ", bn: "সুবহানাল্লাহি ওয়া বিহামদিহী", mean: "আল্লাহর পবিত্রতা ও প্রশংসা" },
+  { ar: "سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ، سُبْحَانَ اللّٰهِ الْعَظِيمِ", bn: "সুবহানাল্লাহি ওয়া বিহামদিহী, সুবহানাল্লাহিল আযীম", mean: "দুটি বাক্য, জিহ্বায় হালকা, মিযানে ভারী (সহীহ বুখারী ৬৪০৬)" },
+  { ar: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ", bn: "লা হাওলা ওয়া লা কুওয়াতা ইল্লা বিল্লাহ", mean: "জান্নাতের ধনভাণ্ডারগুলোর একটি (সহীহ বুখারী ৬৩৮৪)" },
+  { ar: "اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ", bn: "আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ", mean: "একবার দরূদে আল্লাহ দশটি রহমত দেন (সহীহ মুসলিম ৪০৮)" },
+  { ar: "حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيلُ", bn: "হাসবুনাল্লাহু ওয়া নিমাল ওয়াকীল", mean: "আল্লাহই আমাদের জন্য যথেষ্ট, তিনি উত্তম কর্মবিধায়ক (সূরা আলে ইমরান ১৭৩)" },
 ];
 const KEY = "zm-tasbih";
 const TARGETS = [33, 100, 0];
@@ -20,14 +24,25 @@ export function Tasbih({ compact = false }: { compact?: boolean }) {
   const [n, setN] = useState(0);
   const [target, setTarget] = useState(33);
   const [total, setTotal] = useState(0);
+  const [days, setDays] = useState<Record<string, number>>({});
   useEffect(() => {
-    try { const s = JSON.parse(localStorage.getItem(KEY) ?? "{}"); setI(s.i ?? 0); setN(s.n ?? 0); setTarget(s.target ?? 33); setTotal(s.total ?? 0); } catch {}
+    try { const s = JSON.parse(localStorage.getItem(KEY) ?? "{}"); setI(Math.min(s.i ?? 0, DHIKR.length - 1)); setN(s.n ?? 0); setTarget(s.target ?? 33); setTotal(s.total ?? 0); setDays(s.days ?? {}); } catch {}
   }, []);
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ i, n, target, total })); } catch {} }, [i, n, target, total]);
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ i, n, target, total, days })); } catch {} }, [i, n, target, total, days]);
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const week = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); return { label: new Intl.DateTimeFormat("bn-BD", { weekday: "narrow" }).format(d), n: days[dayKey(d)] ?? 0 }; });
+  const maxDay = Math.max(1, ...week.map((w) => w.n));
+  let streak = 0;
+  for (let k = 0; k < 365; k++) { const d = new Date(); d.setDate(d.getDate() - k); if (days[dayKey(d)]) streak++; else if (k > 0) break; }
 
   function tap() {
     const next = n + 1;
     setN(next); setTotal((t) => t + 1);
+    setDays((ds) => {
+      const k = dayKey();
+      const kept = Object.fromEntries(Object.entries(ds).slice(-60));
+      return { ...kept, [k]: (kept[k] ?? 0) + 1 };
+    });
     if (target && next % target === 0) navigator.vibrate?.([60, 40, 60]); else navigator.vibrate?.(12);
   }
   const d = DHIKR[i]!;
@@ -54,7 +69,21 @@ export function Tasbih({ compact = false }: { compact?: boolean }) {
           {TARGETS.map((t) => <button key={t} type="button" onClick={() => setTarget(t)} className={cn("rounded-full border px-3 py-1 text-xs font-semibold", target === t ? "border-primary bg-[#e7f3fa] text-primary" : "")}>{t ? toBnDigits(t) : "সীমাহীন"}</button>)}
           <button type="button" onClick={() => setN(0)} aria-label="শূন্য থেকে শুরু" className="grid size-8 place-items-center rounded-full border hover:border-primary"><RotateCcw className="size-4" /></button>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">এই ডিভাইসে মোট: {toBnDigits(total)} বার</p>
+        <p className="mt-2 text-xs text-muted-foreground">এই ডিভাইসে মোট: {toBnDigits(total)} বার · আজ {toBnDigits(days[dayKey()] ?? 0)} বার{streak > 1 ? ` · টানা ${toBnDigits(streak)} দিন` : ""}</p>
+        {!compact && (
+          <div className="mt-5 w-full">
+            <p className="mb-2 text-left text-[13px] font-semibold text-[#0d3550]">গত ৭ দিন</p>
+            <div className="flex h-24 items-end gap-2">
+              {week.map((w, k) => (
+                <div key={k} className="flex flex-1 flex-col items-center gap-1">
+                  <span className="text-[10.5px] tabular-nums text-muted-foreground">{w.n ? toBnDigits(w.n) : ""}</span>
+                  <div className={cn("w-full rounded-t-md", k === 6 ? "bg-primary" : "bg-[#b9d6e6]")} style={{ height: `${Math.max(4, (w.n / maxDay) * 64)}px` }} />
+                  <span className="text-[11px] text-muted-foreground">{w.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

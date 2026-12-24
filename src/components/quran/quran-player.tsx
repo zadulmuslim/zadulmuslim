@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpenText, Pause, Play, Repeat, Repeat1, Search, SkipBack, SkipForward } from "lucide-react";
+import { MicButton } from "@/components/search/mic-button";
 import { RECITERS } from "@/components/quran/ayah-list";
 import { cn, toBnDigits } from "@/lib/utils";
 
@@ -98,6 +99,7 @@ export function QuranPlayer({ surahs }: { surahs: S[] }) {
           <Search className="size-4 text-primary" aria-hidden />
           <span className="sr-only">সূরা খুঁজুন</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="সূরার নাম বা নম্বর" className="h-full min-w-0 flex-1 bg-transparent text-[15px] focus:outline-none" />
+          <MicButton onText={setQ} className="size-8 shrink-0" />
         </label>
         <ul className="flex-1 divide-y overflow-y-auto">
           {list.map((x) => (

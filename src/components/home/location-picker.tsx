@@ -1,4 +1,5 @@
 "use client";
+import { MicButton } from "@/components/search/mic-button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Building2, Calculator, Check, ChevronRight, ChevronsUpDown, Globe2, Loader2, LocateFixed, MapPin, Search, ShieldCheck, X } from "lucide-react";
@@ -33,6 +34,7 @@ function SearchSelect({ id, value, options, placeholder, onChange, searchLabel }
             <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} aria-label={searchLabel} placeholder={searchLabel}
               onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } if (e.key === "Enter" && shown[0]) { onChange(shown[0].value); setOpen(false); } }}
               className="h-11 w-full bg-transparent text-[15px] outline-none" />
+            <MicButton onText={setQ} className="size-8 shrink-0" />
           </label>
           <ul className="max-h-56 overflow-y-auto py-1" role="listbox">
             {shown.length === 0 && <li className="px-4 py-3 text-sm text-muted-foreground">কিছু পাওয়া যায়নি</li>}
