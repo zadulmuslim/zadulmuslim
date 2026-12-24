@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CollectionPage } from "@/components/content/collection-page";
+import { SeerahTimeline } from "@/components/content/seerah-timeline";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
@@ -16,6 +17,8 @@ export default function SeerahPage() {
       ar="ﷺ مُحَمَّدٌ رَسُولُ ٱللَّهِ"
       intro="রাসূলুল্লাহ ﷺ-এর জীবন – জন্ম থেকে ইন্তেকাল পর্যন্ত ধারাবাহিক অধ্যায়ে, কুরআন, সহীহ হাদীস ও নির্ভরযোগ্য সীরাতগ্রন্থের আলোকে।"
       numbered
+      listTitle="অধ্যায়ভিত্তিক সীরাত"
+      after={<SeerahTimeline />}
     />
   );
 }
