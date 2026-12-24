@@ -4,6 +4,8 @@ import "@fontsource/noto-serif-bengali/500.css";
 import "@fontsource/noto-serif-bengali/600.css";
 import "@fontsource/noto-serif-bengali/700.css";
 import "@fontsource/amiri/400.css";
+import "@fontsource/noto-naskh-arabic/arabic-400.css";
+import "@fontsource/amiri-quran/arabic-400.css";
 import "./globals.css";
 import { Suspense } from "react";
 import { siteConfig } from "@/config/site";

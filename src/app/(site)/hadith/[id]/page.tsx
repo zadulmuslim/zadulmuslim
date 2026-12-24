@@ -9,7 +9,8 @@ import { GradeBadge, HadithList, HadithSources } from "@/components/hadith/parts
 import { ShareButtons } from "@/components/content/share-buttons";
 import { getHadith, getHadithCategories, relatedHadiths } from "@/lib/hadith";
 import { siteConfig } from "@/config/site";
-import { toBnDigits } from "@/lib/utils";
+import { cn, toBnDigits } from "@/lib/utils";
+import { ArabicActions } from "@/components/reading/arabic-actions";
 
 export const revalidate = 604800;
 
@@ -55,12 +56,13 @@ export default async function HadithDetail({ params }: { params: Promise<{ id: s
 
       {h.hadeeth_ar && (
         <div className="mt-6 rounded-lg border bg-card p-5">
-          <p lang="ar" dir="rtl" className="font-arabic text-2xl leading-[2.1]">{h.hadeeth_ar}</p>
+          <ArabicActions className="-mr-2 -mt-2 mb-1 justify-end" title={h.title_bn} bookmark={`enc:${h.id}`} text={`${h.title_bn}\n\n${h.hadeeth_ar}\n\n${h.hadeeth_bn}${h.attribution_bn ? "\n\n– " + h.attribution_bn : ""}`} />
+          <p lang="ar" dir="rtl" className="font-arabic text-[length:calc(24px*var(--ar-k,1))] leading-[2.1]">{h.hadeeth_ar}</p>
           {h.attribution_ar && <p lang="ar" dir="rtl" className="font-arabic mt-2 text-sm text-muted-foreground">[{h.attribution_ar}]</p>}
         </div>
       )}
 
-      <section className="mt-5 rounded-lg border-l-4 border-accent bg-card p-5">
+      <section className={cn("mt-5 rounded-lg border-l-4 border-accent bg-card p-5", h.hadeeth_ar && "zm-tr")}>
         <h2 className="mb-2 text-sm font-bold text-accent-foreground/80">অনুবাদ</h2>
         <p className="whitespace-pre-line text-lg leading-relaxed">{h.hadeeth_bn}</p>
       </section>
