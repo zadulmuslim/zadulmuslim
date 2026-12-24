@@ -6,7 +6,9 @@ import { QURAN_TOPICS, topicBySlug } from "@/data/quran-topics";
 import { getAyahsByRefs, getSurahs } from "@/lib/quran";
 import { toBnDigits } from "@/lib/utils";
 
-export const revalidate = 2592000;
+export const revalidate = false; // fixed content: kept until the next release
+/** Each page is built on its first visit, then served from the cache. */
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const t = topicBySlug((await params).slug);

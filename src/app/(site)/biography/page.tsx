@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CollectionPage } from "@/components/content/collection-page";
 import { PersonCards } from "@/components/content/person-cards";
 
-export const revalidate = 3600;
+export const revalidate = false; // fixed content: kept until the next release
 export const metadata: Metadata = {
   title: "জীবনী – সাহাবী ও মুসলিম মনীষী",
   description: "আশারায়ে মুবাশশারা, উম্মাহাতুল মুমিনীন, চার ইমাম ও হাদীসের ইমামদের পরিচিতি এবং বিস্তারিত জীবনী।",

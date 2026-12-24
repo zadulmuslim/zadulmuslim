@@ -63,7 +63,7 @@ export function ancestors(all: HadithCategory[], id: number): HadithCategory[] {
 
 const SUMMARY = "id, title_bn, grade_bn, attribution_bn";
 
-export async function listHadiths(opts: { categoryIds?: number[]; q?: string; page?: number; pageSize?: number }) {
+async function listHadithsUncached(opts: { categoryIds?: number[]; q?: string; page?: number; pageSize?: number }) {
   const db = (await getDb());
   if (!db) return { rows: [] as HadithSummary[], count: 0 };
   const size = opts.pageSize ?? 20;
@@ -78,6 +78,9 @@ export async function listHadiths(opts: { categoryIds?: number[]; q?: string; pa
   const { data, count } = await query.range((page - 1) * size, page * size - 1);
   return { rows: (data ?? []) as HadithSummary[], count: count ?? 0 };
 }
+
+/** Hadith lists never change between releases (search words: kept a day). */
+export const listHadiths = longCache(listHadithsUncached, "hadith-list", WEEK);
 
 export async function getHadith(id: number): Promise<Hadith | null> {
   const db = (await getDb());

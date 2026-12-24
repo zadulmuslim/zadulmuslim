@@ -3,7 +3,7 @@ import { DuaShell } from "@/components/hadith/dua-view";
 import { GuideBlock } from "@/components/guide/guide-blocks";
 import { QURAN_DUAS } from "@/data/quran-duas";
 
-export const revalidate = 2592000;
+export const revalidate = false; // fixed content: kept until the next release
 export const metadata: Metadata = {
   title: "কুরআনের দু'আ – রাব্বানা দু'আসমূহ",
   description: "কুরআনে বর্ণিত নবীদের ও মুমিনদের দু'আ: আরবি, বাংলা অর্থ ও কারীর তিলাওয়াতসহ।",

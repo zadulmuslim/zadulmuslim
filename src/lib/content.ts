@@ -1,4 +1,4 @@
-import { HOUR, longCache } from "@/lib/cached";
+import { CONTENT, DAY, HOUR, WEEK, longCache } from "@/lib/cached";
 import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
@@ -13,17 +13,17 @@ const loadQuestionCategories = longCache(async () => {
   if (!db) return [];
   const { data } = await db.from("question_categories").select("id, slug, name_bn, sort_order").order("sort_order");
   return data ?? [];
-}, "question-categories", HOUR, ["categories"]);
+}, "question-categories", DAY, CONTENT);
 export const getQuestionCategories = cache(() => loadQuestionCategories());
 
-export const getArticleCategories = cache(async () => {
+const getArticleCategoriesDb = cache(async () => {
   const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("article_categories").select("id, slug, name_bn, description_bn, sort_order").order("sort_order");
   return data ?? [];
 });
 
-export async function listQuestions(opts: { categoryId?: string; q?: string; page?: number; pageSize?: number }) {
+async function listQuestionsDb(opts: { categoryId?: string; q?: string; page?: number; pageSize?: number }) {
   const db = (await getDb());
   if (!db) return { rows: [], count: 0 };
   const size = opts.pageSize ?? 20;
@@ -44,14 +44,14 @@ export async function listQuestions(opts: { categoryId?: string; q?: string; pag
   return { rows: data ?? [], count: count ?? 0 };
 }
 
-export const getQuestionBySlug = cache(async (slug: string) => {
+const getQuestionBySlugDb = cache(async (slug: string) => {
   const db = (await getDb());
   if (!db) return null;
   const { data } = await db.from("questions").select(QA_COLUMNS).eq("slug", slug).eq("status", "answered").eq("is_public", true).maybeSingle();
   return data;
 });
 
-export async function relatedQuestions(categoryId: string | null, excludeId: string, limit = 5) {
+async function relatedQuestionsDb(categoryId: string | null, excludeId: string, limit = 5) {
   const db = (await getDb());
   if (!db) return [];
   let query = db.from("questions").select("id, slug, title").eq("status", "answered").eq("is_public", true).neq("id", excludeId).order("published_at", { ascending: false }).limit(limit);
@@ -62,7 +62,7 @@ export async function relatedQuestions(categoryId: string | null, excludeId: str
 
 const ARTICLE_LIST_COLUMNS = "id, slug, title, excerpt, author_name, reading_minutes, published_at, article_categories(name_bn, slug), media:featured_media_id(public_url, alt_text)" as const;
 
-export async function listArticles(opts: { categoryId?: string; q?: string; page?: number; pageSize?: number }) {
+async function listArticlesDb(opts: { categoryId?: string; q?: string; page?: number; pageSize?: number }) {
   const db = (await getDb());
   if (!db) return { rows: [], count: 0 };
   const size = opts.pageSize ?? 12;
@@ -82,7 +82,7 @@ export async function listArticles(opts: { categoryId?: string; q?: string; page
   return { rows: data ?? [], count: count ?? 0 };
 }
 
-export const getArticleBySlug = cache(async (slug: string) => {
+const getArticleBySlugDb = cache(async (slug: string) => {
   const db = (await getDb());
   if (!db) return null;
   const { data } = await db
@@ -94,7 +94,7 @@ export const getArticleBySlug = cache(async (slug: string) => {
   return data;
 });
 
-export async function relatedArticles(categoryId: string | null, excludeId: string, limit = 3) {
+async function relatedArticlesDb(categoryId: string | null, excludeId: string, limit = 3) {
   const db = (await getDb());
   if (!db) return [];
   let query = db.from("articles").select(ARTICLE_LIST_COLUMNS).eq("status", "published").neq("id", excludeId).order("published_at", { ascending: false }).limit(limit);
@@ -104,7 +104,7 @@ export async function relatedArticles(categoryId: string | null, excludeId: stri
 }
 
 /** Everything the homepage needs, in parallel. */
-export async function getHomepageData() {
+async function getHomepageDataDb() {
   const db = (await getDb());
   if (!db) return null;
   const [qCats, aCats, recentQ, allQ, articles, qCount, aCount] = await Promise.all([
@@ -137,7 +137,7 @@ export async function getHomepageData() {
 }
 
 /** All published articles of one category, oldest first (chapter order for Seerah). */
-export async function articlesInCategory(slug: string) {
+async function articlesInCategoryDb(slug: string) {
   const db = (await getDb());
   if (!db) return { category: null, rows: [] };
   const { data: category } = await db.from("article_categories").select("id, slug, name_bn, description_bn").eq("slug", slug).maybeSingle();
@@ -151,3 +151,15 @@ export async function articlesInCategory(slug: string) {
     .limit(200);
   return { category, rows: data ?? [] };
 }
+
+// Changeable content: read from the database once, then served from the cache
+// until an editor changes something (contentChanged() clears the "content" tag).
+export const getArticleCategories = longCache(getArticleCategoriesDb, "getArticleCategories", DAY, CONTENT);
+export const listQuestions = longCache(listQuestionsDb, "listQuestions", DAY, CONTENT);
+export const getQuestionBySlug = longCache(getQuestionBySlugDb, "getQuestionBySlug", DAY, CONTENT);
+export const relatedQuestions = longCache(relatedQuestionsDb, "relatedQuestions", DAY, CONTENT);
+export const listArticles = longCache(listArticlesDb, "listArticles", DAY, CONTENT);
+export const getArticleBySlug = longCache(getArticleBySlugDb, "getArticleBySlug", DAY, CONTENT);
+export const relatedArticles = longCache(relatedArticlesDb, "relatedArticles", DAY, CONTENT);
+export const getHomepageData = longCache(getHomepageDataDb, "getHomepageData", DAY, CONTENT);
+export const articlesInCategory = longCache(articlesInCategoryDb, "articlesInCategory", DAY, CONTENT);

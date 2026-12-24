@@ -1,6 +1,8 @@
 import "server-only";
 import { z } from "zod";
+import { unstable_cache } from "next/cache";
 import { getDb } from "@/lib/db";
+import { clearTag, DAY, threadTag } from "@/lib/cached";
 import type { SessionUser } from "@/lib/auth/session";
 import { roleAtLeast } from "@/lib/storage/categories";
 
@@ -92,10 +94,9 @@ function toDTO(c: Row, authors: Awaited<ReturnType<typeof authorsOf>>, viewerId:
   };
 }
 
-/** Whole thread (top-level comments and replies) for one post. */
-export async function loadThread(type: TargetType, id: string, viewer: SessionUser | null): Promise<ThreadDTO> {
+/** Whole thread straight from the database (moderators also see hidden comments). */
+async function threadFromDb(type: TargetType, id: string, viewer: SessionUser | null, canModerate: boolean): Promise<CommentDTO[]> {
   const db = (await getDb());
-  const canModerate = Boolean(viewer && roleAtLeast(viewer.role, "editor"));
   let q = db.from("comments").select(COLS).eq("target_type", type).eq("target_id", id).order("created_at", { ascending: true }).limit(MAX_LOAD);
   if (!canModerate) q = q.eq("status", "visible");
   const { data: rows } = await q;
@@ -108,11 +109,40 @@ export async function loadThread(type: TargetType, id: string, viewer: SessionUs
     ).bind(viewer?.id ?? "", type, id).all<{ id: string; n: number; me: number }>();
     for (const r of results ?? []) { likes.count.set(r.id, r.n); if (r.me) likes.mine.add(r.id); }
   }
-  return {
-    comments: list.map((c) => toDTO(c, authors, viewer?.id ?? null, likes)),
-    total: list.length,
-    viewer: viewer ? { id: viewer.id, canModerate } : null,
-  };
+  return list.map((c) => toDTO(c, authors, viewer?.id ?? null, likes));
+}
+
+/**
+ * The public thread of a post, the same for every reader: read once from the
+ * database and kept in the cache until someone comments, edits, deletes, likes
+ * or a moderator acts on it (threadChanged).
+ */
+function publicThread(type: TargetType, id: string) {
+  return unstable_cache(() => threadFromDb(type, id, null, false), ["thread", type, id], { revalidate: DAY, tags: [threadTag(type, id)] })();
+}
+
+/** Call after anything changes in a post's comments, comment likes or reactions. */
+export const threadChanged = (type: string, id: string) => clearTag(threadTag(type, id));
+
+/** Whole thread (top-level comments and replies) for one post. */
+export async function loadThread(type: TargetType, id: string, viewer: SessionUser | null): Promise<ThreadDTO> {
+  const canModerate = Boolean(viewer && roleAtLeast(viewer.role, "editor"));
+  let comments: CommentDTO[];
+  if (canModerate) {
+    comments = await threadFromDb(type, id, viewer, true);
+  } else {
+    comments = await publicThread(type, id);
+    if (viewer && comments.length) {
+      // Only the reader's own likes on this post: a small indexed read.
+      const { results } = await (await getDb()).d1
+        .prepare("SELECT l.comment_id AS id FROM comment_likes l JOIN comments c ON c.id = l.comment_id WHERE l.user_id = ? AND c.target_type = ? AND c.target_id = ?")
+        .bind(viewer.id, type, id)
+        .all<{ id: string }>();
+      const liked = new Set((results ?? []).map((r) => r.id));
+      comments = comments.map((c) => ({ ...c, mine: c.author.id === viewer.id, liked: liked.has(c.id) }));
+    }
+  }
+  return { comments, total: comments.length, viewer: viewer ? { id: viewer.id, canModerate } : null };
 }
 
 /** One comment as the client shows it (used right after posting). */
@@ -121,17 +151,28 @@ export async function commentDTO(row: Row, viewerId: string): Promise<CommentDTO
 }
 export { COLS as COMMENT_COLS };
 
-/** Reaction counts for a post, and the viewer's own reaction. */
+/** Reaction counts for a post: cached until someone reacts (threadChanged). */
+function reactionCounts(type: TargetType, id: string) {
+  return unstable_cache(async () => {
+    const { results } = await (await getDb()).d1
+      .prepare("SELECT kind, COUNT(*) AS n FROM post_reactions WHERE target_type = ? AND target_id = ? GROUP BY kind")
+      .bind(type, id)
+      .all<{ kind: Reaction; n: number }>();
+    const counts: Partial<Record<Reaction, number>> = {};
+    for (const r of results ?? []) counts[r.kind] = r.n;
+    return counts;
+  }, ["reactions", type, id], { revalidate: DAY, tags: [threadTag(type, id)] })();
+}
+
+/** Reaction counts for a post, and the viewer's own reaction (one primary-key read). */
 export async function postReactions(type: TargetType, id: string, viewerId: string | null) {
-  const db = (await getDb());
-  const { data } = await db.from("post_reactions").select("user_id, kind").eq("target_type", type).eq("target_id", id).limit(20000);
-  const counts: Partial<Record<Reaction, number>> = {};
-  let mine: Reaction | null = null;
-  for (const r of data ?? []) {
-    counts[r.kind as Reaction] = (counts[r.kind as Reaction] ?? 0) + 1;
-    if (viewerId && r.user_id === viewerId) mine = r.kind as Reaction;
-  }
-  return { counts, mine, signedIn: Boolean(viewerId) };
+  const [counts, own] = await Promise.all([
+    reactionCounts(type, id),
+    viewerId
+      ? (await getDb()).d1.prepare("SELECT kind FROM post_reactions WHERE target_type = ? AND target_id = ? AND user_id = ?").bind(type, id, viewerId).first<{ kind: Reaction }>()
+      : Promise.resolve(null),
+  ]);
+  return { counts, mine: own?.kind ?? null, signedIn: Boolean(viewerId) };
 }
 
 /** Collapses runs of blank lines and trims. */

@@ -34,7 +34,7 @@ const chaptersOf = longCache(async (book: string): Promise<BookChapter[]> => {
 export const getChapters = cache((book: string) => chaptersOf(book));
 
 /** One page of a chapter. The total comes from hb_chapters (already loaded), not a count over the hadiths. */
-export async function chapterHadiths(book: string, chapter: number, page: number, size = 20) {
+async function chapterHadithsUncached(book: string, chapter: number, page: number, size = 20) {
   const db = await hdb();
   const [{ results }, chapters] = await Promise.all([
     db.prepare("SELECT id, book, num, ar_num, chapter, text_bn, text_ar, grades FROM hb_hadiths WHERE book = ? AND chapter = ? ORDER BY num LIMIT ? OFFSET ?").bind(book, chapter, size, (page - 1) * size).all<Row>(),
@@ -110,3 +110,6 @@ export function toCard(h: BookHadith, book: HadithBook, chapterName?: string) {
 export async function countBookHadiths(): Promise<number> {
   return HADITH_BOOKS.reduce((s, b) => s + b.hadith_count, 0);
 }
+
+/** A page of a chapter never changes between releases. */
+export const chapterHadiths = longCache(chapterHadithsUncached, "hb-chapter-page", WEEK);

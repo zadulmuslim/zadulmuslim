@@ -7,7 +7,9 @@ import { getLecture, KIND_LABEL, listLectures } from "@/lib/library";
 import { formatBnDate } from "@/lib/format";
 import { toBnDigits } from "@/lib/utils";
 
-export const revalidate = 3600;
+export const revalidate = false; // rebuilt only when an editor changes it (revalidatePath)
+/** Built on the first visit, then served from the cache. */
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const l = await getLecture(decodeURIComponent((await params).slug));

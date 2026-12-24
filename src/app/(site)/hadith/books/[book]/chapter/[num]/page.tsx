@@ -9,7 +9,7 @@ import { ChapterControls } from "@/components/hadith/chapter-controls";
 import { VoiceSearch } from "@/components/hadith/voice-search";
 import { HADITH_BOOKS, chapterHadiths, fmtNum, getBook, getChapters, toCard } from "@/lib/hadith-books";
 
-export const revalidate = 86400;
+export const revalidate = false; // fixed content: kept until the next release
 const SIZES = [10, 20, 50];
 
 async function load(params: Promise<{ book: string; num: string }>) {

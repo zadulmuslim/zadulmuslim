@@ -5,7 +5,9 @@ import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { VoiceSearch } from "@/components/hadith/voice-search";
 import { fmtNum, getBook, getChapters } from "@/lib/hadith-books";
 
-export const revalidate = 86400;
+export const revalidate = false; // fixed content: kept until the next release
+/** Each page is built on its first visit, then served from the cache. */
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ book: string }> }): Promise<Metadata> {
   const b = getBook((await params).book);

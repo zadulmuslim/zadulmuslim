@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { DUA_SECTIONS } from "@/lib/hadith";
 import { DuaView } from "@/components/hadith/dua-view";
 
-export const revalidate = 604800;
+export const revalidate = false; // fixed content: kept until the next release
 export const dynamicParams = false;
 
 export function generateStaticParams() {

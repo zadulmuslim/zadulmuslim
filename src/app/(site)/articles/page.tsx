@@ -8,7 +8,6 @@ import { ArticleCard } from "@/components/content/article-card";
 import { Pagination } from "@/components/admin/pagination";
 import { cn, toBnDigits } from "@/lib/utils";
 
-export const revalidate = 300;
 type SP = Promise<{ category?: string; q?: string; page?: string }>;
 
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {

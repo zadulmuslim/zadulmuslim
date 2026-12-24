@@ -6,7 +6,9 @@ import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { BookHadithCard } from "@/components/hadith/book-hadith-card";
 import { fmtNum, getBook, getBookHadith, getChapters, toCard } from "@/lib/hadith-books";
 
-export const revalidate = 86400;
+export const revalidate = false; // fixed content: kept until the next release
+/** Each page is built on its first visit, then served from the cache. */
+export async function generateStaticParams() { return []; }
 
 async function load(params: Promise<{ book: string; num: string }>) {
   const { book, num } = await params;

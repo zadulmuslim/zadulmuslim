@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { contentChanged } from "@/lib/cached";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
@@ -25,6 +26,7 @@ function revalidateQa(slug?: string | null) {
   revalidatePath("/admin/questions");
   revalidatePath("/admin");
   revalidatePath("/qa");
+  contentChanged();
   revalidatePath("/");
   if (slug) revalidatePath(`/qa/${slug}`);
 }

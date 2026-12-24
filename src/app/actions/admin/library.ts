@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { contentChanged } from "@/lib/cached";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
@@ -80,6 +81,7 @@ export async function saveLecture(_prev: FormState, formData: FormData): Promise
   }
   await logActivity(auth.user, { action: `lecture.${d.id ? d.intent : "create"}`, entity: "lecture", entityId: id, summary: `${d.intent === "publish" ? "প্রকাশ" : "খসড়া"}: ${d.title}` });
   for (const p of ["/admin/lectures", "/lectures", `/lectures/${row.slug}`, "/"]) revalidatePath(p);
+  contentChanged();
   if (!d.id) redirect(`/admin/lectures/${id}?saved=1`);
   return { ok: true, message: d.intent === "publish" ? "অডিও-ভিডিও প্রকাশিত হয়েছে।" : "খসড়া সংরক্ষিত হয়েছে।" };
 }
@@ -93,6 +95,7 @@ export async function deleteLecture(formData: FormData): Promise<void> {
   await db.from("lectures").delete().eq("id", id);
   await logActivity(auth.user, { action: "lecture.delete", entity: "lecture", entityId: id, summary: `মুছে ফেলা হয়েছে: ${old?.title ?? ""}` });
   revalidatePath("/lectures");
+  contentChanged();
   revalidatePath("/admin/lectures");
   redirect("/admin/lectures?deleted=1");
 }
@@ -146,6 +149,7 @@ export async function saveBook(_prev: FormState, formData: FormData): Promise<Fo
   }
   await logActivity(auth.user, { action: `book.${d.id ? d.intent : "create"}`, entity: "book", entityId: id, summary: `${d.intent === "publish" ? "প্রকাশ" : "খসড়া"}: ${d.title}` });
   for (const p of ["/admin/books", "/library", `/library/${row.slug}`]) revalidatePath(p);
+  contentChanged();
   if (!d.id) redirect(`/admin/books/${id}?saved=1`);
   return { ok: true, message: d.intent === "publish" ? "বই প্রকাশিত হয়েছে।" : "খসড়া সংরক্ষিত হয়েছে।" };
 }
@@ -159,6 +163,7 @@ export async function deleteBook(formData: FormData): Promise<void> {
   await db.from("books").delete().eq("id", id);
   await logActivity(auth.user, { action: "book.delete", entity: "book", entityId: id, summary: `মুছে ফেলা হয়েছে: ${old?.title ?? ""}` });
   revalidatePath("/library");
+  contentChanged();
   revalidatePath("/admin/books");
   redirect("/admin/books?deleted=1");
 }

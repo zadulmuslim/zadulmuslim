@@ -8,7 +8,6 @@ import { Pagination } from "@/components/admin/pagination";
 import { formatBnDate } from "@/lib/format";
 import { cn, toBnDigits } from "@/lib/utils";
 
-export const revalidate = 300;
 
 type SP = Promise<{ category?: string; q?: string; page?: string }>;
 

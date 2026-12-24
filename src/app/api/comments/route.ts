@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { roleAtLeast } from "@/lib/storage/categories";
-import { cleanBody, COMMENT_COLS, commentDTO, loadThread, TARGETS, targetExists, type TargetType } from "@/lib/comments";
+import { cleanBody, COMMENT_COLS, commentDTO, loadThread, TARGETS, targetExists, threadChanged, type TargetType } from "@/lib/comments";
 import { logActivity } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -59,10 +59,11 @@ export async function POST(req: NextRequest) {
     }
     const { data: row, error } = await db.from("comments").insert({ target_type: a.type, target_id: a.id, parent_id: parentId, author_id: user.id, body: a.body }).select(COMMENT_COLS).single();
     if (error || !row) return err("মন্তব্য প্রকাশ করা যায়নি। আবার চেষ্টা করুন।", 500);
+    threadChanged(a.type, a.id);
     return NextResponse.json({ comment: await commentDTO(row, user.id) }, { headers: noStore });
   }
 
-  const { data: c } = await db.from("comments").select("id, author_id, body").eq("id", a.commentId).maybeSingle();
+  const { data: c } = await db.from("comments").select("id, author_id, body, target_type, target_id").eq("id", a.commentId).maybeSingle();
   if (!c) return err("মন্তব্যটি পাওয়া যায়নি।", 404);
   const mine = c.author_id === user.id;
 
@@ -90,5 +91,6 @@ export async function POST(req: NextRequest) {
       revalidatePath("/admin/comments");
       break;
   }
+  threadChanged(c.target_type, c.target_id);
   return NextResponse.json({ ok: true }, { headers: noStore });
 }

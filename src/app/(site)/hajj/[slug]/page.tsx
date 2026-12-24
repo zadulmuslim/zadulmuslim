@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { GuideChapterView } from "@/components/guide/guide-views";
 import { HAJJ_GUIDE } from "@/data/hajj-guide";
 
-export const revalidate = 2592000;
+export const revalidate = false; // fixed content: kept until the next release
+/** Each page is built on its first visit, then served from the cache. */
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

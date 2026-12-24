@@ -11,7 +11,9 @@ import { cn, toBnDigits } from "@/lib/utils";
 import { ArabicActions } from "@/components/reading/arabic-actions";
 import { ArabicText } from "@/components/reading/arabic-text";
 
-export const revalidate = 604800;
+export const revalidate = false; // fixed content: kept until the next release
+/** Each page is built on its first visit, then served from the cache. */
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const h = await getHadith(Number((await params).id));

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CollectionPage } from "@/components/content/collection-page";
 import { SeerahTimeline } from "@/components/content/seerah-timeline";
 
-export const revalidate = 3600;
+export const revalidate = false; // fixed content: kept until the next release
 export const metadata: Metadata = {
   title: "সীরাত – রাসূলুল্লাহ ﷺ-এর জীবনী",
   description: "জন্ম, নবুওয়ত, হিজরত, মদীনার জীবন, মক্কা বিজয় ও বিদায় হজ্জ – রাসূলুল্লাহ ﷺ-এর জীবনের ধারাবাহিক অধ্যায়, সহীহ সূত্রসহ।",

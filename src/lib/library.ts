@@ -1,3 +1,4 @@
+import { CONTENT, DAY, HOUR, WEEK, longCache } from "@/lib/cached";
 import "server-only";
 import { getDb } from "@/lib/db";
 import { mediaRefs, type MediaRef } from "@/lib/media-lookup";
@@ -8,7 +9,7 @@ export const KIND_LABEL: Record<LectureKind, string> = { video: "ভিডিও
 
 export interface LectureCard { id: string; slug: string; title: string; speaker: string | null; kind: LectureKind; duration_seconds: number | null; thumb: string | null; published_at: string | null }
 
-export async function listLectures(kind?: LectureKind, limit = 60): Promise<LectureCard[]> {
+async function listLecturesDb(kind?: LectureKind, limit = 60): Promise<LectureCard[]> {
   const db = (await getDb());
   if (!db) return [];
   let q = db.from("lectures").select("id, slug, title, speaker, kind, duration_seconds, external_video_url, thumbnail_media_id, published_at").eq("status", "published").order("published_at", { ascending: false }).limit(limit);
@@ -22,7 +23,7 @@ export async function listLectures(kind?: LectureKind, limit = 60): Promise<Lect
   });
 }
 
-export async function getLecture(slug: string) {
+async function getLectureDb(slug: string) {
   const db = (await getDb());
   if (!db) return null;
   const { data: l } = await db.from("lectures").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
@@ -34,7 +35,7 @@ export async function getLecture(slug: string) {
 
 export interface BookCard { id: string; slug: string; title: string; author_name: string | null; subject: string | null; cover: string | null }
 
-export async function listBooks(subject?: string): Promise<BookCard[]> {
+async function listBooksDb(subject?: string): Promise<BookCard[]> {
   const db = (await getDb());
   if (!db) return [];
   let q = db.from("books").select("id, slug, title, author_name, subject, cover_media_id").eq("status", "published").order("published_at", { ascending: false }).limit(300);
@@ -45,14 +46,14 @@ export async function listBooks(subject?: string): Promise<BookCard[]> {
   return rows.map((r) => ({ ...r, cover: (r.cover_media_id && m[r.cover_media_id]?.url) || null }));
 }
 
-export async function bookSubjects(): Promise<string[]> {
+async function bookSubjectsDb(): Promise<string[]> {
   const db = (await getDb());
   if (!db) return [];
   const { data } = await db.from("books").select("subject").eq("status", "published").not("subject", "is", null).limit(1000);
   return [...new Set((data ?? []).map((b) => b.subject!))].sort();
 }
 
-export async function getBook(slug: string) {
+async function getBookDb(slug: string) {
   const db = (await getDb());
   if (!db) return null;
   const { data: b } = await db.from("books").select("*").eq("slug", slug).eq("status", "published").maybeSingle();
@@ -62,3 +63,11 @@ export async function getBook(slug: string) {
 }
 
 export const minutesLabel = (s: number | null) => (s ? `${Math.round(s / 60)}` : null);
+
+// Changeable content: read from the database once, then served from the cache
+// until an editor changes something (contentChanged() clears the "content" tag).
+export const listLectures = longCache(listLecturesDb, "listLectures", DAY, CONTENT);
+export const getLecture = longCache(getLectureDb, "getLecture", DAY, CONTENT);
+export const listBooks = longCache(listBooksDb, "listBooks", DAY, CONTENT);
+export const bookSubjects = longCache(bookSubjectsDb, "bookSubjects", DAY, CONTENT);
+export const getBook = longCache(getBookDb, "getBook", DAY, CONTENT);
