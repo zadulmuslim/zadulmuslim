@@ -102,7 +102,7 @@ function VoicePicker({ lang, value, set }: { lang: "ar" | "bn"; value: string; s
       {voices.length > 1 && (
         <label className={cn("flex cursor-pointer items-center gap-3 border-b px-3 py-2.5", !current ? "bg-[#e7f3fa]" : "hover:bg-muted/50")}>
           <input type="radio" name={`v-${lang}`} checked={!current} onChange={() => set("")} className="size-4 accent-[#0b5f8a]" />
-          <span className="flex-1 text-[14px] font-semibold">স্বয়ংক্রিয় <span className="font-normal text-muted-foreground">(পুরুষ কণ্ঠ থাকলে সেটি)</span></span>
+          <span className="flex-1 text-[14px] font-semibold">স্বয়ংক্রিয়</span>
         </label>
       )}
       {voices.map((v) => (
