@@ -165,7 +165,7 @@ export function PrayerTimesTool({ initialSlug }: { initialSlug?: string }) {
             const on = hero?.key === k;
             return (
               <li key={k} className={cn("relative py-3 text-center", on && "bg-[#eef6fb]")}>
-                {on && <span className="absolute inset-x-3 top-0 h-[3px] rounded-b-full bg-primary" aria-hidden />}
+                {on && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-[#e6b740]" aria-hidden />}
                 <span className={cn("block text-[13px]", on ? "font-bold text-primary" : "text-muted-foreground")}>{PRAYER_LABEL[k]}</span>
                 <span className={cn("mt-0.5 block text-[15px] tabular-nums", on ? "font-bold text-[#0d3550]" : "font-semibold text-foreground/80")}>{w ? fmt(w.start, false) : "–"}</span>
               </li>
