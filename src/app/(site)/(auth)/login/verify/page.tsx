@@ -5,7 +5,7 @@ import { OtpForm } from "@/components/auth/otp-form";
 import { getSessionUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/redirect";
 import { maskEmail, OTP_TTL_MIN, pendingCode } from "@/lib/auth/otp";
-import { signOut } from "@/app/actions/auth";
+import { ConfirmSignOut } from "@/components/account/confirm-sign-out";
 
 export const metadata: Metadata = { title: "লগইন যাচাই", robots: { index: false } };
 
@@ -22,9 +22,9 @@ export default async function VerifyLoginPage({ searchParams }: { searchParams: 
       title="লগইন যাচাই করুন"
       subtitle="স্টাফ অ্যাকাউন্টের অতিরিক্ত নিরাপত্তা"
       footer={
-        <form action={signOut}>
+        <ConfirmSignOut>
           অন্য অ্যাকাউন্টে যেতে চান? <button type="submit" className="font-semibold text-primary hover:underline">লগআউট</button>
-        </form>
+        </ConfirmSignOut>
       }
     >
       <OtpForm

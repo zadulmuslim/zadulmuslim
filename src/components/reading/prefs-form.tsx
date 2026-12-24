@@ -6,6 +6,7 @@ import { AR_FONTS, BN_FONTS, DEFAULT_PREFS, getPrefs, onPrefs, setPrefs, type Pr
 import { deviceVoices, speak, stopAll, voiceGender } from "@/components/reading/arabic-tools";
 import { RECITERS } from "@/data/reciters";
 import { cn, toBnDigits } from "@/lib/utils";
+import { useDialog } from "@/components/ui/dialogs";
 
 const SAMPLE = { ar: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", bn: "সকল কাজ নিয়তের উপর নির্ভরশীল। প্রত্যেক ব্যক্তি তা-ই পাবে, যার সে নিয়ত করেছে।" };
 export type PrefsFocus = "arabic" | "quran" | "reading";
@@ -121,6 +122,7 @@ function VoicePicker({ lang, value, set }: { lang: "ar" | "bn"; value: string; s
 
 /** Every reading and listening option, as LinkedIn-style setting groups; `focus` puts what the current page needs first. */
 export function PrefsForm({ focus = "arabic", full = false }: { focus?: PrefsFocus; full?: boolean }) {
+  const dialog = useDialog();
   const [p, setP] = useState<Prefs>(DEFAULT_PREFS);
   const order = ORDER[focus];
   const [open, setOpen] = useState<Set<SectionId>>(new Set(full ? order : order.slice(0, 2)));
@@ -173,7 +175,7 @@ export function PrefsForm({ focus = "arabic", full = false }: { focus?: PrefsFoc
   return (
     <div className="space-y-3">
       {order.map((id) => sections[id])}
-      <button type="button" onClick={() => up({ ...DEFAULT_PREFS })} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"><RotateCcw className="size-4" aria-hidden />সব আগের মতো করুন</button>
+      <button type="button" onClick={async () => { if (await dialog.confirm({ title: "সব সেটিং আগের মতো করবেন?", message: "ফন্ট, আকার, কণ্ঠ ও কারীসহ আপনার সব পরিবর্তন মুছে শুরুর অবস্থায় ফিরবে।", tone: "danger", confirmText: "আগের মতো করুন", cancelText: "না" })) up({ ...DEFAULT_PREFS }); }} className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"><RotateCcw className="size-4" aria-hidden />সব আগের মতো করুন</button>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { useViewer } from "@/components/layout/viewer";
+import { useDialog } from "@/components/ui/dialogs";
 import { cn, toBnDigits } from "@/lib/utils";
 
 const EVENT = "zm-guide-progress";
@@ -36,6 +37,7 @@ export function useGuideProgress(storageKey: string) {
   const viewer = useViewer();
   const id = guideId(storageKey);
   const [done, setDone] = useState<string[]>([]);
+  const dialog = useDialog();
 
   const sync = useCallback(async () => {
     if (viewer.status === "signed-in") {
@@ -61,6 +63,7 @@ export function useGuideProgress(storageKey: string) {
 
   const toggle = async (slug: string) => {
     const isDone = done.includes(slug);
+    if (isDone && !(await dialog.confirm({ title: "শেষ করা চিহ্ন সরাবেন?", message: "এই অধ্যায়টি আবার অসম্পূর্ণ দেখাবে।", tone: "danger", confirmText: "চিহ্ন সরান", cancelText: "রেখে দিন" }))) return;
     if (viewer.status === "signed-in") {
       const ref = `${id}:${slug}`;
       setDone((d) => (isDone ? d.filter((s) => s !== slug) : [...d, slug]));

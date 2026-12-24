@@ -1,4 +1,5 @@
 "use client";
+import { useDialog } from "@/components/ui/dialogs";
 import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { cn, toBnDigits } from "@/lib/utils";
@@ -22,6 +23,7 @@ const TARGETS = [33, 100, 0];
 export function Tasbih({ compact = false }: { compact?: boolean }) {
   const [i, setI] = useState(0);
   const [n, setN] = useState(0);
+  const dialog = useDialog();
   const [target, setTarget] = useState(33);
   const [total, setTotal] = useState(0);
   const [days, setDays] = useState<Record<string, number>>({});
@@ -67,7 +69,7 @@ export function Tasbih({ compact = false }: { compact?: boolean }) {
         </button>
         <div className="mt-4 flex items-center gap-2">
           {TARGETS.map((t) => <button key={t} type="button" onClick={() => setTarget(t)} className={cn("rounded-full border px-3 py-1 text-xs font-semibold", target === t ? "border-primary bg-[#e7f3fa] text-primary" : "")}>{t ? toBnDigits(t) : "সীমাহীন"}</button>)}
-          <button type="button" onClick={() => setN(0)} aria-label="শূন্য থেকে শুরু" className="grid size-8 place-items-center rounded-full border hover:border-primary"><RotateCcw className="size-4" /></button>
+          <button type="button" onClick={async () => { if (n === 0 || (await dialog.confirm({ title: "গণনা শূন্য করবেন?", message: `এখনকার ${toBnDigits(n)} গণনা মুছে শূন্য থেকে শুরু হবে।`, tone: "danger", confirmText: "শূন্য করুন", cancelText: "না" }))) setN(0); }} aria-label="শূন্য থেকে শুরু" className="grid size-8 place-items-center rounded-full border hover:border-primary"><RotateCcw className="size-4" /></button>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">এই ডিভাইসে মোট: {toBnDigits(total)} বার · আজ {toBnDigits(days[dayKey()] ?? 0)} বার{streak > 1 ? ` · টানা ${toBnDigits(streak)} দিন` : ""}</p>
         {!compact && (

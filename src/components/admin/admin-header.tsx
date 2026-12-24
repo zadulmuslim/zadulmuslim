@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, BookMarked, ChevronDown, ExternalLink, FileText, KeyRound, LogOut, Menu, MessageCircleQuestion, PlayCircle, Plus, UserRound, X } from "lucide-react";
-import { signOut } from "@/app/actions/auth";
+import { ConfirmSignOut } from "@/components/account/confirm-sign-out";
 import { siteConfig } from "@/config/site";
 import { toBnDigits } from "@/lib/utils";
 import { AdminNav } from "./admin-nav";
@@ -147,9 +147,9 @@ export function AdminHeader({ viewer, isAdmin, pendingCount, newMessages = 0, ne
                     <Link role="menuitem" href="/account" className={menuItem}><UserRound className="size-4 text-muted-foreground" />আমার প্রোফাইল</Link>
                     <Link role="menuitem" href="/account/password" className={menuItem}><KeyRound className="size-4 text-muted-foreground" />পাসওয়ার্ড পরিবর্তন</Link>
                     <Link role="menuitem" href="/" className={menuItem}><ExternalLink className="size-4 text-muted-foreground" />সাইট দেখুন</Link>
-                    <form action={signOut}>
+                    <ConfirmSignOut>
                       <button role="menuitem" type="submit" className={`${menuItem} text-destructive`}><LogOut className="size-4" />লগআউট</button>
-                    </form>
+                    </ConfirmSignOut>
                   </div>
                 </div>
               )}
@@ -193,9 +193,9 @@ export function AdminHeader({ viewer, isAdmin, pendingCount, newMessages = 0, ne
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
               <Link href="/" className="rounded-full border px-3 py-2 text-center font-medium hover:bg-muted">সাইট দেখুন</Link>
-              <form action={signOut}>
+              <ConfirmSignOut>
                 <button type="submit" className="w-full rounded-full border px-3 py-2 font-medium hover:bg-muted">লগআউট</button>
-              </form>
+              </ConfirmSignOut>
             </div>
           </div>
         </aside>
