@@ -13,14 +13,8 @@ const LAST_KEY = "zm-quran-last";
 const arNum = (n: number) => n.toLocaleString("ar-EG", { useGrouping: false });
 const pad = (n: number) => String(n).padStart(3, "0");
 
-export const RECITERS = [
-  { id: "Alafasy_128kbps", name: "মিশারী রাশিদ আল-আফাসী" },
-  { id: "Abdul_Basit_Murattal_192kbps", name: "আব্দুল বাসিত (মুরাত্তাল)" },
-  { id: "Abdurrahmaan_As-Sudais_192kbps", name: "আব্দুর রহমান আস-সুদাইস" },
-  { id: "Husary_128kbps", name: "মাহমুদ খলীল আল-হুসারী" },
-  { id: "MaherAlMuaiqly128kbps", name: "মাহের আল-মুআইকলী" },
-  { id: "Minshawy_Murattal_128kbps", name: "মুহাম্মাদ সিদ্দীক আল-মিনশাভী" },
-] as const;
+export { RECITERS } from "@/data/reciters";
+import { RECITERS } from "@/data/reciters";
 const TRANSLATIONS = [
   { id: 0, name: "ড. আবু বকর মুহাম্মাদ যাকারিয়া" },
   { id: 161, name: "তাইসীরুল কুরআন" },

@@ -57,7 +57,7 @@ export async function DuaView({ sectionId }: { sectionId?: number }) {
               <div className="mb-3 flex items-start gap-3">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-white">{toBnDigits(i + 1)}</span>
                 <h3 className="min-w-0 flex-1 font-bold leading-snug">{h.title_bn}</h3>
-                <ArabicActions pid={`e-${h.id}`} ar={h.hadeeth_ar || undefined} bn={h.hadeeth_bn} className="-mr-2 -mt-1.5 shrink-0" path={`/hadith/${h.id}`} title={h.title_bn} bookmark={`enc:${h.id}`} text={`${h.title_bn}\n\n${h.hadeeth_ar ? h.hadeeth_ar + "\n\n" : ""}${h.hadeeth_bn}${h.attribution_bn ? "\n\n– " + h.attribution_bn : ""}`} />
+                <ArabicActions pid={`e-${h.id}`} ar={h.hadeeth_ar || undefined} bn={h.hadeeth_bn} className="-mr-2 -mt-1.5 shrink-0" path={`/hadith/${h.id}`} title={h.title_bn} bookmark={`enc:${h.id}`} source={h.attribution_bn || h.title_bn} text={`${h.title_bn}\n\n${h.hadeeth_ar ? h.hadeeth_ar + "\n\n" : ""}${h.hadeeth_bn}${h.attribution_bn ? "\n\n– " + h.attribution_bn : ""}`} />
               </div>
               {h.hadeeth_ar && <div className="rounded-lg bg-secondary/40 p-4"><ArabicText pid={`e-${h.id}`} ar={h.hadeeth_ar} className="text-[length:calc(21px*var(--ar-k,1))] leading-[2.1]" /></div>}
               <p className={cn("mt-3 whitespace-pre-line leading-relaxed", h.hadeeth_ar && "zm-tr")}>{h.hadeeth_bn}</p>

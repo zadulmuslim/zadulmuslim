@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookmarkCheck, ChevronDown, GraduationCap, Heart, LayoutDashboard, LogOut, MessageCircleQuestion, PenLine, Settings, Trophy, Type, UserRoundPen } from "lucide-react";
+import { BookmarkCheck, SlidersHorizontal, ChevronDown, GraduationCap, Heart, LayoutDashboard, LogOut, MessageCircleQuestion, PenLine, Settings, Trophy, Type, UserRoundPen } from "lucide-react";
 import { openReadingSettings } from "@/components/reading/reading-prefs";
 import { signOut } from "@/app/actions/auth";
 import { roleAtLeast, ROLE_LABEL_BN } from "@/lib/storage/categories";
@@ -85,6 +85,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
             <p className="px-3 pb-0.5 pt-1.5 text-[12px] font-semibold text-muted-foreground">আমার</p>
             {[
               { href: "/account/bookmarks", label: "আমার সংগ্রহ", hint: "বুকমার্ক করা আয়াত ও হাদীস", icon: BookmarkCheck },
+              { href: "/account/settings", label: "কাস্টমাইজেশন", hint: "ফন্ট, কণ্ঠ ও পড়ার সেটিং", icon: SlidersHorizontal },
               { href: "/account/bookmarks#progress", label: "শিক্ষার অগ্রগতি", hint: "নামাজ শিক্ষা, সুন্নাহ, হজ্জ", icon: GraduationCap },
               { href: "/names?tab=fav", label: "প্রিয় নাম", hint: "পছন্দের ইসলামিক নাম", icon: Heart },
               { href: "/account#activity", label: "আমার প্রশ্ন ও মন্তব্য", hint: "উত্তরের অবস্থা দেখুন", icon: MessageCircleQuestion },

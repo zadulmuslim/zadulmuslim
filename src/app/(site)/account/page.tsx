@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, BookmarkCheck, CalendarClock, Clock3, Compass, HandCoins, KeyRound, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, MessagesSquare, ShieldCheck, ThumbsUp, CheckCircle2 } from "lucide-react";
+import { BookOpen, BookmarkCheck, SlidersHorizontal, CalendarClock, Clock3, Compass, HandCoins, KeyRound, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, MessagesSquare, ShieldCheck, ThumbsUp, CheckCircle2 } from "lucide-react";
 import { requireUser } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { getSurahs } from "@/lib/quran";
@@ -177,6 +177,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <div className="grid grid-cols-2 gap-2 text-sm">
               {[
                 { href: "/account/bookmarks", label: "আমার সংগ্রহ", icon: BookmarkCheck },
+                { href: "/account/settings", label: "কাস্টমাইজেশন", icon: SlidersHorizontal },
                 { href: "/ask", label: "প্রশ্ন করুন", icon: MessageCircleQuestion },
                 { href: "/quran", label: "আল-কুরআন", icon: BookOpen },
                 { href: "/prayer-times", label: "নামাজের সময়", icon: Compass },

@@ -38,7 +38,7 @@ export function ArabicText({ pid, ar, className, quran = false }: { pid: string;
   }
 
   return (
-    <div>
+    <div className="zm-ar">
       <p lang="ar" dir="rtl" className={cn(quran ? "font-quran" : "font-arabic", "rounded-lg transition-[filter,background-color]", playing && "bg-[#fbf3e2]", test && !result && "select-none blur-[7px]", className)}>
         {result ? result.words.map((w, i) => <span key={i} className={result.hit[i] ? "text-[#1f6b45]" : "rounded bg-[#fdf0ef] text-[#a1352b]"}>{w} </span>) : ar}
       </p>

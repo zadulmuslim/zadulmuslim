@@ -57,7 +57,7 @@ export default async function HadithDetail({ params }: { params: Promise<{ id: s
 
       {h.hadeeth_ar && (
         <div className="mt-6 rounded-lg border bg-card p-5">
-          <ArabicActions pid={`e-${h.id}-d`} ar={h.hadeeth_ar} bn={h.hadeeth_bn} className="-mr-2 -mt-2 mb-1 justify-end" title={h.title_bn} bookmark={`enc:${h.id}`} text={`${h.title_bn}\n\n${h.hadeeth_ar}\n\n${h.hadeeth_bn}${h.attribution_bn ? "\n\n– " + h.attribution_bn : ""}`} />
+          <ArabicActions pid={`e-${h.id}-d`} ar={h.hadeeth_ar} bn={h.hadeeth_bn} className="-mr-2 -mt-2 mb-1 justify-end" title={h.title_bn} bookmark={`enc:${h.id}`} source={h.attribution_bn || h.title_bn} text={`${h.title_bn}\n\n${h.hadeeth_ar}\n\n${h.hadeeth_bn}${h.attribution_bn ? "\n\n– " + h.attribution_bn : ""}`} />
           <ArabicText pid={`e-${h.id}-d`} ar={h.hadeeth_ar} className="text-[length:calc(24px*var(--ar-k,1))] leading-[2.1]" />
           {h.attribution_ar && <p lang="ar" dir="rtl" className="font-arabic mt-2 text-sm text-muted-foreground">[{h.attribution_ar}]</p>}
         </div>
