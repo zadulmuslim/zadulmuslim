@@ -7,6 +7,7 @@ import { getArticleBySlug, relatedArticles } from "@/lib/content";
 import { Markdown } from "@/components/content/markdown";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { EditorialNote } from "@/components/content/editorial-note";
+import { ReadingProgress, ReadingToolbar } from "@/components/reading/reading-toolbar";
 import { ShareButtons } from "@/components/content/share-buttons";
 import { ArticleCard } from "@/components/content/article-card";
 import { siteConfig } from "@/config/site";
@@ -82,7 +83,9 @@ export default async function ArticlePage({ params }: { params: P }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={a.media.public_url} alt={a.media.alt_text ?? ""} className="mt-6 w-full rounded-lg border object-cover" />
           )}
-          <div className="mt-8 text-[17px]">
+          <ReadingProgress targetId="article-body" />
+          <ReadingToolbar targetId="article-body" className="mt-4" />
+          <div id="article-body" className="mt-6 text-[length:calc(17px*var(--read-k,1))]">
             <Markdown>{a.body}</Markdown>
           </div>
           <EditorialNote />
