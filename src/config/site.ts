@@ -44,20 +44,14 @@ export const mainNav = [
 ] as const;
 
 export const quickLinks = [
-  { label: "কুরআন", href: "/quran", icon: "📖" },
-  { label: "হাদীস", href: "/hadith", icon: "📜" },
-  { label: "মাসয়ালা-মাসায়েল", href: "/qa", icon: "⚖️" },
-  { label: "সীরাত", href: "/seerah", icon: "🌙" },
-  { label: "জীবনী", href: "/biography", icon: "👤" },
-  { label: "প্রবন্ধ", href: "/articles", icon: "✍️" },
-  { label: "প্রশ্নোত্তর", href: "/qa", icon: "❓" },
-  { label: "দু'আ", href: "/dua", icon: "🤲" },
-  { label: "লাইব্রেরি", href: "/library", icon: "📚" },
   { label: "নামাজের সময়", href: "/prayer-times", icon: "🕌" },
-  // Shown on phones only (fills the 3-column grid to four full rows).
-  { label: "যাকাত হিসাব", href: "/zakat", icon: "💰", mobileOnly: true },
-  { label: "অডিও-ভিডিও", href: "/lectures", icon: "🎙️", mobileOnly: true },
-  { label: "অনুসন্ধান", href: "/search", icon: "🔎", mobileOnly: true },
+  { label: "নামাজ শিক্ষা", href: "/salat", icon: "🧎" },
+  { label: "দু'আ ও যিকির", href: "/dua", icon: "🤲" },
+  { label: "সুন্নাহ", href: "/sunnah", icon: "🌿" },
+  { label: "সীরাত", href: "/seerah", icon: "🌙" },
+  { label: "হজ্জ ও উমরা", href: "/hajj", icon: "🕋" },
+  { label: "যাকাত", href: "/zakat", icon: "💰" },
+  { label: "তাসবীহ", href: "/tasbih", icon: "📿" },
 ] as const;
 
 /** Footer link columns. */
@@ -71,6 +65,7 @@ export const footerColumns = [
       { label: "সীরাত", href: "/seerah" },
       { label: "জীবনী", href: "/biography" },
       { label: "লাইব্রেরি", href: "/library" },
+      { label: "অডিও-ভিডিও", href: "/lectures" },
     ],
   },
   {
@@ -96,7 +91,6 @@ export const footerColumns = [
       { label: "মিরাছ ক্যালকুলেটর", href: "/mirath" },
       { label: "তাসবীহ", href: "/tasbih" },
       { label: "কিবলা", href: "/qibla" },
-      { label: "অডিও-ভিডিও", href: "/lectures" },
       { label: "আমার অ্যাকাউন্ট", href: "/account" },
     ],
   },
@@ -136,100 +130,71 @@ export const navGroups: NavGroup[] = [
   {
     label: "ইলম",
     href: "/quran",
-    description: "কুরআন, হাদীস, সীরাত ও ইসলামী জ্ঞানভান্ডার",
+    description: "কুরআন, হাদীস, সীরাত ও জ্ঞানভান্ডার",
     columns: [
       {
         title: "মূল উৎস",
         links: [
-          { label: "কুরআন", href: "/quran", description: "তিলাওয়াত, অনুবাদ ও তাফসীর", icon: "📖" },
-          { label: "হাদীস", href: "/hadith", description: "সহীহ হাদীস সংকলন", icon: "📜" },
-          { label: "মাসয়ালা-মাসায়েল", href: "/qa", description: "বিষয়ভিত্তিক ফিকহী মাসআলা", icon: "⚖️" },
-        ],
-      },
-      {
-        title: "ইতিহাস ও জীবনী",
-        links: [
+          { label: "আল কুরআন", href: "/quran", description: "তিলাওয়াত, অনুবাদ ও তাফসীর", icon: "📖" },
+          { label: "হাদীস", href: "/hadith", description: "কিতাব ও বিষয়ভিত্তিক হাদীস", icon: "📜" },
           { label: "সীরাত", href: "/seerah", description: "রাসূলুল্লাহ ﷺ-এর জীবনী", icon: "🌙" },
           { label: "জীবনী", href: "/biography", description: "সাহাবী, তাবেয়ী ও আলেমগণ", icon: "👤" },
-          { label: "লাইব্রেরি", href: "/library", description: "বই ও ডাউনলোডযোগ্য রিসোর্স", icon: "📚" },
+          { label: "লাইব্রেরি", href: "/library", description: "বই ও রিসোর্স", icon: "📚" },
+          { label: "অডিও-ভিডিও", href: "/lectures", description: "বয়ান, দরস, হামদ ও নাত", icon: "🎧" },
         ],
       },
     ],
-    feature: { title: "অডিও-ভিডিও", body: "নির্ভরযোগ্য আলেমদের বয়ান, দরস ও হামদ-নাত।", href: "/lectures", cta: "বয়ান দেখুন" },
   },
   {
-    label: "প্রশ্নোত্তর",
-    href: "/qa",
-    description: "বিজ্ঞ আলেমগণের শরয়ী সমাধান",
-    columns: [
-      {
-        title: "বিষয়",
-        links: [
-          { label: "নামায ও পবিত্রতা", href: "/qa?category=salah-taharah" },
-          { label: "বিবাহ ও পরিবার", href: "/qa?category=nikah-family" },
-          { label: "আধুনিক মাসায়েল", href: "/qa?category=modern-masail" },
-          { label: "আকিদা ও ঈমান", href: "/qa?category=aqidah-iman" },
-        ],
-      },
-      {
-        title: "আরও বিষয়",
-        links: [
-          { label: "রোযা", href: "/qa?category=sawm" },
-          { label: "যাকাত", href: "/qa?category=zakat" },
-          { label: "ক্রয়-বিক্রয়", href: "/qa?category=trade" },
-          { label: "সব প্রশ্নোত্তর", href: "/qa" },
-        ],
-      },
-    ],
-    feature: { title: "আপনার প্রশ্ন আছে?", body: "নাম গোপন রেখে প্রশ্ন পাঠান – আলেমগণ কুরআন-সুন্নাহর আলোকে উত্তর দেবেন।", href: "/ask", cta: "প্রশ্ন করুন" },
-  },
-  {
-    label: "প্রবন্ধ",
-    href: "/articles",
-    description: "গবেষণাধর্মী ও সহজবোধ্য প্রবন্ধ",
-    columns: [
-      {
-        title: "বিষয়ভিত্তিক",
-        links: [
-          { label: "আকিদা ও ঈমান", href: "/articles?category=aqidah" },
-          { label: "ফিকহ ও মাযহাব", href: "/articles?category=fiqh" },
-          { label: "ইবাদত ও আমল", href: "/articles?category=ibadah" },
-        ],
-      },
-      {
-        title: "জীবন ও সমাজ",
-        links: [
-          { label: "আত্মশুদ্ধি", href: "/articles?category=tazkiyah" },
-          { label: "পরিবার ও সমাজ", href: "/articles?category=family" },
-          { label: "আধুনিক সমস্যা", href: "/articles?category=contemporary" },
-        ],
-      },
-    ],
-    feature: { title: "সব প্রবন্ধ", body: "নতুন প্রকাশিত প্রবন্ধগুলো এক জায়গায় পড়ুন।", href: "/articles", cta: "প্রবন্ধ পড়ুন" },
-  },
-  {
-    label: "আমল ও টুলস",
-    href: "/dua",
-    description: "দৈনন্দিন আমলের সহায়ক",
+    label: "শিক্ষা ও আমল",
+    href: "/salat",
+    description: "ইবাদত শিখুন, প্রতিদিনের আমল করুন",
     columns: [
       {
         title: "শিক্ষা ও আমল",
         links: [
           { label: "নামাজ শিক্ষা", href: "/salat", description: "ওযু থেকে সালাম, ধাপে ধাপে", icon: "🧎" },
+          { label: "নামাজের সময়", href: "/prayer-times", description: "আপনার এলাকার ওয়াক্ত", icon: "🕌" },
+          { label: "দু'আ ও যিকির", href: "/dua", description: "কুরআন-হাদীসের দু'আ", icon: "🤲" },
           { label: "সুন্নাহ", href: "/sunnah", description: "দৈনন্দিন জীবনের সুন্নাত", icon: "🌿" },
           { label: "হজ্জ ও উমরা", href: "/hajj", description: "ইহরাম থেকে বিদায়ী তাওয়াফ", icon: "🕋" },
-          { label: "নামাজের সময়", href: "/prayer-times", description: "আপনার এলাকার ওয়াক্ত", icon: "🕌" },
-          { label: "দু'আ", href: "/dua", description: "কুরআন-হাদীসের দু'আ", icon: "🤲" },
         ],
       },
+    ],
+  },
+  {
+    label: "টুলস",
+    href: "/zakat",
+    description: "হিসাব ও দৈনন্দিন সহায়ক",
+    columns: [
       {
-        title: "হিসাব",
+        title: "টুলস",
         links: [
-          { label: "যাকাত ক্যালকুলেশন", href: "/zakat", description: "সহজে যাকাতের হিসাব", icon: "🧮" },
+          { label: "যাকাত ক্যালকুলেটর", href: "/zakat", description: "সহজে যাকাতের হিসাব", icon: "🧮" },
           { label: "মিরাছ ক্যালকুলেটর", href: "/mirath", description: "উত্তরাধিকার বণ্টন, হানাফি মতে", icon: "⚖️" },
           { label: "ডিজিটাল তাসবীহ", href: "/tasbih", description: "যিকির গণনা", icon: "📿" },
           { label: "কিবলা নির্ণয়", href: "/qibla", description: "কাবার দিক ও দূরত্ব", icon: "🧭" },
-          { label: "অডিও-ভিডিও", href: "/lectures", description: "বয়ান, দরস, হামদ ও নাত", icon: "🎧" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "প্রশ্নোত্তর ও প্রবন্ধ",
+    href: "/qa",
+    description: "আলেমগণের শরয়ী সমাধান ও লেখা",
+    columns: [
+      {
+        title: "বিষয়",
+        links: [
+          { label: "সব প্রশ্নোত্তর", href: "/qa" },
+          { label: "নামায ও পবিত্রতা", href: "/qa?category=salah-taharah" },
+          { label: "বিবাহ ও পরিবার", href: "/qa?category=nikah-family" },
+          { label: "আধুনিক মাসায়েল", href: "/qa?category=modern-masail" },
+          { label: "আকিদা ও ঈমান", href: "/qa?category=aqidah-iman" },
+          { label: "রোযা ও যাকাত", href: "/qa?category=sawm" },
+          { label: "সব প্রবন্ধ", href: "/articles" },
+          { label: "আত্মশুদ্ধি", href: "/articles?category=tazkiyah" },
+          { label: "প্রশ্ন করুন", href: "/ask" },
         ],
       },
     ],
