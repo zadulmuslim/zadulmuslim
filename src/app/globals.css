@@ -128,4 +128,5 @@
 
 /* Reading settings (components/reading/reading-prefs.tsx) */
 html.zm-hide-tr .zm-tr,
-html.zm-hide-pr .zm-pr { display: none; }
+html.zm-hide-pr .zm-pr,
+html.zm-hide-ar .zm-ar { display: none; }

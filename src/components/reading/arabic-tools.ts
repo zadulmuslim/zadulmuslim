@@ -1,4 +1,5 @@
 "use client";
+import { getPrefs, type Voice } from "@/components/reading/prefs";
 // Shared by ArabicActions (buttons) and ArabicText (the passage): listening,
 // reading aloud and the memorisation check, linked by a passage id.
 
@@ -35,39 +36,61 @@ export function matchWords(text: string, said: string) {
 let current: { stop: () => void } | null = null;
 export function stopAll() { current?.stop(); current = null; }
 
-/** Reads text aloud with the device's voice for the language (ar or bn). */
+const MALE = /\b(male|hamed|naayf|shakir|fahed|hamdan|bassel|omar|taim|rami|moaz|ali|saleh|majed|tarik|tarek|laith|hamza|jamal|maged|bashkar|pradeep|ravi|hemant|kumar|daniel|david|george|mark|guy|tom|kareem|naveed)\b/i;
+const FEMALE = /\b(female|zariya|salma|laila|layla|amira|hoda|mona|sana|nouf|rana|nabanita|tanishaa|swara|kalpana|heera|zira|samantha|karen|tessa|victoria|susan|hazel)\b/i;
+/** The device voice for a language, a male one when the reader wants it and the device has one. */
+function deviceVoice(lang: "ar" | "bn", want: Voice) {
+  const all = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
+  const like = want === "male" ? MALE : FEMALE, unlike = want === "male" ? FEMALE : MALE;
+  return all.find((v) => like.test(v.name)) ?? all.find((v) => !unlike.test(v.name)) ?? all[0];
+}
+
+/** Reads text with the device's own voice, sentence by sentence (Chrome cuts long ones off). */
+function speakDevice(text: string, lang: "ar" | "bn", onEnd: () => void, onError: (msg: string) => void) {
+  const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+  if (!synth) { onError("এই ব্রাউজারে পড়ে শোনানোর সুবিধা নেই।"); return onEnd(); }
+  const { voice: want, rate } = getPrefs();
+  const parts = text.split(/(?<=[।?!.\n؟۔])\s+/).map((x) => x.trim()).filter(Boolean);
+  let i = 0, stopped = false;
+  const go = () => {
+    const voice = deviceVoice(lang, want);
+    const next = () => {
+      if (stopped) return;
+      if (i >= parts.length) { current = null; return onEnd(); }
+      const u = new SpeechSynthesisUtterance(parts[i++]!);
+      u.lang = lang === "ar" ? "ar-SA" : "bn-BD";
+      if (voice) u.voice = voice;
+      u.rate = (lang === "ar" ? 0.85 : 0.95) * rate;
+      if (want === "male" && voice && !MALE.test(voice.name)) u.pitch = 0.8;
+      u.onend = next;
+      u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") { onError(lang === "ar" ? "এই ডিভাইসে আরবি কণ্ঠ পাওয়া যায়নি। ফোনের সেটিং থেকে Google Text-to-speech-এ আরবি ভাষা যোগ করুন।" : "এই ডিভাইসে বাংলা কণ্ঠ পাওয়া যায়নি।"); stopped = true; onEnd(); } };
+      synth.speak(u);
+    };
+    next();
+  };
+  current = { stop: () => { stopped = true; synth.cancel(); } };
+  if (synth.getVoices().length) go();
+  else { let done = false; synth.onvoiceschanged = () => { synth.onvoiceschanged = null; if (!done) { done = true; go(); } }; setTimeout(() => { if (!done) { done = true; go(); } }, 600); }
+}
+
+/** Reads a passage aloud with the device's own voice, a male one by default. */
 export function speak(text: string, lang: "ar" | "bn", onEnd: () => void, onError: (msg: string) => void) {
   stopAll();
-  const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-  if (!synth) return onError("এই ব্রাউজারে পড়ে শোনানোর সুবিধা নেই।");
-  const pick = () => synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
-  const go = () => {
-    const voice = pick();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === "ar" ? "ar-SA" : "bn-BD";
-    if (voice) u.voice = voice;
-    u.rate = lang === "ar" ? 0.85 : 0.95;
-    u.onend = onEnd;
-    u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") onError(lang === "ar" ? "এই ডিভাইসে আরবি কণ্ঠ পাওয়া যায়নি। ফোনের সেটিং থেকে Google Text-to-speech-এ আরবি ভাষা যোগ করুন।" : "এই ডিভাইসে বাংলা কণ্ঠ পাওয়া যায়নি।"); onEnd(); };
-    current = { stop: () => synth.cancel() };
-    synth.speak(u);
-  };
-  if (synth.getVoices().length) go();
-  else { synth.onvoiceschanged = () => { synth.onvoiceschanged = null; go(); }; setTimeout(() => { if (!current) go(); }, 600); }
+  speakDevice(text, lang, onEnd, onError);
 }
 
 const pad = (n: number) => String(n).padStart(3, "0");
-/** Plays ayahs one after another with the reciter chosen in the Quran reader. */
+/** Plays ayahs one after another with the reciter chosen in the settings. */
 export function playAyahs(ref: [number, number, number?], onEnd: () => void, onError: (msg: string) => void) {
   stopAll();
-  let reciter = "Alafasy_128kbps";
-  try { reciter = JSON.parse(localStorage.getItem("zm-quran-prefs") ?? "{}").reciter || reciter; } catch {}
+  const { reciter, rate } = getPrefs();
   const [s, from, to = from] = ref;
   const audio = new Audio();
   let n = from, stopped = false;
   const next = () => {
     if (stopped || n > to) { current = null; return onEnd(); }
     audio.src = `https://everyayah.com/data/${reciter}/${pad(s)}${pad(n)}.mp3`;
+    audio.playbackRate = rate;
     n++;
     audio.play().catch(() => { onError("তিলাওয়াত চালু করা যায়নি। ইন্টারনেট সংযোগ দেখুন।"); onEnd(); });
   };

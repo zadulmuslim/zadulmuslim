@@ -100,7 +100,7 @@ export const fmtNum = (n: number) => String(n).replace(/\d/g, (d) => "০১২�
 export function toCard(h: BookHadith, book: HadithBook, chapterName?: string) {
   const tone = (g: string): "sahih" | "hasan" | "daif" | "other" => { const k = g.toLowerCase(); return k.includes("sahih") ? "sahih" : k.includes("hasan") ? "hasan" : k.includes("da") || k.includes("mau") || k.includes("munkar") ? "daif" : "other"; };
   const grades = isSahihBook(book.slug) ? [{ name: "", grade: "সহীহ", tone: "sahih" as const }] : h.grades.map((g) => ({ name: graderBn(g.name), grade: gradeBn(g.grade), tone: tone(g.grade) }));
-  return { book: book.slug, bookName: book.name_bn, num: h.num, numLabel: fmtNum(h.num), chapterName, text_bn: h.text_bn, text_ar: h.text_ar, grades, href: `/hadith/books/${book.slug}/${h.num}` };
+  return { book: book.slug, bookName: book.name_bn, num: h.num, numLabel: fmtNum(h.num), intlLabel: h.ar_num != null && Math.floor(h.ar_num) !== h.num ? fmtNum(Math.floor(h.ar_num)) : undefined, chapterName, text_bn: h.text_bn, text_ar: h.text_ar, grades, href: `/hadith/books/${book.slug}/${h.num}` };
 }
 
 /** Hadiths in the books database (0 if it is not reachable). */
