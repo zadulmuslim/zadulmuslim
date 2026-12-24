@@ -30,6 +30,7 @@ export interface DayTimes {
   maghrib: Date;
   isha: Date;
   midnight: Date;
+  lastThird: Date;
   nextFajr: Date;
 }
 
@@ -74,6 +75,7 @@ export function computeDay(lat: number, lng: number, y: number, m: number, d: nu
     maghrib: t.maghrib,
     isha: t.isha,
     midnight: new SunnahTimes(t).middleOfTheNight,
+    lastThird: new SunnahTimes(t).lastThirdOfTheNight,
     nextFajr: next.fajr,
   };
 }
@@ -109,9 +111,9 @@ function dayPart(h: number): string {
   return "রাত";
 }
 
-/** "ভোর ৪:৫৮" style time in Bangladesh time. */
-export function formatTime(d: Date, withPart = true): string {
-  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d).split(":").map(Number) as [number, number];
+/** "ভোর ৪:৫৮" style time (Bangladesh time unless a time zone is given). */
+export function formatTime(d: Date, withPart = true, tz: string = TZ): string {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d).split(":").map(Number) as [number, number];
   const h12 = h % 12 === 0 ? 12 : h % 12;
   const text = `${toBnDigits(h12)}:${toBnDigits(String(m).padStart(2, "0"))}`;
   return withPart ? `${dayPart(h)} ${text}` : text;

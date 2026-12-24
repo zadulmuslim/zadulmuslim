@@ -4,8 +4,8 @@ import { PrayerTimesTool } from "@/components/tools/prayer-times";
 import { DISTRICTS } from "@/data/districts";
 
 export const metadata: Metadata = {
-  title: "নামাজের সময়সূচি – বাংলাদেশের ৬৪ জেলা",
-  description: "বাংলাদেশের ৬৪ জেলার আজকের নামাজের সময়, সাহরি-ইফতার, নিষিদ্ধ সময় ও মাসিক সময়সূচি (হানাফী আসর)।",
+  title: "নামাজের সময়সূচি – বাংলাদেশের ৬৪ জেলা ও বিশ্বের শহর",
+  description: "আজকের নামাজের সময়, পরের ওয়াক্তের কাউন্টডাউন, সাহরি-ইফতার, তাহাজ্জুদ-ইশরাক-চাশতের সময়, নিষিদ্ধ সময় ও মাসিক সময়সূচি: বাংলাদেশের ৬৪ জেলা ও বিশ্বের বিভিন্ন শহরের জন্য।",
   alternates: { canonical: "/prayer-times" },
 };
 
@@ -13,10 +13,10 @@ export default async function PrayerTimesPage({ searchParams }: { searchParams: 
   const { district } = await searchParams;
   const valid = district && DISTRICTS.some((d) => d.slug === district) ? district : undefined;
   return (
-    <section className="mx-auto max-w-5xl px-4 py-8 md:py-12">
+    <section className="mx-auto max-w-6xl px-4 py-4 md:py-6">
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "নামাজের সময়" }]} />
-      <h1 className="text-3xl font-bold text-primary">নামাজের সময়সূচি</h1>
-      <p className="mb-6 mt-1 text-muted-foreground">আপনার জেলা বেছে নিন – আজকের ওয়াক্ত, সাহরি-ইফতার ও পুরো মাসের সময়সূচি।</p>
+      <h1 className="text-[clamp(24px,5vw,32px)] font-bold text-[#0d3550]">নামাজের সময়সূচি</h1>
+      <p className="mb-4 mt-1 text-[15px] text-muted-foreground">আপনার লোকেশন বেছে নিন: আজকের ওয়াক্ত, সাহরি-ইফতার, নফল ও নিষিদ্ধ সময় এবং পুরো মাসের সময়সূচি।</p>
       <PrayerTimesTool initialSlug={valid} />
     </section>
   );
