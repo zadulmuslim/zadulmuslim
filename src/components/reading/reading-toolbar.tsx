@@ -23,7 +23,7 @@ export function ReadingProgress({ targetId }: { targetId: string }) {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [targetId]);
-  return <div aria-hidden className="fixed inset-x-0 top-[var(--nav-h)] z-30 h-[3px] bg-transparent print:hidden"><div className="h-full bg-[#e6b740] transition-[width] duration-100" style={{ width: `${p * 100}%` }} /></div>;
+  return <div aria-hidden className="fixed inset-x-0 top-[var(--nav-h)] z-30 h-[2px] bg-[#0b5f8a]/10 print:hidden"><div className="h-full rounded-r-full bg-gradient-to-r from-[#0b5f8a] to-[#2b8fc6] transition-[width] duration-100" style={{ width: `${p * 100}%` }} /></div>;
 }
 
 /** Text size, listen (male voice by default), print and copy link for an article or answer. */

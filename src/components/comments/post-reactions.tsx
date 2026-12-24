@@ -3,21 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useViewer } from "@/components/layout/viewer";
 import { useDialog } from "@/components/ui/dialogs";
+import { ThumbsUp, MessageSquare } from "lucide-react";
+import { REACTION_META as R, REACTION_ORDER, ReactionBadge, type Reaction } from "@/components/comments/reaction-icons";
 import { cn, toBnDigits } from "@/lib/utils";
 
 type TargetType = "question" | "article" | "hadith" | "lecture";
-type Reaction = "like" | "love" | "care" | "wow" | "sad" | "dua";
 type Counts = Partial<Record<Reaction, number>>;
-
-const REACTIONS: { kind: Reaction; emoji: string; label: string; color: string }[] = [
-  { kind: "like", emoji: "👍", label: "লাইক", color: "text-blue-600" },
-  { kind: "love", emoji: "❤️", label: "ভালোবাসা", color: "text-rose-600" },
-  { kind: "care", emoji: "🤗", label: "পাশে আছি", color: "text-amber-600" },
-  { kind: "wow", emoji: "😮", label: "বিস্ময়", color: "text-amber-600" },
-  { kind: "sad", emoji: "😢", label: "দুঃখিত", color: "text-amber-600" },
-  { kind: "dua", emoji: "🤲", label: "আমীন", color: "text-primary" },
-];
-const R = Object.fromEntries(REACTIONS.map((r) => [r.kind, r])) as Record<Reaction, (typeof REACTIONS)[number]>;
 
 /** Facebook-style reactions for a whole post. Updates instantly; the server is told in the background. */
 export function PostReactions({ type, id }: { type: TargetType; id: string | number }) {
@@ -101,10 +92,10 @@ export function PostReactions({ type, id }: { type: TargetType; id: string | num
         <div className="flex items-center justify-between gap-2 border-b px-4 py-2 text-sm text-muted-foreground">
           <span
             className="flex items-center gap-1.5"
-            title={(Object.entries(counts) as [Reaction, number][]).filter(([, n]) => n > 0).map(([k, n]) => `${R[k].label} ${toBnDigits(n)}`).join(" · ")}
+            title={(Object.entries(counts) as [Reaction, number][]).filter(([, n]) => n > 0).map(([k, n]) => `${R[k].label} ${toBnDigits(n)}`).join(", ")}
           >
             <span className="flex -space-x-0.5">
-              {top.map((k) => <span key={k} className="grid size-5 place-items-center rounded-full bg-card text-[13px] ring-2 ring-card">{R[k].emoji}</span>)}
+              {top.map((k) => <ReactionBadge key={k} kind={k} size={20} className="ring-2 ring-card" />)}
             </span>
             {summary}
           </span>
@@ -119,16 +110,17 @@ export function PostReactions({ type, id }: { type: TargetType; id: string | num
         >
           {open && (
             <div role="toolbar" aria-label="প্রতিক্রিয়া" className="absolute bottom-full left-0 z-30 mb-1 flex gap-0.5 rounded-full bg-card p-1 shadow-[0_2px_12px_rgba(0,0,0,0.12)] ring-1 ring-border">
-              {REACTIONS.map((r) => (
+              {REACTION_ORDER.map((k) => (
                 <button
-                  key={r.kind}
+                  key={k}
                   type="button"
-                  title={r.label}
-                  aria-label={r.label}
-                  onClick={() => void pick(mine === r.kind ? null : r.kind)}
-                  className={cn("grid size-10 place-items-center rounded-full text-2xl transition-transform duration-100 hover:-translate-y-1 hover:scale-125", mine === r.kind && "bg-primary/10")}
+                  title={R[k].label}
+                  aria-label={R[k].label}
+                  onClick={() => void pick(mine === k ? null : k)}
+                  className={cn("group relative grid size-11 place-items-center rounded-full transition-transform duration-100 hover:-translate-y-1 hover:scale-125", mine === k && "bg-primary/10")}
                 >
-                  {r.emoji}
+                  <ReactionBadge kind={k} size={36} />
+                  <span className="pointer-events-none absolute -top-7 hidden whitespace-nowrap rounded-full bg-[#0d3550]/90 px-2 py-0.5 text-[11px] font-semibold text-white group-hover:block">{R[k].label}</span>
                 </button>
               ))}
             </div>
@@ -137,7 +129,7 @@ export function PostReactions({ type, id }: { type: TargetType; id: string | num
             type="button"
             disabled={!ready}
             aria-pressed={Boolean(mine)}
-            className={cn("flex w-full select-none items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted disabled:opacity-60", meta?.color)}
+            className={cn("flex w-full select-none items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted disabled:opacity-60", meta?.text)}
             onTouchStart={() => { longPressed.current = false; clear(); timer.current = setTimeout(() => { longPressed.current = true; setOpen(true); }, 350); }}
             onTouchEnd={clear}
             onTouchMove={clear}
@@ -148,12 +140,12 @@ export function PostReactions({ type, id }: { type: TargetType; id: string | num
               void pick(mine ? null : "like");
             }}
           >
-            <span className={cn("text-lg leading-none transition-transform", pop && "scale-125")}>{meta ? meta.emoji : "👍"}</span>
+            <span className={cn("transition-transform", pop && "scale-125")}>{mine ? <ReactionBadge kind={mine} size={22} /> : <ThumbsUp className="size-5" strokeWidth={1.8} />}</span>
             {meta ? meta.label : "লাইক"}
           </button>
         </div>
         <a href="#comments" className="flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold text-muted-foreground transition hover:bg-muted">
-          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+          <MessageSquare className="size-5" strokeWidth={1.8} aria-hidden />
           মন্তব্য
         </a>
       </div>

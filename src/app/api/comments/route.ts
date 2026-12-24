@@ -27,6 +27,7 @@ const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("edit"), commentId: z.uuid(), body: bodySchema }),
   z.object({ action: z.literal("delete"), commentId: z.uuid() }),
   z.object({ action: z.literal("report"), commentId: z.uuid(), reason: z.string().max(300).optional() }),
+  z.object({ action: z.literal("like"), commentId: z.uuid(), on: z.boolean() }),
   z.object({ action: z.literal("moderate"), commentId: z.uuid(), status: z.enum(["visible", "hidden"]) }),
 ]);
 
@@ -66,6 +67,9 @@ export async function POST(req: NextRequest) {
   const mine = c.author_id === user.id;
 
   switch (a.action) {
+    case "like":
+      await db.d1.prepare(a.on ? "INSERT OR IGNORE INTO comment_likes (comment_id, user_id) VALUES (?, ?)" : "DELETE FROM comment_likes WHERE comment_id = ? AND user_id = ?").bind(c.id, user.id).run();
+      break;
     case "edit":
       if (!mine) return err("শুধু নিজের মন্তব্য সম্পাদনা করা যায়।", 403);
       await db.from("comments").update({ body: a.body, edited_at: new Date().toISOString() }).eq("id", c.id);

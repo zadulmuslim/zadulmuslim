@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useViewer, Avatar } from "@/components/layout/viewer";
 import { useDialog } from "@/components/ui/dialogs";
+import { ChevronDown, MessageSquareReply, MoreHorizontal } from "lucide-react";
+import { ReactionBadge } from "@/components/comments/reaction-icons";
 import { cn, toBnDigits } from "@/lib/utils";
 
 type TargetType = "question" | "article" | "hadith" | "lecture";
@@ -15,8 +17,10 @@ interface CommentDTO {
   createdAt: string;
   editedAt: string | null;
   hidden: boolean;
-  author: { id: string; name: string; avatar: string | null; badge: string | null };
+  author: { id: string; name: string; avatar: string | null; badge: string | null; headline: string | null };
   mine: boolean;
+  likes: number;
+  liked: boolean;
 }
 interface Thread { comments: CommentDTO[]; total: number; viewer: { id: string; canModerate: boolean } | null }
 
@@ -173,42 +177,31 @@ export function Comments({ type, id, title = "মন্তব্য" }: { type: 
   const total = thread?.total ?? 0;
 
   return (
-    <section ref={sectionRef} id="comments" className="mt-10 scroll-mt-24 rounded-lg border border-border bg-card p-4 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-foreground">
-          {title} {thread && <span className="text-muted-foreground">({toBnDigits(total)})</span>}
-        </h2>
-        {roots.length > 1 && (
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="sr-only">সাজান</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30">
-              <option value="relevant">প্রাসঙ্গিক আগে</option>
-              <option value="newest">নতুন আগে</option>
-              <option value="oldest">পুরনো আগে</option>
-            </select>
-          </label>
-        )}
-      </div>
+    <section ref={sectionRef} id="comments" className="mt-10 scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-6">
+      <h2 className="mb-4 text-lg font-bold text-[#0d3550]">
+        {title} {thread && <span className="font-semibold text-muted-foreground">({toBnDigits(total)})</span>}
+      </h2>
 
       {signedIn ? (
         <Composer
-          avatar={<Avatar viewer={viewer} size={36} />}
-          placeholder="আপনার মন্তব্য লিখুন…"
+          avatar={<Avatar viewer={viewer} size={40} />}
+          placeholder="মন্তব্য যোগ করুন…"
           onSubmit={(body) => post({ action: "create", type, id: targetId, body })}
         />
       ) : viewer.status === "anonymous" ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-primary/5 px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e1ebf2] bg-[#f6f9fb] px-4 py-3 text-sm">
           <span className="text-foreground">মন্তব্য করতে লগইন করুন।</span>
           <div className="flex gap-2">
-            <Link href={`/login?next=${encodeURIComponent(pathname + "#comments")}`} className="rounded-lg bg-primary px-3 py-1.5 font-medium text-white hover:bg-primary/90">লগইন</Link>
-            <Link href={`/signup?next=${encodeURIComponent(pathname + "#comments")}`} className="rounded-lg border border-primary/30 px-3 py-1.5 font-medium text-primary hover:bg-primary/5">নিবন্ধন</Link>
+            <Link href={`/login?next=${encodeURIComponent(pathname + "#comments")}`} className="rounded-full bg-primary px-4 py-1.5 font-semibold text-white hover:bg-primary/90">লগইন</Link>
+            <Link href={`/signup?next=${encodeURIComponent(pathname + "#comments")}`} className="rounded-full border border-primary px-4 py-1.5 font-semibold text-primary hover:bg-primary/5">নিবন্ধন</Link>
           </div>
         </div>
       ) : null}
 
-      <p className="mt-3 text-xs text-muted-foreground">শালীন ও প্রাসঙ্গিক মন্তব্য করুন। শরঈ প্রশ্ন থাকলে <Link href="/ask" className="text-primary underline">আলেমদের কাছে প্রশ্ন করুন</Link>।</p>
+      {roots.length > 1 && <SortMenu sort={sort} setSort={setSort} />}
+      <p className="mt-2.5 pl-[52px] text-xs text-muted-foreground">শালীন ও প্রাসঙ্গিক মন্তব্য করুন। শরঈ প্রশ্ন থাকলে <Link href="/ask" className="text-primary underline">আলেমদের কাছে প্রশ্ন করুন</Link>।</p>
 
-      <div className="mt-5 space-y-5">
+      <div className="mt-5 space-y-4">
         {!thread && !error && <Skeleton />}
         {error && (
           <p className="text-sm text-muted-foreground">
@@ -237,13 +230,13 @@ export function Comments({ type, id, title = "মন্তব্য" }: { type: 
               focusId={focusId}
             />
             {signedIn && replyTo?.rootId === c.id && (
-              <div className="ml-11 mt-2 sm:ml-12">
+              <div className="ml-[52px] mt-3">
                 <Composer
                   key={replyTo.key}
                   autoFocus
                   small
                   initial={replyTo.mention ? `@${replyTo.mention} ` : ""}
-                  avatar={<Avatar viewer={viewer} size={28} />}
+                  avatar={<Avatar viewer={viewer} size={32} />}
                   placeholder={`${c.author.name}-কে উত্তর দিন…`}
                   onCancel={() => setReplyTo(null)}
                   onSubmit={async (body) => {
@@ -258,8 +251,8 @@ export function Comments({ type, id, title = "মন্তব্য" }: { type: 
         ))}
 
         {roots.length > shown && (
-          <button onClick={() => setShown((n) => n + PAGE)} className="text-sm font-semibold text-muted-foreground hover:text-foreground hover:underline">
-            আরও মন্তব্য দেখুন ({toBnDigits(roots.length - shown)})
+          <button onClick={() => setShown((n) => n + PAGE)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+            <MessageSquareReply className="size-4" aria-hidden />আরও মন্তব্য দেখুন ({toBnDigits(roots.length - shown)})
           </button>
         )}
       </div>
@@ -314,43 +307,77 @@ function Composer({
     if (ok) setText("");
   };
 
+  const [focused, setFocused] = useState(false);
+  const open = focused || Boolean(text.trim()) || Boolean(onCancel);
   return (
-    <div className="flex items-start gap-2">
+    <div className="flex items-start gap-3">
       {avatar}
-      <div className={cn("flex-1 rounded-lg bg-muted ring-1 ring-border transition focus-within:ring-2 focus-within:ring-primary/40", small ? "px-3 py-1.5" : "px-4 py-2")}>
-        <textarea
-          ref={ref}
-          rows={1}
-          value={text}
-          maxLength={3000}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void submit(); }
-            if (e.key === "Escape" && onCancel) onCancel();
-          }}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          className="block w-full resize-none bg-transparent text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
-        />
-        {(text.trim() || onCancel) && (
-          <div className="mt-1 flex items-center justify-end gap-2">
+      <div className="min-w-0 flex-1">
+        <div className={cn("border border-[#c9d3da] bg-white transition-[border-radius,box-shadow] focus-within:border-[#0d3550] focus-within:shadow-[0_0_0_1px_#0d3550]", open && text.includes("\n") ? "rounded-2xl" : "rounded-[22px]", small ? "px-3.5 py-1.5" : "px-4 py-2")}>
+          <textarea
+            ref={ref}
+            rows={1}
+            value={text}
+            maxLength={3000}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void submit(); }
+              if (e.key === "Escape" && onCancel) onCancel();
+            }}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            className="block w-full resize-none overflow-hidden bg-transparent py-0.5 text-[15px] leading-relaxed text-foreground placeholder:text-[#5f6b73] focus:outline-none"
+          />
+        </div>
+        {open && (
+          <div className="mt-2 flex items-center justify-end gap-2">
             {text.length > 2500 && <span className="mr-auto text-xs text-muted-foreground">{toBnDigits(3000 - text.length)} অক্ষর বাকি</span>}
-            {onCancel && <button type="button" onClick={onCancel} className="rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-muted/60">বাতিল</button>}
+            {onCancel && <button type="button" onClick={onCancel} className="rounded-full px-3.5 py-1 text-sm font-semibold text-muted-foreground hover:bg-muted">বাতিল</button>}
             <button
               type="button"
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => void submit()}
               disabled={!text.trim() || busy}
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white transition hover:bg-primary/90 disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-white transition hover:bg-[#094e72] disabled:bg-[#c9d3da] disabled:text-white"
               title="Ctrl+Enter"
             >
-              {busy ? <span className="size-3 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : (
-                <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor" aria-hidden><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z" /></svg>
-              )}
-              পাঠান
+              {busy && <span className="size-3 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+              {small ? "উত্তর দিন" : "মন্তব্য করুন"}
             </button>
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function SortMenu({ sort, setSort }: { sort: Sort; setSort: (s: Sort) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+  const LABEL: Record<Sort, [string, string]> = { relevant: ["সবচেয়ে প্রাসঙ্গিক", "আলোচিত মন্তব্য আগে"], newest: ["সবচেয়ে নতুন", "সব মন্তব্য, নতুনগুলো আগে"], oldest: ["সবচেয়ে পুরনো", "যে ক্রমে মন্তব্য এসেছে"] };
+  return (
+    <div ref={ref} className="relative mt-4">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[13.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+        {LABEL[sort][0]}<ChevronDown className="size-4" aria-hidden />
+      </button>
+      {open && (
+        <div role="menu" className="absolute left-0 top-full z-20 mt-1 w-64 overflow-hidden rounded-xl bg-card py-1 shadow-[0_2px_12px_rgba(0,0,0,0.14)] ring-1 ring-border">
+          {(Object.keys(LABEL) as Sort[]).map((k) => (
+            <button key={k} role="menuitemradio" aria-checked={sort === k} onClick={() => { setSort(k); setOpen(false); }} className={cn("block w-full px-4 py-2 text-left hover:bg-muted", sort === k && "bg-[#e7f3fa]")}>
+              <span className="block text-sm font-semibold text-foreground">{LABEL[k][0]}</span>
+              <span className="block text-xs text-muted-foreground">{LABEL[k][1]}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -365,14 +392,14 @@ function Replies({
   if (!list.length) return null;
   const visible = open || forceOpen ? list : [];
   return (
-    <div className="ml-11 mt-2 space-y-3 border-l-2 border-border/70 pl-3 sm:ml-12">
+    <div className="ml-[52px] mt-3 space-y-3">
       {visible.map((r) => (
         <CommentItem key={r.id} c={r} thread={thread} signedIn={signedIn} post={post} small focused={focusId === r.id} onReply={() => onReply(r.author.name)} />
       ))}
       {!(open || forceOpen) && (
-        <button onClick={() => setOpen(true)} className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v5" /></svg>
-          {list.length === 1 ? `${list[0]!.author.name} উত্তর দিয়েছেন` : `আরও ${toBnDigits(list.length)}টি উত্তর দেখুন`}
+        <button onClick={() => setOpen(true)} className="flex items-center gap-2 rounded-full px-2 py-1 text-[13.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+          <PersonAvatar name={list[list.length - 1]!.author.name} url={list[list.length - 1]!.author.avatar} size={24} />
+          {list.length === 1 ? `${list[0]!.author.name}-এর উত্তর দেখুন` : `${toBnDigits(list.length)}টি উত্তর দেখুন`}
         </button>
       )}
     </div>
@@ -422,9 +449,16 @@ function CommentItem({
     ...(c.mine || canModerate ? [{ label: "মুছে ফেলুন", onClick: remove, danger: true }] : []),
   ];
 
+  const like = () => {
+    if (!signedIn) { window.location.href = `/login?next=${encodeURIComponent(pathname + "#comments")}`; return; }
+    void post({ action: "like", commentId: c.id, on: !c.liked }, patch({ liked: !c.liked, likes: Math.max(0, c.likes + (c.liked ? -1 : 1)) }));
+  };
+  const replyCount = small ? 0 : thread.comments.filter((x) => x.parentId === c.id).length;
+  const dot = <span aria-hidden className="text-[#9aa6ae]">·</span>;
+
   return (
-    <article id={`comment-${c.id}`} className={cn("flex scroll-mt-28 gap-2 rounded-lg transition-shadow duration-700", c.hidden && "opacity-60", focused && "ring-2 ring-accent ring-offset-4 ring-offset-card")}>
-      <PersonAvatar name={c.author.name} url={c.author.avatar} size={small ? 28 : 36} />
+    <article id={`comment-${c.id}`} className={cn("flex scroll-mt-28 gap-3 rounded-lg transition-shadow duration-700", c.hidden && "opacity-60", focused && "ring-2 ring-accent ring-offset-4 ring-offset-card")}>
+      <PersonAvatar name={c.author.name} url={c.author.avatar} size={small ? 32 : 40} />
       <div className="min-w-0 flex-1">
         {editing ? (
           <Composer
@@ -441,22 +475,31 @@ function CommentItem({
           />
         ) : (
           <>
-            <div className="w-fit max-w-full rounded-lg bg-muted px-3.5 py-2">
-              <div className="flex flex-wrap items-center gap-x-1.5 text-[13px] font-semibold text-foreground">
-                {c.author.name}
-                {c.author.badge && <span className="rounded bg-primary/10 px-1.5 py-px text-[10px] font-semibold text-primary">{c.author.badge}</span>}
-                {c.hidden && <span className="rounded bg-amber-100 px-1.5 py-px text-[10px] font-semibold text-amber-800">লুকানো</span>}
+            <div className="rounded-xl rounded-tl-none bg-[#f2f4f5] px-3.5 pb-2.5 pt-2">
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-x-1.5 text-[14px] font-bold leading-snug text-[#0d3550]">
+                    {c.author.name}
+                    {c.author.badge && <span className="rounded bg-primary/10 px-1.5 py-px text-[10.5px] font-semibold text-primary">{c.author.badge}</span>}
+                    {c.mine && <span className="rounded bg-[#e7ecef] px-1.5 py-px text-[10.5px] font-semibold text-[#5f6b73]">আপনি</span>}
+                    {c.hidden && <span className="rounded bg-amber-100 px-1.5 py-px text-[10.5px] font-semibold text-amber-800">লুকানো</span>}
+                  </p>
+                  {c.author.headline && <p className="truncate text-[12px] leading-snug text-muted-foreground">{c.author.headline}</p>}
+                </div>
+                <time dateTime={c.createdAt} title={new Date(c.createdAt).toLocaleString("bn-BD")} className="shrink-0 pt-0.5 text-[12px] text-muted-foreground">{timeAgo(c.createdAt)}{c.editedAt && " · সম্পাদিত"}</time>
+                <Menu items={menu} />
               </div>
-              <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-foreground">
+              <p className="mt-1.5 whitespace-pre-line break-words text-[15px] leading-relaxed text-foreground">
                 <RichText text={long ? c.body.slice(0, 380) + "…" : c.body} />
-                {long && <button onClick={() => setExpanded(true)} className="ml-1 font-semibold text-muted-foreground hover:underline">আরও দেখুন</button>}
+                {long && <button onClick={() => setExpanded(true)} className="ml-1 font-semibold text-muted-foreground hover:underline">…আরও দেখুন</button>}
               </p>
             </div>
-            <div className="mt-0.5 flex items-center gap-3 pl-2 text-xs font-semibold text-muted-foreground">
-              <time dateTime={c.createdAt} title={new Date(c.createdAt).toLocaleString("bn-BD")} className="font-normal">{timeAgo(c.createdAt)}</time>
-              {signedIn && <button onClick={onReply} className="hover:text-foreground hover:underline">উত্তর দিন</button>}
-              {c.editedAt && <span className="font-normal">সম্পাদিত</span>}
-              <Menu items={menu} />
+            <div className="mt-1 flex items-center gap-1 pl-1 text-[13px] font-semibold text-muted-foreground">
+              <button onClick={like} aria-pressed={c.liked} className={cn("rounded px-1.5 py-0.5 hover:bg-muted", c.liked && "text-[#1662d4]")}>লাইক</button>
+              {c.likes > 0 && <span className="inline-flex items-center gap-1 font-normal">{dot}<ReactionBadge kind="like" size={16} />{toBnDigits(c.likes)}</span>}
+              <span aria-hidden className="mx-1 h-3.5 w-px bg-[#cfd8de]" />
+              {signedIn ? <button onClick={onReply} className="rounded px-1.5 py-0.5 hover:bg-muted">উত্তর দিন</button> : <span className="px-1.5">উত্তর</span>}
+              {replyCount > 0 && <span className="inline-flex items-center gap-1 font-normal">{dot}{toBnDigits(replyCount)}টি উত্তর</span>}
             </div>
           </>
         )}
@@ -478,7 +521,7 @@ function Menu({ items }: { items: { label: string; onClick: () => void; danger?:
   }, [open]);
   if (!items.length) return null;
   return (
-    <div ref={ref} className="relative ml-auto shrink-0">
+    <div ref={ref} className="relative -mr-1.5 -mt-0.5 shrink-0">
       <button
         type="button"
         aria-label="আরও অপশন"
@@ -486,10 +529,10 @@ function Menu({ items }: { items: { label: string; onClick: () => void; danger?:
         onClick={() => setOpen((o) => !o)}
         className="grid size-7 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground aria-expanded:bg-muted"
       >
-        <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+        <MoreHorizontal className="size-4" aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-40 overflow-hidden rounded-lg bg-card py-1 shadow-[0_2px_12px_rgba(0,0,0,0.12)] ring-1 ring-border">
+        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-xl bg-card py-1 shadow-[0_2px_12px_rgba(0,0,0,0.12)] ring-1 ring-border">
           {items.map((it) => (
             <button
               key={it.label}

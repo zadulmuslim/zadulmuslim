@@ -16,8 +16,10 @@ export interface CommentDTO {
   createdAt: string;
   editedAt: string | null;
   hidden: boolean;
-  author: { id: string; name: string; avatar: string | null; badge: string | null };
+  author: { id: string; name: string; avatar: string | null; badge: string | null; headline: string | null };
   mine: boolean;
+  likes: number;
+  liked: boolean;
 }
 
 export interface ThreadDTO {
@@ -62,19 +64,20 @@ const COLS = "id, parent_id, author_id, body, status, edited_at, created_at";
 /** Display name, avatar and staff badge for a set of authors. */
 async function authorsOf(ids: string[]) {
   const db = (await getDb());
-  const { data: profiles } = ids.length ? await db.from("profiles").select("id, display_name, role, avatar_media_id").in("id", ids) : { data: [] };
+  const { data: profiles } = ids.length ? await db.from("profiles").select("id, display_name, role, avatar_media_id, occupation, location").in("id", ids) : { data: [] };
   const avatarIds = (profiles ?? []).map((p) => p.avatar_media_id).filter((x): x is string => Boolean(x));
   const { data: media } = avatarIds.length ? await db.from("media").select("id, public_url").in("id", avatarIds) : { data: [] };
   const avatarOf = new Map((media ?? []).map((m) => [m.id, m.public_url]));
   return new Map(
     (profiles ?? []).map((p) => [
       p.id,
-      { id: p.id, name: p.display_name?.trim() || "পাঠক", avatar: (p.avatar_media_id && avatarOf.get(p.avatar_media_id)) || null, badge: BADGE[p.role] ?? null },
+      { id: p.id, name: p.display_name?.trim() || "পাঠক", avatar: (p.avatar_media_id && avatarOf.get(p.avatar_media_id)) || null, badge: BADGE[p.role] ?? null, headline: [p.occupation, p.location].map((x) => x?.trim()).filter(Boolean).join(" · ") || null },
     ]),
   );
 }
 
-function toDTO(c: Row, authors: Awaited<ReturnType<typeof authorsOf>>, viewerId: string | null): CommentDTO {
+type Likes = { count: Map<string, number>; mine: Set<string> };
+function toDTO(c: Row, authors: Awaited<ReturnType<typeof authorsOf>>, viewerId: string | null, likes?: Likes): CommentDTO {
   return {
     id: c.id,
     parentId: c.parent_id,
@@ -82,8 +85,10 @@ function toDTO(c: Row, authors: Awaited<ReturnType<typeof authorsOf>>, viewerId:
     createdAt: c.created_at,
     editedAt: c.edited_at,
     hidden: c.status === "hidden",
-    author: authors.get(c.author_id) ?? { id: c.author_id, name: "পাঠক", avatar: null, badge: null },
+    author: authors.get(c.author_id) ?? { id: c.author_id, name: "পাঠক", avatar: null, badge: null, headline: null },
     mine: viewerId === c.author_id,
+    likes: likes?.count.get(c.id) ?? 0,
+    liked: likes?.mine.has(c.id) ?? false,
   };
 }
 
@@ -96,8 +101,15 @@ export async function loadThread(type: TargetType, id: string, viewer: SessionUs
   const { data: rows } = await q;
   const list = (rows ?? []) as Row[];
   const authors = await authorsOf([...new Set(list.map((c) => c.author_id))]);
+  const likes: Likes = { count: new Map(), mine: new Set() };
+  if (list.length) {
+    const { results } = await db.d1.prepare(
+      "SELECT l.comment_id AS id, COUNT(*) AS n, SUM(l.user_id = ?) AS me FROM comment_likes l JOIN comments c ON c.id = l.comment_id WHERE c.target_type = ? AND c.target_id = ? GROUP BY l.comment_id",
+    ).bind(viewer?.id ?? "", type, id).all<{ id: string; n: number; me: number }>();
+    for (const r of results ?? []) { likes.count.set(r.id, r.n); if (r.me) likes.mine.add(r.id); }
+  }
   return {
-    comments: list.map((c) => toDTO(c, authors, viewer?.id ?? null)),
+    comments: list.map((c) => toDTO(c, authors, viewer?.id ?? null, likes)),
     total: list.length,
     viewer: viewer ? { id: viewer.id, canModerate } : null,
   };
