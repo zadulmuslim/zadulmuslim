@@ -65,7 +65,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
       </button>
       )}
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-50 mt-1 max-h-[calc(100vh-var(--nav-h)-16px)] w-72 max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-lg border bg-card text-foreground shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
+        <div role="menu" className={`${compact ? "fixed right-2 top-[calc(var(--nav-h)+6px)] w-[min(18rem,calc(100vw-16px))]" : "absolute right-0 top-full mt-1 w-72"} z-50 max-h-[calc(100dvh-var(--nav-h)-16px)] overflow-y-auto overscroll-contain rounded-lg border bg-card text-foreground shadow-[0_2px_12px_rgba(0,0,0,0.12)]`}>
           <div className="flex items-center gap-3 px-4 pb-3 pt-4">
             <Avatar viewer={viewer} size={52} />
             <div className="min-w-0">
