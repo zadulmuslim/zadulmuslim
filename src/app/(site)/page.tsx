@@ -35,6 +35,7 @@ const SECTIONS = [
   { label: "হাদীস", href: "/hadith" },
   { label: "প্রশ্নোত্তর", href: "/qa" },
   { label: "নামাজের সময়", href: "/prayer-times" },
+  { label: "নামাজ শিক্ষা", href: "/salat" },
   { label: "দু'আ ও যিকির", href: "/dua" },
   { label: "প্রবন্ধ", href: "/articles" },
   { label: "অডিও-ভিডিও", href: "/lectures" },

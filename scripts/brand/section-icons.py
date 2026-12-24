@@ -61,6 +61,9 @@ ICONS = {
 <path d="M22 44V34c0-6 4.5-10 10-12 5.5 2 10 6 10 12v10z" fill="{GREEN}" {S}/><path d="M32 22v-4" {S}/><path d="M18 44h28" {S}/>''',
 "tasbih": f'''<path d="M32 10c-12 0-20 9-20 20s8 18 20 18 20-7 20-18-8-20-20-20z" stroke="{INK}" stroke-width="1.5" stroke-dasharray="0 6.3" fill="none"/>
 ''' + "".join(f'<circle cx="{32+20*__import__("math").cos(a)}" cy="{29+19*__import__("math").sin(a)}" r="4" fill="{GREEN if i%11 else GOLD}" {S} stroke-width="1.5"/>' for i,a in enumerate([k*2*3.14159/16-1.57 for k in range(16)])) + f'''<path d="M32 48v6" {S}/><path d="M28 54h8l-2 6h-4z" fill="{GOLD}" {S}/>''',
+"hajj": f'''<path d="M6 56h52" {S}/><path d="M14 22 32 14l18 8v32H14z" fill="{INK}" {S}/><path d="M14 22l18 8 18-8" stroke="{WHITE}" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M32 30v24" stroke="{WHITE}" stroke-width="1.2"/><path d="M14 28l18 8 18-8v5l-18 8-18-8z" fill="{GOLD}" {S} stroke-width="1.5"/>
+<path d="M37 56V44h7v12" fill="{GOLD}" {S} stroke-width="1.5"/><path d="M46 8a6 6 0 1 0 4 10 5 5 0 0 1-4-10z" fill="{GOLD}" {S} stroke-width="1.5"/>''',
 "calendar": f'''<rect x="8" y="12" width="48" height="44" rx="5" fill="{WHITE}" {S}/><path d="M8 17a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v7H8z" fill="{BLUE}" {S}/>
 <path d="M20 6v10M44 6v10" {S} stroke-width="3"/><path d="M36 32a10 10 0 1 0 6 16 12 12 0 0 1-6-16z" fill="{GOLD}" {S}/><path d="M16 32h8M16 40h8M16 48h8" {S}/>''',
 "qibla": f'''<circle cx="32" cy="32" r="25" fill="{SKY}" {S}/><circle cx="32" cy="32" r="19" fill="{WHITE}" {S}/>

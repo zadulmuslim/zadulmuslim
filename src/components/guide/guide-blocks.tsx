@@ -1,0 +1,118 @@
+import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
+import { getAyahsByRefs, getSurahs } from "@/lib/quran";
+import { resolveRef, type Block, type Ref } from "@/lib/guide";
+import { cn, toBnDigits } from "@/lib/utils";
+
+/** **bold** inside guide text. */
+export function Rich({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return <>{parts.map((p, i) => (p.startsWith("**") ? <strong key={i} className="font-semibold text-[#0d3550]">{p.slice(2, -2)}</strong> : <Fragment key={i}>{p}</Fragment>))}</>;
+}
+
+export function RefLinks({ refs, className }: { refs: Ref[]; className?: string }) {
+  return (
+    <p className={cn("text-[13px] text-muted-foreground", className)}>
+      সূত্র:{" "}
+      {refs.map((r, i) => {
+        const { label, href } = resolveRef(r);
+        return (
+          <Fragment key={r}>
+            {i > 0 && "; "}
+            {href ? <Link href={href} className="font-medium text-primary hover:underline">{label}</Link> : label}
+          </Fragment>
+        );
+      })}
+    </p>
+  );
+}
+
+export function DuaCard({ title, ar, tr, bn, refs, note }: { title?: string; ar: string; tr: string; bn: string; refs?: Ref[]; note?: string }) {
+  return (
+    <figure className="overflow-hidden rounded-xl border bg-card">
+      {title && <figcaption className="border-b bg-[#f4f8fa] px-4 py-2.5 text-[15px] font-semibold text-[#0d3550]">{title}</figcaption>}
+      <div className="space-y-3 px-4 py-4">
+        <p lang="ar" dir="rtl" className="font-arabic text-[24px] leading-[2.1] text-[#0d3550]">{ar}</p>
+        <p className="text-[15px] leading-relaxed"><span className="font-semibold text-[#b07d22]">উচ্চারণ: </span>{tr}</p>
+        <p className="text-[15px] leading-relaxed text-foreground/85"><span className="font-semibold text-primary">অর্থ: </span>{bn}</p>
+        {note && <p className="text-[14px] text-muted-foreground">{note}</p>}
+        {refs && refs.length > 0 && <RefLinks refs={refs} />}
+      </div>
+    </figure>
+  );
+}
+
+async function QuranBlock({ title, at: ref, tr }: { title?: string; at: [number, number, number?]; tr?: string }) {
+  const [[ayahs = []] = [], surahs] = await Promise.all([getAyahsByRefs([ref]), getSurahs()]);
+  const s = surahs.find((x) => x.number === ref[0]);
+  const range = ref[2] && ref[2] !== ref[1] ? `${toBnDigits(ref[1])}-${toBnDigits(ref[2])}` : toBnDigits(ref[1]);
+  return (
+    <figure className="overflow-hidden rounded-xl border bg-card">
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b bg-[#f4f8fa] px-4 py-2.5">
+        <span className="text-[15px] font-semibold text-[#0d3550]">{title ?? `সূরা ${s?.name_bn ?? ""}`}</span>
+        <Link href={`/quran/${ref[0]}#a-${ref[1]}`} className="text-[13px] font-medium text-primary hover:underline">{s?.name_bn} {toBnDigits(ref[0])}:{range}</Link>
+      </figcaption>
+      {ayahs.length === 0 ? (
+        <p className="px-4 py-4 text-sm text-muted-foreground">আয়াত লোড করা যায়নি। <Link className="text-primary underline" href={`/quran/${ref[0]}`}>কুরআনে পড়ুন</Link></p>
+      ) : (
+        <div className="space-y-3 px-4 py-4">
+          <p lang="ar" dir="rtl" className="font-quran text-[26px] leading-[2.2] text-[#0d3550]">
+            {ayahs.map((a) => <span key={a.ayah}>{a.text_ar} <span className="text-[#b07d22]">﴿{a.ayah.toLocaleString("ar-EG")}﴾</span> </span>)}
+          </p>
+          {tr && <p className="text-[15px] leading-relaxed"><span className="font-semibold text-[#b07d22]">উচ্চারণ: </span>{tr}</p>}
+          <p className="text-[15px] leading-relaxed text-foreground/85"><span className="font-semibold text-primary">অর্থ: </span>{ayahs.map((a) => a.text_bn).join(" ")}</p>
+        </div>
+      )}
+    </figure>
+  );
+}
+
+export function GuideBlock({ block }: { block: Block }): ReactNode {
+  switch (block.t) {
+    case "p":
+      return <p className="text-[16px] leading-[1.85]"><Rich text={block.text} /></p>;
+    case "list":
+      return (
+        <ul className="space-y-1.5 pl-1">
+          {block.items.map((x) => (
+            <li key={x} className="flex gap-2.5 text-[16px] leading-[1.75]"><span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-[#b07d22]" aria-hidden /><span><Rich text={x} /></span></li>
+          ))}
+        </ul>
+      );
+    case "steps":
+      return (
+        <ol className="space-y-2.5">
+          {block.items.map((x, i) => (
+            <li key={x} className="flex gap-3 text-[16px] leading-[1.75]">
+              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-bold text-white">{toBnDigits(i + 1)}</span>
+              <span><Rich text={x} /></span>
+            </li>
+          ))}
+        </ol>
+      );
+    case "dua":
+      return <DuaCard {...block} />;
+    case "quran":
+      return <QuranBlock {...block} />;
+    case "table":
+      return (
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full min-w-[420px] text-left text-[15px]">
+            {block.caption && <caption className="px-4 pt-3 text-left text-sm text-muted-foreground">{block.caption}</caption>}
+            <thead><tr className="border-b bg-[#f4f8fa] text-[#0d3550]">{block.head.map((h) => <th key={h} className="px-3 py-2.5 font-semibold">{h}</th>)}</tr></thead>
+            <tbody>
+              {block.rows.map((r, i) => (
+                <tr key={i} className="border-b last:border-0">{r.map((c, j) => <td key={j} className={cn("px-3 py-2.5 align-top", j === 0 && "font-semibold text-[#0d3550]")}><Rich text={c} /></td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case "note":
+      return (
+        <p className={cn("rounded-xl border-l-4 px-4 py-3 text-[15px] leading-relaxed", block.tone === "warn" ? "border-[#c0392b] bg-[#fdf1ef]" : "border-[#e6b740] bg-[#fdf8ec]")}>
+          <Rich text={block.text} />
+        </p>
+      );
+  }
+}
