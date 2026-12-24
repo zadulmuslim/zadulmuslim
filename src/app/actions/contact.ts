@@ -51,37 +51,39 @@ export async function sendContactMessage(_prev: FormState, formData: FormData): 
   }
 
   // Notify the team (reply goes straight to the sender) and acknowledge the sender.
-  const topic = TOPIC_LABEL[d.topic] ?? d.topic;
+  const TOPIC_EN: Record<string, string> = { general: "General enquiry", correction: "Correction / reference", suggestion: "Suggestion / feedback", technical: "Technical issue", partnership: "Partnership", other: "Other" };
+  const topic = TOPIC_EN[d.topic] ?? TOPIC_LABEL[d.topic] ?? d.topic;
   const lines = escapeHtml(d.message).replace(/\n/g, "<br>");
   await Promise.all([
     sendEmail({
       to: siteConfig.contact.email,
       replyTo: d.email,
-      subject: `[যোগাযোগ] ${d.subject}`,
+      subject: `[Contact] ${d.subject}`,
       html: brandedEmail({
-        heading: "যোগাযোগ পাতা থেকে নতুন বার্তা",
-        paragraphs: [
-          `<strong>নাম:</strong> ${escapeHtml(d.name)}<br><strong>ইমেইল:</strong> ${escapeHtml(d.email)}<br><strong>ধরন:</strong> ${escapeHtml(topic)}${pageUrl ? `<br><strong>পাতা:</strong> ${escapeHtml(pageUrl)}` : ""}`,
-          `<strong>বিষয়:</strong> ${escapeHtml(d.subject)}`,
-          lines,
-          "এই ইমেইলের উত্তর দিলে সরাসরি প্রেরকের কাছে যাবে।",
-        ],
-        button: { label: "অ্যাডমিন প্যানেলে দেখুন", url: `${siteConfig.url}/admin/messages` },
+        heading: "New message from the contact page",
+        preheader: `${d.name}: ${d.subject}`,
+        greeting: false,
+        paragraphs: [`<span style="display:block;padding:10px 12px;border-left:3px solid #0b5f8a;background:#f7f9fb;border-radius:4px;">${lines}</span>`],
+        rows: [["Name", escapeHtml(d.name)], ["Email", escapeHtml(d.email)], ["Topic", escapeHtml(topic)], ["Subject", escapeHtml(d.subject)], ...(pageUrl ? [["Page", escapeHtml(pageUrl)] as [string, string]] : [])],
+        button: { label: "Open in admin panel", url: `${siteConfig.url}/admin/messages` },
+        note: "Replying to this email goes straight to the sender.",
       }),
-      text: `নাম: ${d.name}\nইমেইল: ${d.email}\nধরন: ${topic}\nবিষয়: ${d.subject}\n\n${d.message}`,
+      text: `Name: ${d.name}\nEmail: ${d.email}\nTopic: ${topic}\nSubject: ${d.subject}\n\n${d.message}`,
     }),
     sendEmail({
       to: d.email,
-      subject: "আপনার বার্তা পেয়েছি – যাদুল মুসলিম",
+      subject: "We received your message – Zadulmuslim",
       html: brandedEmail({
-        heading: "আপনার বার্তা আমাদের কাছে পৌঁছেছে",
+        heading: "We received your message",
+        preheader: "Thank you for contacting Zadulmuslim.",
         paragraphs: [
-          `প্রিয় ${escapeHtml(d.name)}, যোগাযোগ করার জন্য জাযাকাল্লাহু খাইরান। আপনার বার্তা (“${escapeHtml(d.subject)}”) আমরা পেয়েছি এবং ইনশাআল্লাহ যত দ্রুত সম্ভব উত্তর দেব।`,
-          "শরঈ কোনো প্রশ্ন থাকলে তা “প্রশ্ন করুন” পাতা থেকে পাঠালে আলেমগণ যাচাই করে উত্তর দেবেন।",
+          `Dear ${escapeHtml(d.name)}, thank you for getting in touch. We have received your message and will reply as soon as we can, in sha Allah.`,
         ],
-        button: { label: "যাদুল মুসলিমে যান", url: siteConfig.url },
+        rows: [["Subject", escapeHtml(d.subject)], ["Topic", escapeHtml(topic)]],
+        button: { label: "Ask a scholar a question", url: `${siteConfig.url}/ask` },
+        note: "For a religious ruling, please use the Ask page so our scholars can review and answer it.",
       }),
-      text: `প্রিয় ${d.name}, আপনার বার্তা (“${d.subject}”) আমরা পেয়েছি। ইনশাআল্লাহ যত দ্রুত সম্ভব উত্তর দেব।\n\n– ${siteConfig.nameBn}`,
+      text: `Dear ${d.name}, we received your message ("${d.subject}") and will reply as soon as we can.\n\n– ${siteConfig.name}`,
     }),
   ]);
   revalidatePath("/admin/messages");
