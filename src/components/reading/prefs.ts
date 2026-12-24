@@ -58,10 +58,10 @@ export function getPrefs(): Prefs {
 export function applyPrefs(p: Prefs) {
   const h = document.documentElement;
   h.style.setProperty("--ar-k", String(p.k));
-  h.style.setProperty("--font-arabic", AR_FONTS.find((f) => f.v === p.font)?.stack ?? AR_FONTS[0]!.stack);
+  h.style.setProperty("--zm-ar", AR_FONTS.find((f) => f.v === p.font)?.stack ?? AR_FONTS[0]!.stack);
   h.style.setProperty("--read-k", String(p.textK));
-  if (p.bnFont === "serif") h.style.removeProperty("--font-sans");
-  else h.style.setProperty("--font-sans", BN_FONTS.find((f) => f.v === p.bnFont)!.stack);
+  if (p.bnFont === "serif") h.style.removeProperty("--zm-bn");
+  else h.style.setProperty("--zm-bn", BN_FONTS.find((f) => f.v === p.bnFont)!.stack);
   h.classList.toggle("zm-hide-tr", !p.tr);
   h.classList.toggle("zm-hide-pr", !p.pr);
   h.classList.toggle("zm-hide-ar", !p.ar);

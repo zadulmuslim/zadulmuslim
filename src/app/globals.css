@@ -59,8 +59,9 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --font-sans: "Noto Serif Bengali", "Noto Sans Bengali", Georgia, serif;
-  --font-arabic: "Amiri", "Scheherazade New", serif;
+  /* --zm-bn / --zm-ar are set from the reader's settings; the theme is inlined, so they are read here. */
+  --font-sans: var(--zm-bn, "Noto Serif Bengali", "Noto Sans Bengali", Georgia, serif);
+  --font-arabic: var(--zm-ar, "Amiri", "Scheherazade New", serif);
   --font-quran: "Amiri Quran", "Amiri", "Scheherazade New", serif;
 }
 

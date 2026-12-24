@@ -20,7 +20,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
 }
 
 export async function shareAsImage({ ar, bn, source, title }: { ar?: string; bn?: string; source: string; title?: string }) {
-  const arFont = getComputedStyle(document.documentElement).getPropertyValue("--font-arabic").trim() || "Amiri, serif";
+  const arFont = getComputedStyle(document.documentElement).getPropertyValue("--zm-ar").trim() || "Amiri, serif";
   const bnFont = '"Noto Serif Bengali", serif';
   await Promise.all([document.fonts.load(`44px ${arFont}`, ar ?? "ا"), document.fonts.load(`32px ${bnFont}`, "অ"), document.fonts.load(`600 30px ${bnFont}`, "অ")]).catch(() => {});
   const c = document.createElement("canvas");
