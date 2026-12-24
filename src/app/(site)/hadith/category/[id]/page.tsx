@@ -27,15 +27,25 @@ export default async function HadithCategoryPage({ params, searchParams }: { par
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-8 md:py-12">
-      <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "হাদীস", href: "/hadith" }, ...chain.slice(0, -1).map((c) => ({ label: c.title_bn, href: `/hadith/category/${c.id}` })), { label: cat.title_bn }]} />
+      <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "হাদীস", href: "/hadith" }, { label: "বিষয়ভিত্তিক", href: "/hadith?tab=topics" }, ...chain.slice(0, -1).map((c) => ({ label: c.title_bn, href: `/hadith/category/${c.id}` })), { label: cat.title_bn }]} />
       <h1 className="text-2xl font-bold text-primary md:text-3xl">{cat.title_bn}</h1>
       <p className="mb-5 mt-1 text-sm text-muted-foreground">{toBnDigits(count)}টি হাদীস</p>
       {subs.length > 0 && (
-        <ul className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
-          {subs.map((s) => (
-            <li key={s.id}><Link href={`/hadith/category/${s.id}`} className="block whitespace-nowrap rounded-full border bg-card px-4 py-1.5 text-sm hover:border-primary">{s.title_bn} <span className="text-xs text-muted-foreground">({toBnDigits(s.hadeeths_count)})</span></Link></li>
-          ))}
-        </ul>
+        <section aria-labelledby="chapters" className="mb-8">
+          <h2 id="chapters" className="mb-3 text-lg font-bold text-[#0d3550]">অধ্যায়সমূহ <span className="text-sm font-normal text-muted-foreground">({toBnDigits(subs.length)})</span></h2>
+          <ol className="grid gap-2 sm:grid-cols-2">
+            {subs.map((s, i) => (
+              <li key={s.id}>
+                <Link href={`/hadith/category/${s.id}`} className="flex h-full items-center gap-3 rounded-xl border border-[#e1ebf2] bg-white p-3 transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#e7f3fa] text-sm font-bold text-primary">{toBnDigits(i + 1)}</span>
+                  <span className="min-w-0 flex-1 font-semibold leading-snug text-[#0d3550]">{s.title_bn}</span>
+                  <span className="shrink-0 rounded-full bg-[#fbf3e2] px-2.5 py-0.5 text-xs font-semibold text-[#7a520f]">{toBnDigits(s.hadeeths_count)}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <h2 className="mb-3 mt-8 text-lg font-bold text-[#0d3550]">এই বিষয়ের সব হাদীস</h2>
+        </section>
       )}
       {rows.length ? <HadithList rows={rows} /> : <p className="rounded-lg border bg-card px-4 py-10 text-center text-sm text-muted-foreground">এই বিষয়ে এখনো কোনো হাদীস নেই।</p>}
       <Pagination page={page} pageCount={Math.ceil(count / 20)} total={count} pageSize={20} makeHref={(n) => `/hadith/category/${id}?page=${n}`} />

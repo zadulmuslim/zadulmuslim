@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { HadithList, HadithSources } from "@/components/hadith/parts";
 import { Pagination } from "@/components/admin/pagination";
@@ -65,30 +65,36 @@ export default async function HadithPage({ searchParams }: { searchParams: Promi
       ) : (
         <>
           <h2 className="mb-4 text-xl font-bold text-primary">বিষয়ভিত্তিক হাদীস <span className="text-sm font-normal text-muted-foreground">({toBnDigits(total)}+)</span></h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {roots.map((c) => {
-              const subs = cats.filter((s) => s.parent_id === c.id).slice(0, 4);
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {roots.map((c, i) => {
+              const chapters = cats.filter((s) => s.parent_id === c.id).length;
               return (
-                <li key={c.id} className="flex flex-col rounded-lg border bg-card p-5">
-                  <Link href={`/hadith/category/${c.id}`} className="group flex items-start gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white"><BookOpen className="size-5" /></span>
-                    <span>
-                      <span className="block font-bold leading-snug group-hover:text-primary">{c.title_bn}</span>
-                      <span className="text-xs text-muted-foreground">{toBnDigits(c.hadeeths_count)}টি হাদীস</span>
+                <li key={c.id}>
+                  <Link href={`/hadith/category/${c.id}`} className="flex h-full items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-4 transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
+                    <span className="grid size-12 shrink-0 rotate-45 place-items-center rounded-xl bg-[#fbf3e2]"><span className="-rotate-45 text-lg font-bold text-[#7a520f]">{toBnDigits(i + 1)}</span></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[17px] font-bold leading-snug text-[#0d3550]">{c.title_bn}</span>
+                      <span className="mt-0.5 block text-[13px] text-muted-foreground">সংকলন: হাদীস বিশ্বকোষ (HadeethEnc)</span>
+                      <span className="mt-1.5 flex flex-wrap gap-1.5 text-xs font-semibold">
+                        {chapters > 0 && <span className="rounded-full bg-[#e7f3fa] px-2.5 py-0.5 text-primary">{toBnDigits(chapters)} অধ্যায়</span>}
+                        <span className="rounded-full bg-[#fbf3e2] px-2.5 py-0.5 text-[#7a520f]">{toBnDigits(c.hadeeths_count)} হাদীস</span>
+                      </span>
                     </span>
                   </Link>
-                  {subs.length > 0 && (
-                    <ul className="mt-3 flex flex-wrap gap-1.5">
-                      {subs.map((s) => (
-                        <li key={s.id}><Link href={`/hadith/category/${s.id}`} className="inline-block rounded-full border px-2.5 py-1 text-xs hover:border-primary hover:text-primary">{s.title_bn}</Link></li>
-                      ))}
-                    </ul>
-                  )}
                 </li>
               );
             })}
+            <li>
+              <Link href="/dua" className="flex h-full items-center gap-4 rounded-2xl border border-[#e1ebf2] bg-white p-4 transition-shadow hover:border-primary/30 hover:shadow-[0_2px_6px_rgba(0,0,0,0.1)]">
+                <span className="grid size-12 shrink-0 rotate-45 place-items-center rounded-xl bg-[#e9f6ef]"><span className="-rotate-45 text-lg" aria-hidden>🤲</span></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] font-bold leading-snug text-[#0d3550]">দু'আ ও যিকির</span>
+                  <span className="mt-0.5 block text-[13px] text-muted-foreground">সহীহ হাদীসে বর্ণিত দৈনন্দিন দু'আ</span>
+                  <span className="mt-1.5 flex flex-wrap gap-1.5 text-xs font-semibold"><span className="rounded-full bg-[#e7f3fa] px-2.5 py-0.5 text-primary">বিষয়ভিত্তিক</span></span>
+                </span>
+              </Link>
+            </li>
           </ul>
-          <p className="mt-6 text-sm"><Link href="/dua" className="font-semibold text-primary underline">দৈনন্দিন দোয়া ও যিকির দেখুন →</Link></p>
         </>
       )}
       </div>}
