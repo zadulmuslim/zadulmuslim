@@ -5,8 +5,8 @@ import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
-const KINDS = ["quran", "hadith"] as const;
-const REF = { quran: /^\d{1,3}:\d{1,3}$/, hadith: /^[a-z]{2,12}:\d{1,5}(\.\d{1,2})?$/ } as const;
+const KINDS = ["quran", "hadith", "name"] as const;
+const REF = { quran: /^\d{1,3}:\d{1,3}$/, hadith: /^[a-z]{2,12}:\d{1,5}(\.\d{1,2})?$/, name: /^(boy|girl):[\u0980-\u09FF ]{1,30}$/ } as const;
 const MAX = 2000;
 
 /** GET /api/bookmarks?kind=quran – the signed-in reader's bookmarks, newest first. */
@@ -22,8 +22,8 @@ export async function GET(req: NextRequest) {
 
 const schema = z.object({
   kind: z.enum(KINDS),
-  add: z.array(z.string().max(40)).max(500).default([]),
-  remove: z.array(z.string().max(40)).max(500).default([]),
+  add: z.array(z.string().max(60)).max(500).default([]),
+  remove: z.array(z.string().max(60)).max(500).default([]),
 });
 
 /** POST { kind, add: [...], remove: [...] } – change the reader's bookmarks. */

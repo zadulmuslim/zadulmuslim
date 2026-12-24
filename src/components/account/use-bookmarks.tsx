@@ -6,9 +6,9 @@ import { useCallback, useEffect, useState } from "react";
 import { BookmarkCheck, X } from "lucide-react";
 import { useViewer } from "@/components/layout/viewer";
 
-type Kind = "quran" | "hadith";
+type Kind = "quran" | "hadith" | "name";
 /** Bookmarks made on this browser before the account system; moved into the account at sign-in. */
-const LEGACY: Record<Kind, string> = { quran: "zm-quran-bookmarks", hadith: "zm-hadith-bookmarks" };
+const LEGACY: Record<Kind, string> = { quran: "zm-quran-bookmarks", hadith: "zm-hadith-bookmarks", name: "zm-name-favourites" };
 
 async function send(kind: Kind, add: string[], remove: string[]) {
   const res = await fetch("/api/bookmarks", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ kind, add, remove }) });
@@ -54,7 +54,7 @@ export function useBookmarks(kind: Kind) {
 }
 
 /** Shown when a signed-out reader taps a bookmark. */
-export function BookmarkLoginPrompt({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function BookmarkLoginPrompt({ open, onClose, title = "বুকমার্ক রাখতে লগইন করুন", body = "বুকমার্ক আপনার অ্যাকাউন্টে জমা থাকে, তাই মোবাইল বা কম্পিউটার, যেকোনো ডিভাইস থেকে লগইন করলেই পাবেন।" }: { open: boolean; onClose: () => void; title?: string; body?: string }) {
   const pathname = usePathname() ?? "/";
   if (!open) return null;
   const next = encodeURIComponent(pathname + (typeof window !== "undefined" ? window.location.hash : ""));
@@ -63,8 +63,8 @@ export function BookmarkLoginPrompt({ open, onClose }: { open: boolean; onClose:
       <div role="dialog" aria-modal="true" aria-labelledby="bm-login" className="w-full max-w-sm rounded-t-3xl bg-white p-6 text-center shadow-[0_2px_12px_rgba(0,0,0,0.12)] sm:rounded-3xl">
         <button type="button" onClick={onClose} aria-label="বন্ধ করুন" className="float-right -mr-2 -mt-2 grid size-9 place-items-center rounded-full hover:bg-muted"><X className="size-5" /></button>
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#e7f3fa] text-primary"><BookmarkCheck className="size-7" aria-hidden /></span>
-        <h2 id="bm-login" className="mt-3 text-xl font-bold text-[#0d3550]">বুকমার্ক রাখতে লগইন করুন</h2>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">বুকমার্ক আপনার অ্যাকাউন্টে জমা থাকে, তাই মোবাইল বা কম্পিউটার, যেকোনো ডিভাইস থেকে লগইন করলেই পাবেন।</p>
+        <h2 id="bm-login" className="mt-3 text-xl font-bold text-[#0d3550]">{title}</h2>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{body}</p>
         <div className="mt-5 grid gap-2">
           <Link href={`/login?next=${next}`} className="rounded-xl bg-primary py-3 font-semibold text-white hover:bg-primary/90">লগইন করুন</Link>
           <Link href={`/signup?next=${next}`} className="rounded-xl border py-3 font-semibold text-[#0d3550] hover:border-primary">নতুন অ্যাকাউন্ট খুলুন</Link>

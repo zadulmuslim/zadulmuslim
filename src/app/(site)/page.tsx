@@ -49,6 +49,8 @@ const SECTIONS = [
   { label: "মিরাছ হিসাব", href: "/mirath" },
   { label: "তাসবীহ", href: "/tasbih" },
   { label: "কিবলা", href: "/qibla" },
+  { label: "ইসলামিক নাম", href: "/names" },
+  { label: "কুইজ", href: "/quiz" },
   { label: "প্রশ্ন করুন", href: "/ask" },
 ];
 
