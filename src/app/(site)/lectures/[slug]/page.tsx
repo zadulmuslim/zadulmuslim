@@ -1,9 +1,7 @@
-import { Comments } from "@/components/comments/comments";
-import { PostReactions } from "@/components/comments/post-reactions";
+import { PostEngagement } from "@/components/comments/post-engagement";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
-import { ShareButtons } from "@/components/content/share-buttons";
 import { LectureCard } from "@/components/content/lecture-card";
 import { getLecture, KIND_LABEL, listLectures } from "@/lib/library";
 import { formatBnDate } from "@/lib/format";
@@ -42,15 +40,17 @@ export default async function LecturePage({ params }: { params: Promise<{ slug: 
           </div>
         ) : null}
       </div>
-      <h1 className="mt-5 text-2xl font-bold text-primary md:text-3xl">{l.title}</h1>
+      <div className="surface mt-5 overflow-hidden">
+      <div className="px-4 py-5 sm:px-7">
+      <h1 className="text-2xl font-bold text-primary md:text-3xl">{l.title}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {[l.speaker, KIND_LABEL[l.kind], l.duration_seconds ? `${toBnDigits(Math.round(l.duration_seconds / 60))} মিনিট` : null, l.published_at ? formatBnDate(l.published_at) : null].filter(Boolean).join(" · ")}
       </p>
       {l.youtube && l.audio && <audio src={l.audio.url} controls preload="none" className="mt-4 w-full" aria-label="অডিও শুনুন" />}
       {l.description && <p className="mt-5 whitespace-pre-line leading-relaxed">{l.description}</p>}
-      <PostReactions type="lecture" id={l.id} />
-      <div className="mt-6"><ShareButtons title={l.title} /></div>
-      <Comments type="lecture" id={l.id} />
+      </div>
+      <PostEngagement type="lecture" id={l.id} title={l.title} />
+      </div>
       {more.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-4 text-lg font-bold text-primary">আরও অডিও-ভিডিও</h2>

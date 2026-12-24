@@ -1,12 +1,10 @@
-import { Comments } from "@/components/comments/comments";
-import { PostReactions } from "@/components/comments/post-reactions";
+import { PostEngagement } from "@/components/comments/post-engagement";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lightbulb } from "lucide-react";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { GradeBadge, HadithList, HadithSources } from "@/components/hadith/parts";
-import { ShareButtons } from "@/components/content/share-buttons";
 import { getHadith, getHadithCategories, relatedHadiths } from "@/lib/hadith";
 import { siteConfig } from "@/config/site";
 import { cn, toBnDigits } from "@/lib/utils";
@@ -49,6 +47,8 @@ export default async function HadithDetail({ params }: { params: Promise<{ id: s
     <article className="mx-auto max-w-3xl px-4 py-8 md:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Breadcrumbs items={[{ label: "হোম", href: "/" }, { label: "হাদীস", href: "/hadith" }, ...(tags[0] ? [{ label: tags[0].title_bn, href: `/hadith/category/${tags[0].id}` }] : []), { label: `হাদীস ${toBnDigits(h.id)}` }]} />
+      <div className="surface overflow-hidden">
+      <div className="px-4 py-5 sm:px-7 sm:py-7">
       <h1 className="text-2xl font-bold leading-snug md:text-3xl">{h.title_bn}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <GradeBadge grade={h.grade_bn} className="text-xs" />
@@ -89,9 +89,9 @@ export default async function HadithDetail({ params }: { params: Promise<{ id: s
           {tags.map((c) => <li key={c.id}><Link href={`/hadith/category/${c.id}`} className="inline-block rounded-full border bg-card px-3 py-1 text-xs hover:border-primary hover:text-primary">#{c.title_bn}</Link></li>)}
         </ul>
       )}
-      <PostReactions type="hadith" id={h.id} />
-      <div className="mt-6"><ShareButtons title={h.title_bn} /></div>
-      <Comments type="hadith" id={h.id} />
+      </div>
+      <PostEngagement type="hadith" id={h.id} title={h.title_bn} />
+      </div>
 
       {related.length > 0 && (
         <section className="mt-10">

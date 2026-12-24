@@ -68,7 +68,7 @@ function PersonAvatar({ name, url, size = 36 }: { name: string; url: string | nu
   );
 }
 
-export function Comments({ type, id, title = "মন্তব্য" }: { type: TargetType; id: string | number; title?: string }) {
+export function Comments({ type, id, title = "মন্তব্য", bare = false }: { type: TargetType; id: string | number; title?: string; bare?: boolean }) {
   const targetId = String(id);
   const viewer = useViewer();
   const dialog = useDialog();
@@ -177,7 +177,7 @@ export function Comments({ type, id, title = "মন্তব্য" }: { type: 
   const total = thread?.total ?? 0;
 
   return (
-    <section ref={sectionRef} id="comments" className="mt-10 scroll-mt-24 rounded-xl border border-border bg-card p-4 sm:p-6">
+    <section ref={sectionRef} id="comments" className={cn("scroll-mt-24", bare ? "px-4 py-5 sm:px-6" : "mt-10 rounded-xl border border-border bg-card p-4 sm:p-6")}>
       <h2 className="mb-4 text-lg font-bold text-[#0d3550]">
         {title} {thread && <span className="font-semibold text-muted-foreground">({toBnDigits(total)})</span>}
       </h2>

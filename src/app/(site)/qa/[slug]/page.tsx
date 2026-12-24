@@ -1,5 +1,4 @@
-import { Comments } from "@/components/comments/comments";
-import { PostReactions } from "@/components/comments/post-reactions";
+import { PostEngagement } from "@/components/comments/post-engagement";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +8,6 @@ import { Markdown } from "@/components/content/markdown";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { EditorialNote } from "@/components/content/editorial-note";
 import { ReadingProgress, ReadingToolbar } from "@/components/reading/reading-toolbar";
-import { ShareButtons } from "@/components/content/share-buttons";
 import { siteConfig } from "@/config/site";
 import { formatBnDate } from "@/lib/format";
 
@@ -65,7 +63,8 @@ export default async function QuestionPage({ params }: { params: P }) {
         ]}
       />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <article className="min-w-0">
+        <article className="surface min-w-0 overflow-hidden">
+          <div className="px-4 py-5 sm:px-7 sm:py-7">
           <h1 className="text-2xl font-bold leading-snug md:text-3xl">{q.title}</h1>
           <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
             <CalendarDays className="size-3.5" /> প্রকাশ: {formatBnDate(q.published_at)}
@@ -79,7 +78,7 @@ export default async function QuestionPage({ params }: { params: P }) {
             <p className="whitespace-pre-line leading-relaxed">{q.question}</p>
           </section>
 
-          <section aria-label="উত্তর" className="mt-6 rounded-lg border bg-card p-5 md:p-7">
+          <section aria-label="উত্তর" className="mt-6">
             <p className="mb-1 text-xs font-bold text-primary">উত্তর</p>
             <p lang="ar" dir="rtl" className="mb-4 font-arabic text-lg text-accent">بسم الله الرحمن الرحيم</p>
             <Markdown>{q.answer ?? ""}</Markdown>
@@ -88,9 +87,8 @@ export default async function QuestionPage({ params }: { params: P }) {
           </div>
 
           <EditorialNote />
-          <PostReactions type="question" id={q.id} />
-          <div className="mt-6"><ShareButtons title={q.title} /></div>
-          <Comments type="question" id={q.id} title="আলোচনা ও মন্তব্য" />
+          </div>
+          <PostEngagement type="question" id={q.id} title={q.title} commentsTitle="আলোচনা ও মন্তব্য" />
         </article>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">

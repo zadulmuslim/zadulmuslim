@@ -1,5 +1,4 @@
-import { Comments } from "@/components/comments/comments";
-import { PostReactions } from "@/components/comments/post-reactions";
+import { PostEngagement } from "@/components/comments/post-engagement";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Clock, UserRound } from "lucide-react";
@@ -8,7 +7,6 @@ import { Markdown } from "@/components/content/markdown";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { EditorialNote } from "@/components/content/editorial-note";
 import { ReadingProgress, ReadingToolbar } from "@/components/reading/reading-toolbar";
-import { ShareButtons } from "@/components/content/share-buttons";
 import { ArticleCard } from "@/components/content/article-card";
 import { siteConfig } from "@/config/site";
 import { formatBnDate } from "@/lib/format";
@@ -70,7 +68,8 @@ export default async function ArticlePage({ params }: { params: P }) {
             ...(a.article_categories ? [{ label: a.article_categories.name_bn, href: `/articles?category=${a.article_categories.slug}` }] : []),
           ]}
         />
-        <article>
+        <article className="surface overflow-hidden">
+          <div className="px-4 py-5 sm:px-7 sm:py-7">
           {a.article_categories && <p className="text-sm font-semibold text-accent">{a.article_categories.name_bn}</p>}
           <h1 className="mt-1 text-2xl font-bold leading-snug md:text-4xl">{a.title}</h1>
           {a.excerpt && <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{a.excerpt}</p>}
@@ -89,9 +88,8 @@ export default async function ArticlePage({ params }: { params: P }) {
             <Markdown>{a.body}</Markdown>
           </div>
           <EditorialNote />
-          <PostReactions type="article" id={a.id} />
-          <div className="mt-6"><ShareButtons title={a.title} /></div>
-          <Comments type="article" id={a.id} />
+          </div>
+          <PostEngagement type="article" id={a.id} title={a.title} />
         </article>
       </div>
 
