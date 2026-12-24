@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { postReactions, REACTIONS, TARGETS, targetExists, type TargetType } from "@/lib/comments";
+import { postReactions, REACTIONS, TARGETS, targetExists, threadChanged, type TargetType } from "@/lib/comments";
 
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -35,5 +35,6 @@ export async function POST(req: NextRequest) {
   } else {
     await db.from("post_reactions").delete().eq("target_type", type).eq("target_id", id).eq("user_id", user.id);
   }
+  threadChanged(type, id);
   return NextResponse.json({ ok: true }, { headers: noStore });
 }

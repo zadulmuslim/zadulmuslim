@@ -7,7 +7,7 @@ import { Pagination } from "@/components/admin/pagination";
 import { ancestors, descendants, getHadithCategories, listHadiths } from "@/lib/hadith";
 import { toBnDigits } from "@/lib/utils";
 
-export const revalidate = 604800;
+export const revalidate = false; // fixed content: kept until the next release
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const id = Number((await params).id);

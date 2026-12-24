@@ -11,7 +11,7 @@ import { toBnDigits } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 
 // Rendered on first visit and cached (D1 is not reachable at build time).
-export const revalidate = 2592000;
+export const revalidate = false; // fixed content: kept until the next release
 export const dynamicParams = true;
 
 export function generateStaticParams() {

@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
+import { unstable_cache } from "next/cache";
 import { getDb } from "@/lib/db";
+import { clearTag, DAY, userTag } from "@/lib/cached";
 
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -15,9 +17,13 @@ export async function GET(req: NextRequest) {
   if (!KINDS.includes(kind)) return NextResponse.json({ error: "invalid kind" }, { status: 400 });
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ signedIn: false, refs: [] }, { headers: noStore });
-  const db = await getDb();
-  const { results } = await db.d1.prepare("SELECT ref FROM user_bookmarks WHERE user_id = ? AND kind = ? ORDER BY created_at DESC LIMIT ?").bind(user.id, kind, MAX).all<{ ref: string }>();
-  return NextResponse.json({ signedIn: true, refs: (results ?? []).map((r) => r.ref) }, { headers: noStore });
+  // Kept in the cache per reader until they add or remove a bookmark.
+  const refs = await unstable_cache(async () => {
+    const db = await getDb();
+    const { results } = await db.d1.prepare("SELECT ref FROM user_bookmarks WHERE user_id = ? AND kind = ? ORDER BY created_at DESC LIMIT ?").bind(user.id, kind, MAX).all<{ ref: string }>();
+    return (results ?? []).map((r) => r.ref);
+  }, ["bookmarks", user.id, kind], { revalidate: DAY, tags: [userTag(user.id)] })();
+  return NextResponse.json({ signedIn: true, refs }, { headers: noStore });
 }
 
 const schema = z.object({
@@ -39,6 +45,9 @@ export async function POST(req: NextRequest) {
     ...add.filter(valid).map((r) => db.d1.prepare("INSERT OR IGNORE INTO user_bookmarks (user_id, kind, ref) VALUES (?, ?, ?)").bind(user.id, kind, r)),
     ...remove.filter(valid).map((r) => db.d1.prepare("DELETE FROM user_bookmarks WHERE user_id = ? AND kind = ? AND ref = ?").bind(user.id, kind, r)),
   ];
-  if (stmts.length) await db.d1.batch(stmts);
+  if (stmts.length) {
+    await db.d1.batch(stmts);
+    clearTag(userTag(user.id));
+  }
   return NextResponse.json({ ok: true }, { headers: noStore });
 }

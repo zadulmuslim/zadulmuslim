@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { contentChanged } from "@/lib/cached";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { actionUser } from "@/lib/auth/action-guard";
@@ -21,7 +22,9 @@ const schema = z.object({
 function revalidate() {
   revalidatePath("/admin/categories");
   revalidatePath("/qa");
+  contentChanged();
   revalidatePath("/articles");
+  contentChanged();
   revalidatePath("/");
 }
 

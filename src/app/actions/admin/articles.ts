@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { contentChanged } from "@/lib/cached";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
@@ -84,6 +85,7 @@ export async function saveArticle(_prev: FormState, formData: FormData): Promise
   revalidatePath("/admin/articles");
   revalidatePath("/admin");
   revalidatePath("/articles");
+  contentChanged();
   revalidatePath(`/articles/${row.slug}`);
   revalidatePath("/");
   if (!d.id) redirect(`/admin/articles/${id}?saved=1`);
@@ -100,6 +102,7 @@ export async function deleteArticle(formData: FormData): Promise<void> {
   await db.from("articles").delete().eq("id", id);
   await logActivity(auth.user, { action: "article.delete", entity: "article", entityId: id, summary: `মুছে ফেলা হয়েছে: ${old?.title ?? ""}` });
   revalidatePath("/articles");
+  contentChanged();
   revalidatePath("/");
   revalidatePath("/admin/articles");
   revalidatePath("/admin");
@@ -152,6 +155,7 @@ export async function bulkArticles(_prev: FormState, formData: FormData): Promis
   revalidatePath("/admin/articles");
   revalidatePath("/admin");
   revalidatePath("/articles");
+  contentChanged();
   revalidatePath("/");
   return { ok: true, message: `${done}টি প্রবন্ধে "${label}" সম্পন্ন।${skipped ? ` ${skipped}টির লেখা খুব ছোট থাকায় প্রকাশ হয়নি।` : ""}` };
 }

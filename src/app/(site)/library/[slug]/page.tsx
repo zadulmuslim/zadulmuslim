@@ -6,7 +6,9 @@ import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { ShareButtons } from "@/components/content/share-buttons";
 import { getBook } from "@/lib/library";
 
-export const revalidate = 3600;
+export const revalidate = false; // rebuilt only when an editor changes it (revalidatePath)
+/** Built on the first visit, then served from the cache. */
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const b = await getBook(decodeURIComponent((await params).slug));

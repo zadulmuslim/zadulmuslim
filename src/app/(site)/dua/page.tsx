@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DuaView } from "@/components/hadith/dua-view";
 
-export const revalidate = 604800;
+export const revalidate = false; // fixed content: kept until the next release
 
 export const metadata: Metadata = {
   title: "দোয়া ও যিকির – সহীহ হাদীস থেকে",

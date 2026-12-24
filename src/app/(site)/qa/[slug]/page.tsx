@@ -11,7 +11,7 @@ import { ReadingProgress, ReadingToolbar } from "@/components/reading/reading-to
 import { siteConfig } from "@/config/site";
 import { formatBnDate } from "@/lib/format";
 
-export const revalidate = 3600;
+export const revalidate = false; // rebuilt only when an editor changes it (revalidatePath)
 export const dynamicParams = true;
 export function generateStaticParams() {
   return [];

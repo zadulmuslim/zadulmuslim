@@ -7,7 +7,7 @@ import { getSources } from "@/lib/quran";
 import { siteConfig } from "@/config/site";
 import { toBnDigits } from "@/lib/utils";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // the counts change with new content; once a day is enough
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে",
   description: "যাদুল মুসলিম – কুরআন, হাদীস, প্রশ্নোত্তর ও দৈনন্দিন আমলের নির্ভরযোগ্য বাংলা প্ল্যাটফর্ম। আমাদের লক্ষ্য, কাজের পদ্ধতি ও তথ্যসূত্র।",

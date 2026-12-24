@@ -1,4 +1,4 @@
-import { HOUR, longCache } from "@/lib/cached";
+import { CONTENT, DAY, HOUR, WEEK, longCache } from "@/lib/cached";
 import "server-only";
 import { getDb } from "@/lib/db";
 import { toBnDigits } from "@/lib/utils";
@@ -30,7 +30,7 @@ export function plainText(md: string | null | undefined, max = 260): string {
 }
 
 /** Latest answered questions and articles, newest first, with comment and reaction counts. */
-export async function getHomeFeed(limit = 14): Promise<FeedItem[]> {
+async function getHomeFeedDb(limit = 14): Promise<FeedItem[]> {
   const db = await getDb();
   const [qs, as] = await Promise.all([
     db
@@ -177,9 +177,14 @@ async function siteStats() {
   return { ayahs, surahs, hadiths: books + topical, hadithBooks: HADITH_BOOKS.length, questions, articles, lectures };
 }
 
-const cachedAmal = longCache(async (day: number) => dailyAmalFor(new Date(day * 86_400_000 - 6 * 3_600_000 + 3_600_000)), "daily-amal", 6 * HOUR);
+const cachedAmal = longCache(async (day: number) => dailyAmalFor(new Date(day * 86_400_000 - 6 * 3_600_000 + 3_600_000)), "daily-amal", WEEK);
 /** "আজকের আমল" for a date: worked out once per day and kept in the cache. */
 export function getDailyAmal(date = new Date()): Promise<DailyAmal> {
   return cachedAmal(Math.floor((date.getTime() + 6 * 3_600_000) / 86_400_000));
 }
-export const getSiteStats = longCache(siteStats, "site-stats", HOUR);
+/** Home page figures: recounted only when content is published or removed (and at most daily). */
+export const getSiteStats = longCache(siteStats, "site-stats", DAY, CONTENT);
+
+// Changeable content: read from the database once, then served from the cache
+// until an editor changes something (contentChanged() clears the "content" tag).
+export const getHomeFeed = longCache(getHomeFeedDb, "getHomeFeed", DAY, CONTENT);
