@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
-import { CategoryRow } from "@/components/admin/category-row";
-import { cn } from "@/lib/utils";
+import { CategoryRow, NewCategory } from "@/components/admin/category-row";
+import { AdminTabs, EmptyState } from "@/components/admin/admin-tabs";
+import { Tags } from "lucide-react";
 
 export const metadata: Metadata = { title: "বিষয় ব্যবস্থাপনা" };
 
@@ -30,27 +30,18 @@ export default async function AdminCategories({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHeader title="বিষয় ব্যবস্থাপনা" description="প্রশ্নোত্তর ও প্রবন্ধের বিষয় যোগ, নাম পরিবর্তন, ক্রম ঠিক করা ও মোছা।" />
-      <div className="mb-5 flex gap-1.5">
-        {(["question", "article"] as const).map((t) => (
-          <Link key={t} href={`/admin/categories?type=${t}`} className={cn("rounded-full border px-4 py-1.5 text-sm", type === t ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
-            {t === "question" ? "প্রশ্নোত্তরের বিষয়" : "প্রবন্ধের বিষয়"}
-          </Link>
-        ))}
-      </div>
-      <div className="space-y-3">
-        {cats.error && (
-          <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-            বিষয়ের তালিকা লোড করা যায়নি। পেজটি আবার লোড করুন।
-          </p>
-        )}
-        {!cats.error && rows.length === 0 && <p className="rounded-lg border bg-card px-4 py-6 text-center text-sm text-muted-foreground">এখনো কোনো বিষয় যোগ করা হয়নি।</p>}
-        {rows.map((r) => (
-          <CategoryRow key={r.id} type={type} values={{ ...r, description_bn: r.description_bn ?? null, count: counts.get(r.id) ?? 0 }} />
-        ))}
-        <p className="pt-3 text-sm font-semibold text-primary">নতুন বিষয় যোগ করুন</p>
-        <CategoryRow type={type} />
-      </div>
+      <PageHeader title="বিষয়" count={rows.length} description="প্রশ্নোত্তর ও প্রবন্ধের বিষয় সাজান। ক্রম অনুযায়ী সাইটে দেখায়।" />
+      <AdminTabs active={type} tabs={[{ value: "question", label: "প্রশ্নোত্তরের বিষয়", href: "/admin/categories?type=question" }, { value: "article", label: "প্রবন্ধের বিষয়", href: "/admin/categories?type=article" }]} />
+      <div className="mb-3 flex flex-wrap items-center justify-end gap-2"><NewCategory key={type} type={type} /></div>
+      {cats.error ? (
+        <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">বিষয়ের তালিকা লোড করা যায়নি। পেজটি আবার লোড করুন।</p>
+      ) : rows.length === 0 ? (
+        <EmptyState icon={Tags} title="এখনো কোনো বিষয় নেই" text="উপরের “নতুন বিষয়” চেপে প্রথম বিষয়টি যোগ করুন।" />
+      ) : (
+        <ul className="surface divide-y overflow-visible">
+          {rows.map((r) => <CategoryRow key={r.id} type={type} values={{ ...r, description_bn: r.description_bn ?? null, count: counts.get(r.id) ?? 0 }} />)}
+        </ul>
+      )}
     </>
   );
 }

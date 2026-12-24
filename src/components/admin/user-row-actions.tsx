@@ -57,10 +57,10 @@ export function UserRowActions({
     return <span className="text-xs text-muted-foreground">{ROLE_LABEL_BN[role]}</span>;
   }
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <form action={roleAction} className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 pl-[52px] sm:pl-0">
+      <form action={roleAction} className="flex items-center gap-1.5">
         <input type="hidden" name="id" value={id} />
-        <NativeSelect name="role" defaultValue={role} className="h-9 w-32" aria-label="ভূমিকা">
+        <NativeSelect name="role" defaultValue={role} className="h-9 w-32 rounded-lg" aria-label="ভূমিকা">
           {assignable.map((r) => (
             <option key={r} value={r}>{ROLE_LABEL_BN[r]}</option>
           ))}

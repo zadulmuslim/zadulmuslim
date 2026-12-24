@@ -4,6 +4,7 @@ import { ExternalLink, Flag, MessagesSquare } from "lucide-react";
 import { requireRole } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
+import { AdminTabs, EmptyState } from "@/components/admin/admin-tabs";
 import { Pagination } from "@/components/admin/pagination";
 import { ReportActions } from "@/components/admin/report-actions";
 import { REPORT_REASONS, REPORT_REASON_LABEL, REPORT_TARGETS, type ReportReason } from "@/config/reports";
@@ -61,7 +62,7 @@ export default async function ReportsAdmin({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="রিপোর্ট" description="পাঠকেরা কোনো পাতায় ভুল বা সমস্যা জানালে এখানে আসে। দেখে সমাধান করুন, নোট রাখুন।" />
+      <PageHeader title="রিপোর্ট" count={total?.n ?? 0} description="পাঠকেরা কোনো পাতায় ভুল বা সমস্যা জানালে এখানে আসে। দেখে সমাধান করুন, নোট রাখুন।" />
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
@@ -80,20 +81,16 @@ export default async function ReportsAdmin({ searchParams }: { searchParams: Pro
         </Link>
       </div>
 
-      <div className="mb-2 flex flex-wrap gap-1.5">
-        {FILTERS.map((x) => (
-          <Link key={x.value} href={href({ f: x.value, page: 1 })} className={cn("rounded-full border px-3.5 py-1 text-sm", f === x.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>{x.label}</Link>
-        ))}
-      </div>
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        <Link href={href({ reason: null, page: 1 })} className={cn("rounded-full px-3 py-0.5 text-xs", !reason ? "bg-[#0d3550] text-white" : "bg-muted hover:bg-secondary")}>সব কারণ</Link>
+      <AdminTabs active={f} className="mb-3" tabs={FILTERS.map((x) => ({ value: x.value, label: x.label, href: href({ f: x.value, page: 1 }), count: x.value === "new" ? c.new ?? 0 : x.value === "open" ? (c.new ?? 0) + (c.reviewing ?? 0) : undefined, alert: x.value === "new" }))} />
+      <div className="-mx-3 mb-4 flex gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <Link href={href({ reason: null, page: 1 })} className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-semibold", !reason ? "bg-[#0d3550] text-white" : "bg-muted hover:bg-secondary")}>সব কারণ</Link>
         {REPORT_REASONS.map((r) => (
-          <Link key={r.value} href={href({ reason: r.value, page: 1 })} className={cn("rounded-full px-3 py-0.5 text-xs", reason === r.value ? "bg-[#0d3550] text-white" : "bg-muted hover:bg-secondary")}>{r.label}</Link>
+          <Link key={r.value} href={href({ reason: r.value, page: 1 })} className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-semibold", reason === r.value ? "bg-[#0d3550] text-white" : "bg-muted hover:bg-secondary")}>{r.label}</Link>
         ))}
       </div>
 
       {rows.length === 0 ? (
-        <p className="surface p-8 text-center text-sm text-muted-foreground">এই তালিকায় কোনো রিপোর্ট নেই।</p>
+        <EmptyState icon={Flag} title="এই তালিকায় কোনো রিপোর্ট নেই" text="পাঠক কোনো পাতায় ভুল জানালে এখানে দেখাবে।" />
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => {

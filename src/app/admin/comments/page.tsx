@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
+import { AdminTabs, EmptyState } from "@/components/admin/admin-tabs";
+import { MessagesSquare } from "lucide-react";
 import { Pagination } from "@/components/admin/pagination";
 import { CommentModeration } from "@/components/admin/comment-moderation";
 import { cn, toBnDigits } from "@/lib/utils";
@@ -59,33 +61,28 @@ export default async function CommentsAdmin({ searchParams }: { searchParams: Pr
   const pageCount = Math.ceil((count ?? 0) / PAGE_SIZE);
   return (
     <>
-      <PageHeader title="মন্তব্য" description="পাঠকদের মন্তব্য দেখুন, রিপোর্ট হওয়া মন্তব্য যাচাই করুন, প্রয়োজনে লুকিয়ে রাখুন বা মুছে ফেলুন।" />
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        {FILTERS.map((x) => (
-          <Link key={x.value} href={`/admin/comments?f=${x.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", f === x.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
-            {x.label}
-            {x.value === "reported" && reportMap.size > 0 && <span className="ml-1.5 rounded-full bg-destructive px-1.5 text-xs text-white">{toBnDigits(reportMap.size)}</span>}
-          </Link>
-        ))}
-      </div>
+      <PageHeader title="মন্তব্য" count={count ?? 0} description="পাঠকদের মন্তব্য দেখুন, রিপোর্ট হওয়া মন্তব্য যাচাই করুন, প্রয়োজনে লুকিয়ে রাখুন বা মুছে ফেলুন।" />
+      <AdminTabs active={f} tabs={FILTERS.map((x) => ({ value: x.value, label: x.label, href: `/admin/comments?f=${x.value}`, count: x.value === "reported" ? reportMap.size : undefined, alert: x.value === "reported" }))} />
       {rows.length === 0 ? (
-        <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">এই তালিকায় কোনো মন্তব্য নেই।</p>
+        <EmptyState icon={MessagesSquare} title="এই তালিকায় কোনো মন্তব্য নেই" />
       ) : (
-        <ol className="divide-y overflow-hidden rounded-lg border bg-card">
+        <ol className="surface divide-y overflow-hidden">
           {rows.map((r) => {
             const a = author.get(r.author_id);
             const p = postOf(r.target_type, r.target_id);
             const reps = reportMap.get(r.id);
             return (
-              <li key={r.id} className={cn("space-y-2 px-4 py-3 text-sm", r.status === "hidden" && "bg-muted/40")}>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">{a?.display_name || "পাঠক"}</span>
+              <li key={r.id} className={cn("flex gap-3 px-4 py-3.5 text-sm", r.status === "hidden" && "bg-[#fafbfc]")}>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#eef1f3] text-[14px] font-bold text-[#4a5a65]">{(a?.display_name || "পা").trim().charAt(0)}</span>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted-foreground">
+                  <span className="text-[14px] font-semibold text-[#0d3550]">{a?.display_name || "পাঠক"}</span>
                   <span>· {timeBn(r.created_at)}</span>
                   {r.parent_id && <span>· উত্তর</span>}
                   {r.status === "hidden" && <span className="rounded bg-amber-100 px-1.5 text-amber-800">লুকানো</span>}
                   {reps && <span className="rounded bg-destructive/10 px-1.5 text-destructive">রিপোর্ট {toBnDigits(reps.length)}</span>}
                 </div>
-                <p className="whitespace-pre-line break-words">{r.body}</p>
+                <p className="whitespace-pre-line break-words rounded-lg rounded-tl-none bg-[#f2f4f5] px-3 py-2 text-[14px] leading-relaxed">{r.body}</p>
                 {reps && reps.some(Boolean) && <p className="text-xs text-destructive">কারণ: {reps.filter(Boolean).join(" · ")}</p>}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs text-muted-foreground">
@@ -93,6 +90,7 @@ export default async function CommentsAdmin({ searchParams }: { searchParams: Pr
                     {p ? <Link href={`${p.href}#comments`} target="_blank" className="text-primary hover:underline">{p.title}</Link> : "অপ্রকাশিত/মুছে ফেলা পোস্ট"}
                   </span>
                   <CommentModeration id={r.id} hidden={r.status === "hidden"} reported={Boolean(reps)} />
+                </div>
                 </div>
               </li>
             );

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
+import { AdminTabs } from "@/components/admin/admin-tabs";
+import { BookMarked, FileText, Flag, History, Images, MessageCircleQuestion, MessagesSquare, PlayCircle, Tags, UserRound } from "lucide-react";
 import { Pagination } from "@/components/admin/pagination";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +21,7 @@ const ENTITIES = [
   { value: "comment", label: "মন্তব্য" },
 ] as const;
 
-const ICON: Record<string, string> = { question: "❓", article: "✍️", media: "🖼️", category: "🏷️", user: "👤", comment: "💬" };
+const ICON: Record<string, typeof History> = { question: MessageCircleQuestion, article: FileText, media: Images, category: Tags, user: UserRound, comment: MessagesSquare, report: Flag, lecture: PlayCircle, book: BookMarked };
 
 function timeBn(iso: string) {
   return new Date(iso).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -45,20 +47,14 @@ export default async function ActivityLog({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader title="কার্যকলাপের লগ" description="কে কখন কী প্রকাশ, সম্পাদনা বা মুছেছেন – শুধু অ্যাডমিনরা দেখতে পান।" />
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        {ENTITIES.map((e) => (
-          <Link key={e.value} href={`/admin/activity?entity=${e.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", entity === e.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
-            {e.label}
-          </Link>
-        ))}
-      </div>
-      <ol className="divide-y overflow-hidden rounded-lg border bg-card">
+      <PageHeader title="কার্যকলাপ" count={count ?? 0} description="কে কখন কী প্রকাশ, সম্পাদনা বা মুছেছেন – শুধু অ্যাডমিনরা দেখতে পান।" />
+      <AdminTabs active={entity} tabs={ENTITIES.map((e) => ({ value: e.value, label: e.label, href: `/admin/activity?entity=${e.value}` }))} />
+      <ol className="surface divide-y overflow-hidden">
         {(data ?? []).map((row) => {
           const href = linkFor(row.entity_type, row.entity_id) ;
           return (
             <li key={row.id} className="flex items-start gap-3 px-4 py-3 text-sm">
-              <span className="mt-0.5 text-lg" aria-hidden>{ICON[row.entity_type] ?? "•"}</span>
+              {(() => { const I = ICON[row.entity_type] ?? History; return <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e7f3fa] text-primary" aria-hidden><I className="size-4" /></span>; })()}
               <div className="min-w-0 flex-1">
                 <p>
                   <span className="font-semibold">{row.actor_name ?? "অজানা"}</span>{" "}

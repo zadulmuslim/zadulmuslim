@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { assignableRoles, canManageUser } from "@/lib/auth/permissions";
 import { ROLE_LABEL_BN, type UserRole } from "@/lib/storage/categories";
 import { PageHeader } from "@/components/admin/page-header";
+import { AdminTabs } from "@/components/admin/admin-tabs";
 import { UserRowActions } from "@/components/admin/user-row-actions";
 import { FormMessage } from "@/components/ui/form-message";
 import { formatBnDate } from "@/lib/format";
@@ -48,66 +49,47 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
     .sort((a, b) => (a.role === b.role ? b.created_at.localeCompare(a.created_at) : ["super_admin", "admin", "editor", "member"].indexOf(a.role) - ["super_admin", "admin", "editor", "member"].indexOf(b.role)));
 
   const assignable = assignableRoles(me.role);
+  const teamless = users.filter((u) => (byId.get(u.id)?.role ?? "member") === "member").length;
 
   return (
     <>
-      <PageHeader
-        title="ব্যবহারকারী ও ভূমিকা"
-        description={`মোট ${toBnDigits(users.length)} জন · ${me.role === "super_admin" ? "আপনি সুপার অ্যাডমিন: অ্যাডমিন নিয়োগ ও অপসারণ করতে পারেন।" : "সম্পাদক নিয়োগ ও সদস্য মুছতে পারেন; অ্যাডমিন বানাতে পারেন কেবল সুপার অ্যাডমিন।"}`}
-      />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {ROLE_FILTERS.map((r) => (
-            <Link key={r.value} href={`/admin/users?role=${r.value}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={cn("rounded-full border px-3.5 py-1 text-sm", roleFilter === r.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
-              {r.label}
-            </Link>
-          ))}
-        </div>
-        <form className="relative" action="/admin/users">
-          <input type="hidden" name="role" value={roleFilter} />
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input name="q" defaultValue={q} placeholder="নাম বা ইমেইল…" className="h-9 w-60 rounded-full border bg-card pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
-        </form>
-      </div>
+      <PageHeader title="ব্যবহারকারী" count={users.length} description={me.role === "super_admin" ? "ভূমিকা দিন, অ্যাডমিন নিয়োগ ও অপসারণ করুন।" : "সম্পাদক নিয়োগ ও সদস্য মুছতে পারেন; অ্যাডমিন বানাতে পারেন কেবল সুপার অ্যাডমিন।"} />
+      <AdminTabs active={roleFilter} className="mb-3" tabs={ROLE_FILTERS.map((r) => ({ value: r.value, label: r.label, href: `/admin/users?role=${r.value}${q ? `&q=${encodeURIComponent(q)}` : ""}`, count: r.value === "all" ? users.length : r.value === "member" ? teamless : users.length - teamless }))} />
+      <form className="relative mb-4" action="/admin/users">
+        <input type="hidden" name="role" value={roleFilter} />
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <input name="q" defaultValue={q} placeholder="নাম বা ইমেইল দিয়ে খুঁজুন…" className="h-10 w-full rounded-lg border border-[#cfd8de] bg-white pl-9 pr-3 text-sm focus:border-primary focus:outline-none sm:max-w-sm" />
+      </form>
 
-      <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+      <ul className="surface divide-y overflow-visible">
         {rows.map((u) => {
           const name = u.profile?.display_name ?? u.email ?? "–";
           const manageable = canManageUser(me, { id: u.id, role: u.role });
           return (
-            <li key={u.id} className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
-              <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2 font-medium">
-                  {name}
-                  {u.id === me.id && <span className="text-xs text-accent">(আপনি)</span>}
-                  {u.role !== "member" && (
-                    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", u.role === "super_admin" ? "bg-[#f6ead2] text-[#7a5413]" : "bg-primary/10 text-primary")}>
-                      {u.role === "super_admin" && <ShieldCheck className="size-3" />}
-                      {ROLE_LABEL_BN[u.role]}
+            <li key={u.id} className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-[15px] font-bold", u.role === "member" ? "bg-[#eef1f3] text-[#4a5a65]" : "bg-primary text-white")}>{name.trim().charAt(0).toUpperCase()}</span>
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14.5px] font-semibold text-[#0d3550]">
+                    <span className="truncate">{name}</span>
+                    {u.id === me.id && <span className="rounded bg-[#eef1f3] px-1.5 text-[11px] font-semibold text-[#4a5a65]">আপনি</span>}
+                    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-px text-[11px] font-semibold", u.role === "super_admin" ? "bg-[#fbf3e2] text-[#7a520f]" : u.role === "member" ? "bg-[#eef1f3] text-[#4a5a65]" : "bg-[#e7f3fa] text-primary")}>
+                      {u.role === "super_admin" && <ShieldCheck className="size-3" />}{ROLE_LABEL_BN[u.role]}
                     </span>
-                  )}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {u.email}
-                  {!u.email_confirmed_at && " · ইমেইল যাচাই হয়নি"} · যোগদান {formatBnDate(u.created_at)}
-                  {u.last_sign_in_at && ` · শেষ লগইন ${formatBnDate(u.last_sign_in_at)}`}
-                </p>
+                  </p>
+                  <p className="truncate text-[12.5px] text-muted-foreground" dir="auto">{u.email}{!u.email_confirmed_at && " · যাচাই হয়নি"}</p>
+                  <p className="text-[12px] text-muted-foreground">যোগদান {formatBnDate(u.created_at)}{u.last_sign_in_at && ` · শেষ লগইন ${formatBnDate(u.last_sign_in_at)}`}</p>
+                </div>
               </div>
-              <UserRowActions
-                id={u.id}
-                name={name}
-                role={u.role}
-                assignable={assignable.includes(u.role) ? assignable : [u.role, ...assignable]}
-                manageable={manageable}
-              />
+              {manageable && (
+                <UserRowActions id={u.id} name={name} role={u.role} assignable={assignable.includes(u.role) ? assignable : [u.role, ...assignable]} manageable={manageable} />
+              )}
             </li>
           );
         })}
         {rows.length === 0 && <li className="px-5 py-10 text-center text-sm text-muted-foreground">কাউকে পাওয়া যায়নি।</li>}
       </ul>
-      <p className="mt-4 text-xs text-muted-foreground">
-        নিরাপত্তার কারণে সুপার অ্যাডমিন নিয়োগ কেবল ডাটাবেস থেকে সরাসরি করা যায়।
-      </p>
+      <p className="mt-4 text-[12.5px] text-muted-foreground">নিরাপত্তার কারণে সুপার অ্যাডমিন নিয়োগ কেবল ডাটাবেস থেকে সরাসরি করা যায়।</p>
     </>
   );
 }

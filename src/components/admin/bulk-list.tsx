@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage, type FormState } from "@/components/ui/form-message";
-import { RowActions } from "./row-actions";
+import { RowMenu } from "./row-menu";
 import { StatusBadge } from "./status-badge";
 import { toBnDigits } from "@/lib/utils";
 
@@ -65,7 +65,7 @@ export function BulkList({
   return (
     <div>
       <FormMessage state={state} className="mb-3" />
-      <div className="overflow-hidden rounded-lg border bg-card">
+      <div className="surface overflow-visible">
         <form
           action={action}
           onSubmit={async (e) => {
@@ -85,7 +85,7 @@ export function BulkList({
               form.requestSubmit();
             }
           }}
-          className="flex flex-wrap items-center gap-3 border-b bg-secondary/40 px-4 py-2.5"
+          className="flex min-h-12 flex-wrap items-center gap-3 rounded-t-xl border-b bg-[#f7f9fb] px-4 py-2"
         >
           {[...selected].map((id) => <input key={id} type="hidden" name="ids" value={id} />)}
           <label className="flex items-center gap-2 text-sm">
@@ -119,26 +119,17 @@ export function BulkList({
         {rows.length ? (
           <ul className="divide-y">
             {rows.map((r) => (
-              <li key={r.id} className={`flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${selected.has(r.id) ? "bg-secondary/60" : "hover:bg-secondary/40"}`}>
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(r.id)}
-                    onChange={() => toggle(r.id)}
-                    className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
-                    aria-label={`বাছাই: ${r.title}`}
-                  />
-                  <Link href={r.editHref} className="min-w-0 flex-1">
-                    <span className="block truncate font-medium hover:text-primary">{r.title}</span>
-                    <span className="text-xs text-muted-foreground">{r.meta}</span>
+              <li key={r.id} className={`flex items-start gap-3 px-4 py-3 sm:items-center ${selected.has(r.id) ? "bg-[#eef6fb]" : "hover:bg-[#f9fbfc]"}`}>
+                <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} className="mt-1 size-4 shrink-0 accent-[var(--primary)] sm:mt-0" aria-label={`বাছাই: ${r.title}`} />
+                <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-4">
+                  <Link href={r.editHref} className="block min-w-0 flex-1">
+                    <span className="block truncate text-[14.5px] font-semibold text-[#0d3550] hover:text-primary">{r.title}</span>
+                    <span className="block truncate text-[12.5px] text-muted-foreground">{r.meta}</span>
                   </Link>
-                </div>
-                <div className="flex items-center gap-3 pl-7 sm:pl-0">
-                  <StatusBadge status={r.status} />
-                  {r.viewHref && (
-                    <a href={r.viewHref} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground hover:text-primary hover:underline">দেখুন ↗</a>
-                  )}
-                  <RowActions id={r.id} editHref={r.editHref} deleteAction={deleteAction} confirmTitle={`এই ${noun}টি মুছে ফেলবেন?`} confirmText={`“${r.title}” স্থায়ীভাবে মুছে যাবে এবং আর ফেরত আনা যাবে না।`} />
+                  <div className="mt-2 flex items-center justify-between gap-2 sm:mt-0 sm:justify-end">
+                    <StatusBadge status={r.status} />
+                    <RowMenu id={r.id} editHref={r.editHref} viewHref={r.viewHref} deleteAction={deleteAction} confirmTitle={`এই ${noun}টি মুছে ফেলবেন?`} confirmText={`“${r.title}” স্থায়ীভাবে মুছে যাবে এবং আর ফেরত আনা যাবে না।`} />
+                  </div>
                 </div>
               </li>
             ))}

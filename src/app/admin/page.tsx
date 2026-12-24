@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FilePlus2, MessageSquarePlus, Upload } from "lucide-react";
+import { ArrowRight, FilePlus2, FileText, Flag, Images, Inbox, MessageCircleQuestion, MessageSquarePlus, PenLine, Upload, Users } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { PageHeader } from "@/components/admin/page-header";
@@ -15,7 +15,7 @@ export default async function AdminDashboard() {
   const count = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
 
   const isAdmin = !!user && ["admin", "super_admin"].includes(user.role);
-  const [pending, answered, published, drafts, media, members, recent, activity] = await Promise.all([
+  const [pending, answered, published, drafts, media, members, recent, activity, reportsRow, newMsgs] = await Promise.all([
     count(db.from("questions").select("id", { count: "exact", head: true }).eq("status", "pending")),
     count(db.from("questions").select("id", { count: "exact", head: true }).eq("status", "answered")),
     count(db.from("articles").select("id", { count: "exact", head: true }).eq("status", "published")),
@@ -26,22 +26,29 @@ export default async function AdminDashboard() {
     isAdmin
       ? db.from("audit_log").select("id, actor_name, summary, created_at").order("created_at", { ascending: false }).limit(6)
       : Promise.resolve({ data: [] as { id: number; actor_name: string | null; summary: string | null; created_at: string }[] }),
+    db.d1.prepare("SELECT COUNT(*) AS n FROM content_reports WHERE status = 'new'").first<{ n: number }>().catch(() => null),
+    count(db.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new")),
   ]);
+  const newReports = reportsRow?.n ?? 0;
 
   const stats = [
-    { label: "অপেক্ষমাণ প্রশ্ন", value: pending, href: "/admin/questions?status=pending", highlight: pending > 0 },
-    { label: "প্রকাশিত প্রশ্নোত্তর", value: answered, href: "/admin/questions?status=answered" },
-    { label: "প্রকাশিত প্রবন্ধ", value: published, href: "/admin/articles?status=published" },
-    { label: "খসড়া প্রবন্ধ", value: drafts, href: "/admin/articles?status=draft" },
-    { label: "মিডিয়া ফাইল", value: media, href: "/admin/media" },
-    { label: "নিবন্ধিত ব্যবহারকারী", value: members, href: user && ["admin", "super_admin"].includes(user.role) ? "/admin/users" : undefined },
+    { label: "প্রকাশিত প্রশ্নোত্তর", value: answered, href: "/admin/questions?status=answered", icon: MessageCircleQuestion, tone: "bg-[#e7f3fa] text-primary" },
+    { label: "প্রকাশিত প্রবন্ধ", value: published, href: "/admin/articles?status=published", icon: FileText, tone: "bg-[#e6f4ec] text-[#1f6b45]" },
+    { label: "খসড়া প্রবন্ধ", value: drafts, href: "/admin/articles?status=draft", icon: PenLine, tone: "bg-[#fbf3e2] text-[#7a520f]" },
+    { label: "মিডিয়া ফাইল", value: media, href: "/admin/media", icon: Images, tone: "bg-[#f1ecfb] text-[#6b46c1]" },
+    { label: "নিবন্ধিত ব্যবহারকারী", value: members, href: isAdmin ? "/admin/users" : undefined, icon: Users, tone: "bg-[#eef1f3] text-[#4a5a65]" },
+  ];
+  const tasks = [
+    { label: "উত্তরের অপেক্ষায় প্রশ্ন", value: pending, href: "/admin/questions?status=pending", icon: MessageCircleQuestion },
+    { label: "নতুন রিপোর্ট", value: newReports, href: "/admin/reports?f=new", icon: Flag },
+    { label: "নতুন বার্তা", value: newMsgs, href: "/admin/messages?f=new", icon: Inbox },
   ];
 
   return (
     <>
       <PageHeader
         title={`আসসালামু আলাইকুম, ${user?.displayName ?? ""}`}
-        description="যাদুল মুসলিমের কনটেন্ট এখান থেকে পরিচালনা করুন।"
+        description="আজকের কাজ, নতুন অনুরোধ আর সাইটের অবস্থা এক জায়গায়।"
         actions={
           <>
             <Button asChild size="sm"><Link href="/admin/questions/new"><MessageSquarePlus />নতুন প্রশ্নোত্তর</Link></Button>
@@ -57,25 +64,35 @@ export default async function AdminDashboard() {
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        {stats.map((s) => {
+      <div className="grid gap-3 sm:grid-cols-3">
+        {tasks.map(({ label, value, href, icon: Icon }) => (
+          <Link key={label} href={href} className={`surface flex items-center gap-3 p-4 transition hover:border-primary/40 ${value ? "border-l-4 border-l-[#c0392b]" : ""}`}>
+            <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${value ? "bg-[#fdf0ef] text-[#c0392b]" : "bg-[#e6f4ec] text-[#1f6b45]"}`}><Icon className="size-5" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] text-muted-foreground">{label}</span>
+              <span className="block text-[20px] font-bold leading-tight text-[#0d3550]">{value ? toBnDigits(value) : "নেই"}</span>
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+          </Link>
+        ))}
+      </div>
+
+      <h2 className="mb-3 mt-7 text-[15px] font-bold text-[#0d3550]">এক নজরে</h2>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        {stats.map(({ label, value, href, icon: Icon, tone }) => {
           const body = (
             <>
-              <p className={`text-[28px] font-bold leading-tight ${s.highlight ? "text-primary" : "text-foreground"}`}>{toBnDigits(s.value)}</p>
-              <p className="text-sm text-muted-foreground">{s.label}</p>
+              <span className={`grid size-9 place-items-center rounded-lg ${tone}`}><Icon className="size-[18px]" /></span>
+              <p className="mt-3 text-[24px] font-bold leading-none text-[#0d3550]">{toBnDigits(value)}</p>
+              <p className="mt-1 text-[12.5px] text-muted-foreground">{label}</p>
             </>
           );
-          const cls = "rounded-lg border bg-card p-5";
-          return s.href ? (
-            <Link key={s.label} href={s.href} className={`${cls} transition hover:border-primary hover:border-primary/40`}>{body}</Link>
-          ) : (
-            <div key={s.label} className={cls}>{body}</div>
-          );
+          return href ? <Link key={label} href={href} className="surface p-4 transition hover:border-primary/40">{body}</Link> : <div key={label} className="surface p-4">{body}</div>;
         })}
       </div>
 
-      <section className="mt-8 rounded-lg border bg-card">
-        <h2 className="border-b px-5 py-3 font-semibold">উত্তরের অপেক্ষায় (পুরোনো আগে)</h2>
+      <section className="surface mt-7 overflow-hidden">
+        <div className="flex items-center justify-between border-b px-5 py-3"><h2 className="text-[15px] font-bold text-[#0d3550]">উত্তরের অপেক্ষায়</h2><Link href="/admin/questions?status=pending" className="text-[13px] font-semibold text-primary hover:underline">সব দেখুন</Link></div>
         {recent.data?.length ? (
           <ul className="divide-y">
             {recent.data.map((q) => (
@@ -94,10 +111,10 @@ export default async function AdminDashboard() {
         )}
       </section>
       {isAdmin && (
-        <section className="mt-6 rounded-lg border bg-card">
+        <section className="surface mt-5 overflow-hidden">
           <div className="flex items-center justify-between border-b px-5 py-3">
-            <h2 className="font-semibold">সাম্প্রতিক কার্যকলাপ</h2>
-            <Link href="/admin/activity" className="text-xs text-muted-foreground hover:text-primary">সব দেখুন</Link>
+            <h2 className="text-[15px] font-bold text-[#0d3550]">সাম্প্রতিক কার্যকলাপ</h2>
+            <Link href="/admin/activity" className="text-[13px] font-semibold text-primary hover:underline">সব দেখুন</Link>
           </div>
           {activity.data?.length ? (
             <ul className="divide-y text-sm">
