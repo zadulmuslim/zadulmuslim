@@ -1,5 +1,5 @@
 "use client";
-import { getPrefs, type Voice } from "@/components/reading/prefs";
+import { getPrefs } from "@/components/reading/prefs";
 // Shared by ArabicActions (buttons) and ArabicText (the passage): listening,
 // reading aloud and the memorisation check, linked by a passage id.
 
@@ -36,24 +36,31 @@ export function matchWords(text: string, said: string) {
 let current: { stop: () => void } | null = null;
 export function stopAll() { current?.stop(); current = null; }
 
-const MALE = /\b(male|hamed|naayf|shakir|fahed|hamdan|bassel|omar|taim|rami|moaz|ali|saleh|majed|tarik|tarek|laith|hamza|jamal|maged|bashkar|pradeep|ravi|hemant|kumar|daniel|david|george|mark|guy|tom|kareem|naveed)\b/i;
+const MALE = /\b(male|hamed|naayf|shakir|fahed|hamdan|bassel|omar|taim|rami|moaz|ali|saleh|majed|tarik|tarek|laith|hamza|jamal|bashkar|pradeep|ravi|hemant|kumar|daniel|david|george|mark|guy|tom|kareem|naveed|maged)\b/i;
 const FEMALE = /\b(female|zariya|salma|laila|layla|amira|hoda|mona|sana|nouf|rana|nabanita|tanishaa|swara|kalpana|heera|zira|samantha|karen|tessa|victoria|susan|hazel)\b/i;
-/** The device voice for a language, a male one when the reader wants it and the device has one. */
-function deviceVoice(lang: "ar" | "bn", want: Voice) {
-  const all = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
-  const like = want === "male" ? MALE : FEMALE, unlike = want === "male" ? FEMALE : MALE;
-  return all.find((v) => like.test(v.name)) ?? all.find((v) => !unlike.test(v.name)) ?? all[0];
+export type Gender = "male" | "female" | null;
+/** Best guess at a device voice's gender from its name (null when the name says nothing). */
+export const voiceGender = (v: SpeechSynthesisVoice): Gender => (MALE.test(v.name) ? "male" : FEMALE.test(v.name) ? "female" : null);
+/** The device's voices for a language. */
+export const deviceVoices = (lang: "ar" | "bn") => (typeof window === "undefined" || !window.speechSynthesis ? [] : window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang)));
+
+/** The device voice for a language: the one the reader chose, else one of the wanted gender, else the first. */
+function deviceVoice(lang: "ar" | "bn", only?: string) {
+  const p = getPrefs();
+  const all = deviceVoices(lang);
+  const chosen = only ?? (lang === "ar" ? p.arVoice : p.bnVoice);
+  return (chosen && all.find((v) => v.name === chosen)) || all.find((v) => voiceGender(v) === p.voice) || all.find((v) => !voiceGender(v)) || all[0];
 }
 
 /** Reads text with the device's own voice, sentence by sentence (Chrome cuts long ones off). */
-function speakDevice(text: string, lang: "ar" | "bn", onEnd: () => void, onError: (msg: string) => void) {
+function speakDevice(text: string, lang: "ar" | "bn", onEnd: () => void, onError: (msg: string) => void, only?: string) {
   const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
   if (!synth) { onError("এই ব্রাউজারে পড়ে শোনানোর সুবিধা নেই।"); return onEnd(); }
-  const { voice: want, rate } = getPrefs();
+  const { rate } = getPrefs();
   const parts = text.split(/(?<=[।?!.\n؟۔])\s+/).map((x) => x.trim()).filter(Boolean);
   let i = 0, stopped = false;
   const go = () => {
-    const voice = deviceVoice(lang, want);
+    const voice = deviceVoice(lang, only);
     const next = () => {
       if (stopped) return;
       if (i >= parts.length) { current = null; return onEnd(); }
@@ -61,7 +68,6 @@ function speakDevice(text: string, lang: "ar" | "bn", onEnd: () => void, onError
       u.lang = lang === "ar" ? "ar-SA" : "bn-BD";
       if (voice) u.voice = voice;
       u.rate = (lang === "ar" ? 0.85 : 0.95) * rate;
-      if (want === "male" && voice && !MALE.test(voice.name)) u.pitch = 0.8;
       u.onend = next;
       u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") { onError(lang === "ar" ? "এই ডিভাইসে আরবি কণ্ঠ পাওয়া যায়নি। ফোনের সেটিং থেকে Google Text-to-speech-এ আরবি ভাষা যোগ করুন।" : "এই ডিভাইসে বাংলা কণ্ঠ পাওয়া যায়নি।"); stopped = true; onEnd(); } };
       synth.speak(u);
@@ -74,9 +80,9 @@ function speakDevice(text: string, lang: "ar" | "bn", onEnd: () => void, onError
 }
 
 /** Reads a passage aloud with the device's own voice, a male one by default. */
-export function speak(text: string, lang: "ar" | "bn", onEnd: () => void, onError: (msg: string) => void) {
+export function speak(text: string, lang: "ar" | "bn", onEnd: () => void, onError: (msg: string) => void, voiceName?: string) {
   stopAll();
-  speakDevice(text, lang, onEnd, onError);
+  speakDevice(text, lang, onEnd, onError, voiceName);
 }
 
 const pad = (n: number) => String(n).padStart(3, "0");

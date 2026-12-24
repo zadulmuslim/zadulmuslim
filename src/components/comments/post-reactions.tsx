@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useViewer } from "@/components/layout/viewer";
 import { useDialog } from "@/components/ui/dialogs";
-import Link from "next/link";
-import { Check, Copy, Flag, MessageSquare, Share2, ThumbsUp } from "lucide-react";
+import { ReportPageButton } from "@/components/content/report-dialog";
+import { Check, Copy, MessageSquare, Share2, ThumbsUp } from "lucide-react";
 import { REACTION_META as R, REACTION_ORDER, ReactionBadge, type Reaction } from "@/components/comments/reaction-icons";
 import { cn, toBnDigits } from "@/lib/utils";
 
@@ -103,10 +103,10 @@ export function PostReactions({ type, id, title }: { type: TargetType; id: strin
         ) : <span className="text-[13px]">প্রথম প্রতিক্রিয়াটি আপনার হোক</span>}
         <span className="flex items-center gap-0.5">
           <ShareMenu title={title} />
-          <Link href={`/contact?topic=correction&page=${encodeURIComponent(pathname)}`} aria-label="ভুল জানান" title="এই পাতায় কোনো ভুল চোখে পড়লে জানান" className="grid size-9 place-items-center rounded-full hover:bg-muted hover:text-foreground"><Flag className="size-[18px]" /></Link>
+          <ReportPageButton type={type} id={targetId} title={title} />
         </span>
       </div>
-      <div className="mx-4 border-t sm:mx-6" />
+      <div className="border-t" />
       <div className="grid grid-cols-2 gap-1 px-2 py-1 sm:px-4">
         <div
           ref={wrap}

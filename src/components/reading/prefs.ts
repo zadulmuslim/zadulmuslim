@@ -10,8 +10,10 @@ export type Voice = "male" | "female";
 export interface Prefs {
   k: number; font: "amiri" | "naskh" | "uthmani"; tr: boolean; pr: boolean; ar: boolean;
   voice: Voice; rate: number; reciter: string; textK: number; bnFont: "serif" | "sans" | "hind";
+  /** A specific device voice chosen by name; empty means pick by `voice`. */
+  arVoice: string; bnVoice: string;
 }
-export const DEFAULT_PREFS: Prefs = { k: 1, font: "amiri", tr: true, pr: true, ar: true, voice: "male", rate: 1, reciter: "Alafasy_128kbps", textK: 1, bnFont: "serif" };
+export const DEFAULT_PREFS: Prefs = { k: 1, font: "amiri", tr: true, pr: true, ar: true, voice: "male", rate: 1, reciter: "Alafasy_128kbps", textK: 1, bnFont: "serif", arVoice: "", bnVoice: "" };
 
 export const AR_FONTS: { v: Prefs["font"]; label: string; stack: string }[] = [
   { v: "amiri", label: "আমিরি", stack: '"Amiri", "Scheherazade New", serif' },

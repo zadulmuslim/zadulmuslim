@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookMarked, FileText, History, Images, Inbox, LayoutDashboard, MessageCircleQuestion, MessagesSquare, PlayCircle, Tags, Users } from "lucide-react";
+import { BookMarked, FileText, Flag, History, Images, Inbox, LayoutDashboard, MessageCircleQuestion, MessagesSquare, PlayCircle, Tags, Users } from "lucide-react";
 import { cn, toBnDigits } from "@/lib/utils";
 
 const ITEMS = [
@@ -12,13 +12,14 @@ const ITEMS = [
   { href: "/admin/books", label: "লাইব্রেরি", icon: BookMarked },
   { href: "/admin/comments", label: "মন্তব্য", icon: MessagesSquare },
   { href: "/admin/messages", label: "বার্তা", icon: Inbox },
+  { href: "/admin/reports", label: "রিপোর্ট", icon: Flag },
   { href: "/admin/media", label: "মিডিয়া", icon: Images },
   { href: "/admin/categories", label: "বিষয়", icon: Tags },
   { href: "/admin/users", label: "ব্যবহারকারী", icon: Users, adminOnly: true },
   { href: "/admin/activity", label: "কার্যকলাপ", icon: History, adminOnly: true },
 ];
 
-export function AdminNav({ isAdmin, pendingCount, newMessages = 0, vertical = false }: { isAdmin: boolean; pendingCount: number; newMessages?: number; vertical?: boolean }) {
+export function AdminNav({ isAdmin, pendingCount, newMessages = 0, newReports = 0, vertical = false }: { isAdmin: boolean; pendingCount: number; newMessages?: number; newReports?: number; vertical?: boolean }) {
   const pathname = usePathname();
   return (
     <ul className={cn("flex flex-col gap-0.5", vertical && "pb-4")}>
@@ -40,6 +41,9 @@ export function AdminNav({ isAdmin, pendingCount, newMessages = 0, vertical = fa
               {label}
               {href === "/admin/messages" && newMessages > 0 && (
                 <span className="ml-auto rounded-full bg-primary px-2 text-xs font-semibold leading-5 text-white">{toBnDigits(newMessages)}</span>
+              )}
+              {href === "/admin/reports" && newReports > 0 && (
+                <span className="ml-auto rounded-full bg-[#c0392b] px-2 text-xs font-semibold leading-5 text-white">{toBnDigits(newReports)}</span>
               )}
               {href === "/admin/questions" && pendingCount > 0 && (
                 <span className="ml-auto rounded-full bg-primary px-2 text-xs font-semibold leading-5 text-white">{toBnDigits(pendingCount)}</span>

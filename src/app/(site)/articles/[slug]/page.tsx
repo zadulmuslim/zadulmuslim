@@ -73,7 +73,7 @@ export default async function ArticlePage({ params }: { params: P }) {
           {a.article_categories && <p className="text-sm font-semibold text-accent">{a.article_categories.name_bn}</p>}
           <h1 className="mt-1 text-2xl font-bold leading-snug md:text-4xl">{a.title}</h1>
           {a.excerpt && <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{a.excerpt}</p>}
-          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-y py-3 text-sm text-muted-foreground">
+          <p className="-mx-4 mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-y px-4 py-3 text-sm text-muted-foreground sm:-mx-7 sm:px-7">
             {a.author_name && <span className="flex items-center gap-1.5"><UserRound className="size-4" />{a.author_name}</span>}
             <span className="flex items-center gap-1.5"><Clock className="size-4" />পড়তে {toBnDigits(a.reading_minutes ?? 1)} মিনিট</span>
             <span>{formatBnDate(a.published_at)}</span>

@@ -11,12 +11,12 @@ import { cn } from "@/lib/utils";
 
 const btn = "grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground";
 
-function BookmarkButton({ refKey }: { refKey: string }) {
+function BookmarkButton({ refKey, small = false }: { refKey: string; small?: boolean }) {
   const { refs, toggle, needLogin, closeLogin } = useBookmarks("hadith");
   const on = refs.includes(refKey);
   return (
     <>
-      <button type="button" onClick={() => toggle(refKey)} aria-pressed={on} aria-label={on ? "বুকমার্ক সরান" : "বুকমার্ক করুন"} title={on ? "বুকমার্ক সরান" : "বুকমার্ক করুন"} className={btn}>
+      <button type="button" onClick={() => toggle(refKey)} aria-pressed={on} aria-label={on ? "বুকমার্ক সরান" : "বুকমার্ক করুন"} title={on ? "বুকমার্ক সরান" : "বুকমার্ক করুন"} className={small ? "grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary" : btn}>
         {on ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
       </button>
       <BookmarkLoginPrompt open={needLogin} onClose={closeLogin} />
@@ -89,31 +89,27 @@ export function ArabicActions({ pid, ar, bn, quran, text, path, title, bookmark,
     );
   }
 
-  const item = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-muted";
+  const item = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-muted";
+  const sbtn = "grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-primary";
   return (
-    <div className={cn("relative flex items-center", className)}>
-      {ar && (
-        <button type="button" onClick={() => listen("ar")} aria-pressed={playing === "ar"} aria-label={arLabel} title={arLabel} className={cn(btn, playing === "ar" && "bg-[#e7f3fa] text-primary")}>
-          {playIcon("ar", Play)}
+    <div className={cn("relative flex items-center gap-0.5", className)}>
+      {(ar || bn) && (
+        <button type="button" onClick={() => listen(ar ? "ar" : "bn")} aria-pressed={playing !== null} aria-label={ar ? arLabel : bnLabel} title={ar ? arLabel : bnLabel} className={cn(sbtn, playing && "text-primary")}>
+          {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
         </button>
       )}
-      {!ar && bn && (
-        <button type="button" onClick={() => listen("bn")} aria-pressed={playing === "bn"} aria-label={bnLabel} title={bnLabel} className={cn(btn, playing === "bn" && "bg-[#e7f3fa] text-primary")}>
-          {playIcon("bn", Play)}
-        </button>
-      )}
-      {ar && pid && (
-        <button type="button" onClick={() => emit({ pid, type: "test" })} aria-label="মুখস্থ যাচাই" title="মুখস্থ যাচাই" className={btn}><Mic className="size-4" /></button>
-      )}
-      {bookmark && <BookmarkButton refKey={bookmark} />}
+      {bookmark && <BookmarkButton refKey={bookmark} small />}
+      <button type="button" onClick={copy} aria-label={copied ? "কপি হয়েছে" : "কপি করুন"} title={copied ? "কপি হয়েছে" : "কপি করুন"} className={sbtn}>{copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}</button>
       <div ref={menu} className="relative">
-        <button type="button" onClick={() => setMore((v) => !v)} aria-haspopup="menu" aria-expanded={more} aria-label="আরও" title="আরও" className={btn}>{copied ? <Check className="size-4 text-[#2f9e6b]" /> : <MoreHorizontal className="size-4" />}</button>
+        <button type="button" onClick={() => setMore((v) => !v)} aria-haspopup="menu" aria-expanded={more} aria-label="আরও" title="আরও" className={sbtn}><MoreHorizontal className="size-4" /></button>
         {more && (
-          <div role="menu" className="absolute right-0 top-full z-30 mt-1 w-56 overflow-hidden rounded-xl border bg-card p-1 text-[14px] shadow-[0_2px_12px_rgba(0,0,0,0.12)]">
+          <div role="menu" className="absolute right-0 top-full z-30 mt-1 w-60 overflow-hidden rounded-xl border bg-card p-1 text-[14.5px] shadow-[0_2px_12px_rgba(0,0,0,0.14)]">
             {ar && bn && <button role="menuitem" type="button" onClick={() => { setMore(false); listen("bn"); }} className={item}><Languages className="size-4 text-primary" />{bnLabel}</button>}
-            <button role="menuitem" type="button" onClick={() => { setMore(false); copy(); }} className={item}><Copy className="size-4 text-primary" />কপি করুন</button>
-            <button role="menuitem" type="button" onClick={() => { setMore(false); image(); }} className={item}><Camera className="size-4 text-primary" />ছবি হিসেবে শেয়ার</button>
+            {ar && pid && <button role="menuitem" type="button" onClick={() => { setMore(false); emit({ pid, type: "test" }); }} className={item}><Mic className="size-4 text-primary" />মুখস্থ যাচাই</button>}
             <button role="menuitem" type="button" onClick={() => { setMore(false); share(); }} className={item}><Share2 className="size-4 text-primary" />লিংক শেয়ার করুন</button>
+            <button role="menuitem" type="button" onClick={() => { setMore(false); image(); }} className={item}><Camera className="size-4 text-primary" />ছবি হিসেবে শেয়ার</button>
+            {path && <Link role="menuitem" href={path} onClick={() => setMore(false)} className={item}><ExternalLink className="size-4 text-primary" />আলাদা পাতায় খুলুন</Link>}
+            <div className="my-1 border-t" />
             <button role="menuitem" type="button" onClick={() => { setMore(false); openReadingSettings(); }} className={item}><Settings2 className="size-4 text-primary" />পড়া ও শোনার সেটিং</button>
           </div>
         )}

@@ -17,6 +17,8 @@ const prefsSchema = z.object({
   reciter: z.string().regex(/^[\w.-]{3,60}$/),
   textK: z.number().min(0.85).max(1.4),
   bnFont: z.enum(["serif", "sans", "hind"]),
+  arVoice: z.string().max(160),
+  bnVoice: z.string().max(160),
 }).partial();
 
 /** GET – the signed-in reader's saved preferences (null when signed out or never saved). */

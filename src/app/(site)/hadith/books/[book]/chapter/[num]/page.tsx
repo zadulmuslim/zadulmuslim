@@ -42,29 +42,21 @@ export default async function ChapterPage({ params, searchParams }: { params: Pr
     <section className="mx-auto max-w-4xl px-4 py-4 md:py-6">
       <Breadcrumbs items={[{ label: "হাদীস", href: "/hadith" }, { label: b.name_bn, href: `/hadith/books/${b.slug}` }, { label: `অধ্যায় ${fmtNum(c.num)}` }]} />
       <header className="surface overflow-hidden">
-        <div className="cover-band px-5 pb-5 pt-5 text-white sm:px-7">
-          <div className="flex items-start justify-between gap-4">
-            <Link href={`/hadith/books/${b.slug}`} className="min-w-0 hover:underline">
-              <span className="block text-[13px] text-white/75">{b.title_bn}</span>
-              <span className="block text-[clamp(20px,4.6vw,26px)] font-bold leading-tight">{b.name_bn}</span>
-            </Link>
-            <p lang="ar" dir="rtl" className="shrink-0 pt-1 font-arabic text-[clamp(20px,4.6vw,26px)] text-[#f3cf8c]">{b.name_ar}</p>
-          </div>
-          <h1 className="mt-4 text-[clamp(19px,4.4vw,24px)] font-bold leading-snug"><span className="text-[#f3cf8c]">অধ্যায় {fmtNum(c.num)}:</span> {c.name_bn}</h1>
-          <p className="mt-3 flex flex-wrap gap-2 text-[13px] font-semibold">
-            <span className="rounded-full bg-white/15 px-3 py-1">{fmtNum(total)}টি হাদীস</span>
-            {c.first != null && c.last ? <span className="rounded-full bg-white/15 px-3 py-1">হাদীস {fmtNum(c.first)} – {fmtNum(c.last)}</span> : null}
-            <span className="rounded-full bg-white/15 px-3 py-1">মোট {fmtNum(b.hadith_count)} হাদীস · {fmtNum(chapters.length)} অধ্যায়</span>
+        <div className="cover-band h-14" aria-hidden />
+        <div className="px-5 pb-6 pt-4 text-center sm:px-7">
+          <Link href={`/hadith/books/${b.slug}`} className="text-sm font-semibold text-[#b07d22] hover:underline">{b.name_bn} · অধ্যায় {fmtNum(c.num)}</Link>
+          <p lang="ar" dir="rtl" className="mt-2 font-arabic text-[clamp(26px,6vw,34px)] leading-tight text-[#0d3550]">{b.name_ar}</p>
+          <h1 className="mt-1 text-[clamp(20px,4.8vw,28px)] font-bold leading-snug text-[#0d3550]">{c.name_bn}</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {fmtNum(total)}টি হাদীস{c.first != null && c.last ? ` · হাদীস ${fmtNum(c.first)}–${fmtNum(c.last)}` : ""} · মোট {fmtNum(chapters.length)} অধ্যায়
           </p>
         </div>
-        <div className="space-y-3 px-4 py-4 sm:px-6">
-          <VoiceSearch action="/hadith/search" hidden={{ book: b.slug }} placeholder={`${b.name_bn}-এ খুঁজুন: শব্দ বা হাদীস নম্বর`} />
-          <ChapterControls book={b.slug} books={HADITH_BOOKS.map((x) => ({ slug: x.slug, name: x.name_bn }))} chapters={chapters.map((x) => ({ num: x.num, name: x.name_bn }))} current={c.num} />
-        </div>
       </header>
-      <p className="mt-3 rounded-xl bg-[#fdf8ec] px-4 py-2.5 text-[13px] leading-relaxed text-[#7a520f]">নুসখা ও প্রকাশনীভেদে হাদীসের নম্বর কিছুটা আলাদা হতে পারে। যেখানে আরবি (আন্তর্জাতিক) নম্বর আলাদা, সেখানে সেটিও দেওয়া আছে।</p>
 
-      <div className="mt-4 space-y-3">
+      <ChapterControls book={b.slug} books={HADITH_BOOKS.map((x) => ({ slug: x.slug, name: x.name_bn }))} chapters={chapters.map((x) => ({ num: x.num, name: x.name_bn }))} current={c.num}
+        search={<VoiceSearch action="/hadith/search" hidden={{ book: b.slug }} placeholder={`${b.name_bn}-এ খুঁজুন: শব্দ বা নম্বর`} />} />
+
+      <div className="mt-4 space-y-4">
         {rows.map((h) => <BookHadithCard key={h.id} h={toCard(h, b)} />)}
       </div>
       <Pagination page={page} pageCount={Math.ceil(total / SIZE)} total={total} pageSize={SIZE} sizeOptions={SIZES} makeHref={(n) => `/hadith/books/${b.slug}/chapter/${c.num}?page=${n}${SIZE !== 20 ? `&size=${SIZE}` : ""}`} />
