@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, MessageCircleQuestion, Search } from "lucide-react";
+import { MicButton } from "@/components/search/mic-button";
 import { getQuestionCategories, listQuestions } from "@/lib/content";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { Pagination } from "@/components/admin/pagination";
@@ -47,7 +48,8 @@ export default async function QaIndex({ searchParams }: { searchParams: SP }) {
         <form action="/qa" className="relative w-full md:w-80">
           {cat && <input type="hidden" name="category" value={cat.slug} />}
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input name="q" defaultValue={q} placeholder="প্রশ্নোত্তরে খুঁজুন…" aria-label="প্রশ্নোত্তরে খুঁজুন" className="h-10 w-full rounded-md border-0 bg-[#e8eef3] pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+          <input name="q" defaultValue={q} placeholder="প্রশ্নোত্তরে খুঁজুন…" aria-label="প্রশ্নোত্তরে খুঁজুন" className="h-10 w-full rounded-md border-0 bg-[#e8eef3] pl-10 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+          <MicButton submitForm className="absolute right-1 top-1/2 size-8 -translate-y-1/2" />
         </form>
       </div>
 

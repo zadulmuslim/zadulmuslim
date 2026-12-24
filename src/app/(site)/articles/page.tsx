@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MicButton } from "@/components/search/mic-button";
 import { Search } from "lucide-react";
 import { getArticleCategories, listArticles } from "@/lib/content";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
@@ -46,7 +47,8 @@ export default async function ArticlesIndex({ searchParams }: { searchParams: SP
         <form action="/articles" className="relative w-full md:w-80">
           {cat && <input type="hidden" name="category" value={cat.slug} />}
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input name="q" defaultValue={q} placeholder="প্রবন্ধে খুঁজুন…" aria-label="প্রবন্ধে খুঁজুন" className="h-10 w-full rounded-md border-0 bg-[#e8eef3] pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+          <input name="q" defaultValue={q} placeholder="প্রবন্ধে খুঁজুন…" aria-label="প্রবন্ধে খুঁজুন" className="h-10 w-full rounded-md border-0 bg-[#e8eef3] pl-10 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+          <MicButton submitForm className="absolute right-1 top-1/2 size-8 -translate-y-1/2" />
         </form>
       </div>
       <ul className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">

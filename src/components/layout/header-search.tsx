@@ -1,5 +1,6 @@
 "use client";
 import { OPEN_SEARCH_EVENT } from "@/components/search/open-search";
+import { MicButton } from "@/components/search/mic-button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
@@ -14,6 +15,7 @@ const SUGGESTIONS = ["আয়াতুল কুরসী", "নামাজ�
 /** Search button in the header that opens a live-search palette (also "/" or Ctrl+K). */
 export function HeaderSearch() {
   const [open, setOpen] = useState(false);
+  const [voice, setVoice] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
 
@@ -27,7 +29,7 @@ export function HeaderSearch() {
         setOpen(true);
       }
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = (e: Event) => { setVoice(Boolean((e as CustomEvent<{ voice?: boolean }>).detail?.voice)); setOpen(true); };
     document.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_SEARCH_EVENT, onOpen);
     return () => {
@@ -59,12 +61,12 @@ export function HeaderSearch() {
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">কুরআন, হাদীস, মাসআলা খুঁজুন</span>
       </button>
-      {open && mounted && createPortal(<SearchPalette onClose={() => setOpen(false)} />, document.body)}
+      {open && mounted && createPortal(<SearchPalette voice={voice} onClose={() => { setOpen(false); setVoice(false); }} />, document.body)}
     </>
   );
 }
 
-function SearchPalette({ onClose }: { onClose: () => void }) {
+function SearchPalette({ onClose, voice = false }: { onClose: () => void; voice?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
@@ -143,6 +145,7 @@ function SearchPalette({ onClose }: { onClose: () => void }) {
             enterKeyHint="search"
             className="h-14 min-w-0 flex-1 bg-transparent text-base focus:outline-none"
           />
+          <MicButton onText={setQ} autoStart={voice} />
           {q && (
             <button type="button" onClick={() => { setQ(""); input.current?.focus(); }} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-secondary" aria-label="মুছুন">
               <X className="size-4" />

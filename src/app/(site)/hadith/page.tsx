@@ -7,6 +7,7 @@ import { Pagination } from "@/components/admin/pagination";
 import { getHadithCategories, listHadiths } from "@/lib/hadith";
 import { HADITH_BOOKS } from "@/lib/hadith-books";
 import { BookGrid } from "@/components/hadith/book-grid";
+import { MicButton } from "@/components/search/mic-button";
 import { cn } from "@/lib/utils";
 import { toBnDigits } from "@/lib/utils";
 
@@ -49,6 +50,7 @@ export default async function HadithPage({ searchParams }: { searchParams: Promi
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <label htmlFor="hq" className="sr-only">বিষয়ভিত্তিক হাদীস খুঁজুন</label>
           <input id="hq" name="q" defaultValue={q} placeholder="বিষয়ভিত্তিক হাদীসে খুঁজুন… যেমন: নিয়ত" className="h-10 min-w-0 flex-1 bg-transparent text-sm text-foreground focus:outline-none" />
+          <MicButton submitForm />
           <button className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-white">খুঁজুন</button>
         </form>
       )}
