@@ -7,5 +7,17 @@ if (!process.env.WORKERS_CI) {
   process.exit(0);
 }
 for (const db of ["DB", "HADITH_DB"]) {
-  execSync(`npx wrangler d1 migrations apply ${db} --remote`, { stdio: "inherit", env: { ...process.env, CI: "true" } });
+  try {
+    execSync(`npx wrangler d1 migrations apply ${db} --remote`, { stdio: ["inherit", "inherit", "pipe"], env: { ...process.env, CI: "true" } });
+  } catch (e) {
+    const msg = String(e.stderr ?? "") + String(e.message ?? "");
+    process.stderr.write(msg);
+    // D1's daily row-read limit blocks even the migrations check. A code-only
+    // release must still deploy then; migrations run on the next build.
+    if (/7500|row read limit/i.test(msg)) {
+      console.warn(`ci-migrate: D1 daily read limit reached, skipping ${db} migrations this build`);
+      continue;
+    }
+    throw e;
+  }
 }
