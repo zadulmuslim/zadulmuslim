@@ -56,8 +56,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   };
 
   return (
-    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="hidden border-r bg-card lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+    <div className="admin-ui min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="hidden border-r border-[#dfe6eb] bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="flex h-14 items-center border-b px-5">
           <Link href="/admin" className="flex items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/app-icon.svg" alt="" width={32} height={32} className="size-8" />
@@ -68,7 +68,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </Link>
         </div>
         <nav aria-label="অ্যাডমিন মেনু" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
-          <AdminNav isAdmin={isAdmin} pendingCount={count ?? 0} newMessages={newMessages} newReports={newReports} />
+          <AdminNav isAdmin={isAdmin} pendingCount={count ?? 0} newMessages={newMessages} newReports={newReports} reportedComments={reported} />
         </nav>
         <div className="border-t px-5 py-3">
           <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-primary">
@@ -77,10 +77,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </aside>
       <div className="flex min-h-screen min-w-0 flex-col">
-        <AdminHeader viewer={viewer} isAdmin={isAdmin} pendingCount={count ?? 0} newMessages={newMessages} newReports={newReports} />
-        <main id="main" className="flex min-w-0 flex-1 flex-col px-3 py-4 sm:px-5 md:px-8 md:py-6">
+        <AdminHeader viewer={viewer} isAdmin={isAdmin} pendingCount={count ?? 0} newMessages={newMessages} newReports={newReports} reportedComments={reported} />
+        <main id="main" className="flex min-w-0 flex-1 flex-col px-3 py-5 sm:px-5 md:px-8 md:py-7">
           <div className="mx-auto w-full max-w-6xl flex-1">{children}</div>
-          <AdminFooter viewer={viewer} pendingQuestions={count ?? 0} reportedComments={reported} newMessages={newMessages} />
+          <AdminFooter />
         </main>
       </div>
     </div>

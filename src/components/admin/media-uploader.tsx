@@ -42,20 +42,20 @@ export function MediaUploader({ categories }: { categories: MediaCategory[] }) {
   }
 
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="surface border-dashed border-[#b9c7d1] p-4">
       <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-56 flex-1">
-          <label htmlFor="upload-category" className="mb-1.5 block text-sm font-medium">কোন বিভাগে আপলোড করবেন</label>
+        <div className="min-w-0 flex-1">
+          <label htmlFor="upload-category" className="mb-1.5 block text-[12.5px] font-semibold text-[#4a5a65]">কোন বিভাগে আপলোড করবেন</label>
           <NativeSelect id="upload-category" value={category} onChange={(e) => setCategory(e.target.value as MediaCategory)}>
             {categories.map((c) => <option key={c} value={c}>{CATEGORY_RULES[c].labelBn}</option>)}
           </NativeSelect>
         </div>
         <Button type="button" onClick={() => input.current?.click()} disabled={busy}>
-          {busy ? <Loader2 className="animate-spin" /> : <Upload />}ফাইল বেছে নিন
+          {busy ? <Loader2 className="animate-spin" /> : <Upload />}আপলোড
         </Button>
         <input ref={input} type="file" multiple accept={acceptFor(rule.allowedMimeTypes)} className="hidden" onChange={(e) => onFiles(e.target.files)} />
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">
+      <p className="mt-2 text-[12px] text-muted-foreground">
         অনুমোদিত: {rule.allowedMimeTypes.map((m) => m.split("/")[1]).join(", ")} ·{" "}
         {rule.allowedMimeTypes.some((m) => m.startsWith("image/"))
           ? "বড় ছবিও দেওয়া যাবে – মান অক্ষুণ্ণ রেখে দ্রুত লোডের উপযোগী করে আপলোড হবে"

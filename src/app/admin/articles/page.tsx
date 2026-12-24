@@ -40,7 +40,9 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
   if (status !== "all") query = query.eq("status", status as "draft");
   if (q) query = query.ilike("title", `%${q.replace(/[%_]/g, "")}%`);
   if (category) query = query.eq("category_id", category);
-  const { data, count } = await query;
+  const [{ data, count }, statusRows] = await Promise.all([query, db.d1.prepare("SELECT status, COUNT(*) AS n FROM articles GROUP BY status").all<{ status: string; n: number }>()]);
+  const counts: Record<string, number> = Object.fromEntries((statusRows.results ?? []).map((r) => [r.status, r.n]));
+  counts.all = Object.values(counts).reduce((a, b) => a + b, 0);
 
   const qs = (p: number) => {
     const params = new URLSearchParams({ status, page: String(p) });
@@ -53,11 +55,12 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title="প্রবন্ধ"
-        description={`এই তালিকায় ${toBnDigits(count ?? 0)}টি প্রবন্ধ।`}
+        count={count ?? 0}
+        description="প্রবন্ধ লিখুন, প্রকাশ করুন ও সাজিয়ে রাখুন।"
         actions={<Button asChild size="sm"><Link href="/admin/articles/new"><FilePlus2 />নতুন প্রবন্ধ</Link></Button>}
       />
       {sp.deleted && <FormMessage state={{ ok: true, message: "প্রবন্ধটি মুছে ফেলা হয়েছে।" }} className="mb-4" />}
-      <ListFilters basePath="/admin/articles" tabs={TABS} status={status} q={q} category={category} categories={categories ?? []} />
+      <ListFilters basePath="/admin/articles" tabs={TABS} status={status} q={q} category={category} categories={categories ?? []} counts={counts} />
       <BulkList
         noun="প্রবন্ধ"
         rows={(data ?? []).map((a) => ({

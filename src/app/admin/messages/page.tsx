@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { PageHeader } from "@/components/admin/page-header";
+import { AdminTabs, EmptyState } from "@/components/admin/admin-tabs";
+import { Inbox } from "lucide-react";
 import { Pagination } from "@/components/admin/pagination";
 import { MessageActions } from "@/components/admin/message-actions";
 import { TOPIC_LABEL } from "@/config/contact";
@@ -42,22 +44,15 @@ export default async function MessagesAdmin({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title="বার্তা" description="যোগাযোগ পাতা থেকে আসা বার্তা। “উত্তর দিন” চাপলে প্রেরকের ইমেইলে উত্তর লেখার জানালা খুলবে।" />
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        {FILTERS.map((x) => (
-          <Link key={x.value} href={`/admin/messages?f=${x.value}`} className={cn("rounded-full border px-3.5 py-1 text-sm", f === x.value ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
-            {x.label}
-            {x.value === "new" && (newCount ?? 0) > 0 && <span className="ml-1.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-white">{toBnDigits(newCount ?? 0)}</span>}
-          </Link>
-        ))}
-      </div>
+      <AdminTabs active={f} tabs={FILTERS.map((x) => ({ value: x.value, label: x.label, href: `/admin/messages?f=${x.value}`, count: x.value === "new" ? newCount ?? 0 : undefined }))} />
       {rows.length === 0 ? (
-        <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">এই তালিকায় কোনো বার্তা নেই।</p>
+        <EmptyState icon={Inbox} title="এই তালিকায় কোনো বার্তা নেই" text="যোগাযোগ পাতা থেকে কেউ লিখলে এখানে দেখাবে।" />
       ) : (
         <ul className="space-y-3">
           {rows.map((m) => {
             const st = STATUS[m.status] ?? STATUS.read!;
             return (
-              <li key={m.id} className={cn("rounded-lg border bg-card p-4", m.status === "new" && "border-l-4 border-l-accent")}>
+              <li key={m.id} className={cn("surface p-4", m.status === "new" && "border-l-4 border-l-primary")}>
                 <details open={m.status === "new"} className="group">
                   <summary className="flex cursor-pointer list-none flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">

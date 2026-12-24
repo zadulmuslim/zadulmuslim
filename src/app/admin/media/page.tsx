@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileAudio, FileText, FileVideo } from "lucide-react";
+import { Images, FileAudio, FileText, FileVideo } from "lucide-react";
 import { getSessionUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { CATEGORY_RULES, MEDIA_CATEGORIES, roleAtLeast, isMediaCategory } from "@/lib/storage/categories";
 import { PageHeader } from "@/components/admin/page-header";
+import { AdminTabs, EmptyState } from "@/components/admin/admin-tabs";
 import { Pagination } from "@/components/admin/pagination";
 import { MediaUploader } from "@/components/admin/media-uploader";
 import { MediaActions } from "@/components/admin/media-actions";
@@ -33,25 +34,17 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader title="মিডিয়া লাইব্রেরি" description="সাইটে ব্যবহৃত ছবি ও ফাইলসমূহ এক জায়গায় দেখুন ও পরিচালনা করুন।" />
+      <PageHeader title="মিডিয়া" count={count ?? 0} description="সাইটে ব্যবহৃত ছবি ও ফাইলসমূহ এক জায়গায় দেখুন ও পরিচালনা করুন।" />
       <MediaUploader categories={uploadable} />
 
-      <div className="my-5 flex flex-wrap gap-1.5">
-        <Link href="/admin/media" className={cn("rounded-full border px-3 py-1 text-xs", !category ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>সব</Link>
-        {MEDIA_CATEGORIES.map((c) => (
-          <Link key={c} href={`/admin/media?category=${c}`} className={cn("rounded-full border px-3 py-1 text-xs", category === c ? "border-primary bg-primary text-white" : "bg-card hover:border-primary")}>
-            {CATEGORY_RULES[c].labelBn}
-          </Link>
-        ))}
-      </div>
-
+      <AdminTabs active={category || "all"} className="mt-5" tabs={[{ value: "all", label: "সব", href: "/admin/media" }, ...MEDIA_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_RULES[c].labelBn, href: `/admin/media?category=${c}` }))]} />
       {data?.length ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {data.map((m) => {
             const url = m.public_url ?? `/api/media/${m.id}/download?inline=1`;
             const Icon = m.mime_type.startsWith("audio/") ? FileAudio : m.mime_type.startsWith("video/") ? FileVideo : FileText;
             return (
-              <li key={m.id} className="overflow-hidden rounded-lg border bg-card">
+              <li key={m.id} className="surface overflow-hidden">
                 <a href={url} target="_blank" rel="noreferrer" className="block aspect-video bg-secondary/50">
                   {m.mime_type.startsWith("image/") && m.public_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -62,10 +55,10 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
                 </a>
                 <div className="flex items-start gap-2 p-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium" title={m.original_filename}>{m.original_filename}</p>
+                    <p className="truncate text-[13.5px] font-semibold text-[#0d3550]" title={m.original_filename}>{m.original_filename}</p>
                     <p className="text-[11px] text-muted-foreground">
                       {CATEGORY_RULES[m.category as keyof typeof CATEGORY_RULES]?.labelBn ?? m.category} · {formatBytes(m.size_bytes)} · {formatBnDate(m.created_at)}
-                      {m.visibility !== "public" && " · 🔒"}
+                      {m.visibility !== "public" && " · সংরক্ষিত"}
                     </p>
                   </div>
                   <MediaActions id={m.id} url={url} />
@@ -75,7 +68,7 @@ export default async function AdminMedia({ searchParams }: { searchParams: Promi
           })}
         </ul>
       ) : (
-        <p className="rounded-lg border bg-card px-5 py-12 text-center text-sm text-muted-foreground">কোনো ফাইল নেই।</p>
+        <EmptyState icon={Images} title="কোনো ফাইল নেই" text="উপরের আপলোড বাটন দিয়ে ছবি বা ফাইল যোগ করুন।" />
       )}
       <Pagination page={page} pageCount={Math.ceil((count ?? 0) / PAGE_SIZE)} total={count ?? 0} pageSize={PAGE_SIZE} makeHref={(p) => `/admin/media?${category ? `category=${category}&` : ""}page=${p}`} />
     </>
