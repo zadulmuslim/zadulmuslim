@@ -1,9 +1,17 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { ArabicActions } from "@/components/reading/arabic-actions";
+import { ArabicText } from "@/components/reading/arabic-text";
 import { getAyahsByRefs, getSurahs } from "@/lib/quran";
 import { resolveRef, type Block, type Ref } from "@/lib/guide";
 import { cn, toBnDigits } from "@/lib/utils";
+
+/** Short stable id for a passage (links its buttons to its text). */
+function hash(s: string) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
 
 /** **bold** inside guide text. */
 export function Rich({ text }: { text: string }) {
@@ -29,14 +37,15 @@ export function RefLinks({ refs, className }: { refs: Ref[]; className?: string 
 }
 
 export function DuaCard({ title, ar, tr, bn, refs, note }: { title?: string; ar: string; tr: string; bn: string; refs?: Ref[]; note?: string }) {
+  const pid = `d-${hash(ar)}`;
   return (
     <figure className="overflow-hidden rounded-xl border bg-card">
       <figcaption className="flex items-center gap-2 border-b bg-[#f4f8fa] py-1 pl-4 pr-2">
         <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#0d3550]">{title ?? "দু'আ"}</span>
-        <ArabicActions text={`${title ? title + "\n\n" : ""}${ar}\n\nউচ্চারণ: ${tr}\nঅর্থ: ${bn}`} title={title} />
+        <ArabicActions pid={pid} ar={ar} bn={bn} text={`${title ? title + "\n\n" : ""}${ar}\n\nউচ্চারণ: ${tr}\nঅর্থ: ${bn}`} title={title} />
       </figcaption>
       <div className="space-y-3 px-4 py-4">
-        <p lang="ar" dir="rtl" className="font-arabic text-[length:calc(24px*var(--ar-k,1))] leading-[2.1] text-[#0d3550]">{ar}</p>
+        <ArabicText pid={pid} ar={ar} className="text-[length:calc(24px*var(--ar-k,1))] leading-[2.1] text-[#0d3550]" />
         <p className="zm-pr text-[15px] leading-relaxed"><span className="font-semibold text-[#b07d22]">উচ্চারণ: </span>{tr}</p>
         <p className="zm-tr text-[15px] leading-relaxed text-foreground/85"><span className="font-semibold text-primary">অর্থ: </span>{bn}</p>
         {note && <p className="text-[14px] text-muted-foreground">{note}</p>}
@@ -56,16 +65,14 @@ async function QuranBlock({ title, at: ref, tr }: { title?: string; at: [number,
         <span className="text-[15px] font-semibold text-[#0d3550]">{title ?? `সূরা ${s?.name_bn ?? ""}`}</span>
         <span className="flex items-center">
           <Link href={`/quran/${ref[0]}#a-${ref[1]}`} className="text-[13px] font-medium text-primary hover:underline">{s?.name_bn} {toBnDigits(ref[0])}:{range}</Link>
-          {ayahs.length > 0 && <ArabicActions className="-mr-2 ml-1" title={title} text={`${ayahs.map((a) => a.text_ar).join(" ")}\n\n${ayahs.map((a) => a.text_bn).join(" ")}\n\n– সূরা ${s?.name_bn ?? ""} ${ref[0]}:${ref[1]}${ref[2] && ref[2] !== ref[1] ? "-" + ref[2] : ""}`} />}
+          {ayahs.length > 0 && <ArabicActions pid={`q-${ref[0]}-${ref[1]}`} quran={ref} ar={ayahs.map((a) => a.text_ar).join(" ")} bn={ayahs.map((a) => a.text_bn).join(" ")} className="-mr-2 ml-1" title={title} text={`${ayahs.map((a) => a.text_ar).join(" ")}\n\n${ayahs.map((a) => a.text_bn).join(" ")}\n\n– সূরা ${s?.name_bn ?? ""} ${ref[0]}:${ref[1]}${ref[2] && ref[2] !== ref[1] ? "-" + ref[2] : ""}`} />}
         </span>
       </figcaption>
       {ayahs.length === 0 ? (
         <p className="px-4 py-4 text-sm text-muted-foreground">আয়াত লোড করা যায়নি। <Link className="text-primary underline" href={`/quran/${ref[0]}`}>কুরআনে পড়ুন</Link></p>
       ) : (
         <div className="space-y-3 px-4 py-4">
-          <p lang="ar" dir="rtl" className="font-quran text-[length:calc(26px*var(--ar-k,1))] leading-[2.2] text-[#0d3550]">
-            {ayahs.map((a) => <span key={a.ayah}>{a.text_ar} <span className="text-[#b07d22]">﴿{a.ayah.toLocaleString("ar-EG")}﴾</span> </span>)}
-          </p>
+          <ArabicText quran pid={`q-${ref[0]}-${ref[1]}`} ar={ayahs.map((a) => `${a.text_ar} ﴿${a.ayah.toLocaleString("ar-EG")}﴾`).join(" ")} className="text-[length:calc(26px*var(--ar-k,1))] leading-[2.2] text-[#0d3550]" />
           {tr && <p className="zm-pr text-[15px] leading-relaxed"><span className="font-semibold text-[#b07d22]">উচ্চারণ: </span>{tr}</p>}
           <p className="zm-tr text-[15px] leading-relaxed text-foreground/85"><span className="font-semibold text-primary">অর্থ: </span>{ayahs.map((a) => a.text_bn).join(" ")}</p>
         </div>
