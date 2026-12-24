@@ -8,6 +8,7 @@ import { getQuestionBySlug, relatedQuestions } from "@/lib/content";
 import { Markdown } from "@/components/content/markdown";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { EditorialNote } from "@/components/content/editorial-note";
+import { ReadingProgress, ReadingToolbar } from "@/components/reading/reading-toolbar";
 import { ShareButtons } from "@/components/content/share-buttons";
 import { siteConfig } from "@/config/site";
 import { formatBnDate } from "@/lib/format";
@@ -70,6 +71,9 @@ export default async function QuestionPage({ params }: { params: P }) {
             <CalendarDays className="size-3.5" /> প্রকাশ: {formatBnDate(q.published_at)}
           </p>
 
+          <ReadingProgress targetId="qa-body" />
+          <ReadingToolbar targetId="qa-body" className="mt-4" />
+          <div id="qa-body" className="text-[length:calc(16px*var(--read-k,1))]">
           <section aria-label="প্রশ্ন" className="surface mt-5 border-l-4 border-l-primary p-5">
             <p className="mb-2 text-xs font-semibold text-primary">প্রশ্ন</p>
             <p className="whitespace-pre-line leading-relaxed">{q.question}</p>
@@ -81,6 +85,7 @@ export default async function QuestionPage({ params }: { params: P }) {
             <Markdown>{q.answer ?? ""}</Markdown>
             <p lang="ar" dir="rtl" className="mt-6 text-left font-arabic text-accent">والله أعلم بالصواب</p>
           </section>
+          </div>
 
           <EditorialNote />
           <PostReactions type="question" id={q.id} />

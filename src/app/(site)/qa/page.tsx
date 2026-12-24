@@ -44,6 +44,7 @@ export default async function QaIndex({ searchParams }: { searchParams: SP }) {
         <div>
           <h1 className="text-2xl font-bold md:text-[28px]">{cat ? cat.name_bn : "প্রশ্নোত্তর"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{toBnDigits(count)}টি প্রশ্নোত্তর{q && ` · "${q}" অনুসন্ধান`}</p>
+          <Link href="/ask" className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white lg:hidden"><MessageCircleQuestion className="size-4" /> প্রশ্ন করুন</Link>
         </div>
         <form action="/qa" className="relative w-full md:w-80">
           {cat && <input type="hidden" name="category" value={cat.slug} />}
@@ -76,14 +77,15 @@ export default async function QaIndex({ searchParams }: { searchParams: SP }) {
 
         <section className="min-w-0">
           {rows.length ? (
-            <ul className="divide-y overflow-hidden rounded-lg border bg-card">
+            <ul className="surface divide-y overflow-hidden">
               {rows.map((r) => (
                 <li key={r.id}>
                   <Link href={`/qa/${r.slug}`} className="group flex items-start gap-3 px-4 py-4 hover:bg-secondary/40 sm:px-5">
                     <ChevronLeft className="mt-1.5 size-4 shrink-0 rotate-180 text-accent" aria-hidden />
                     <span className="min-w-0">
                       <span className="block break-words font-medium leading-relaxed group-hover:text-primary">{r.title}</span>
-                      <span className="text-xs text-muted-foreground">{r.question_categories?.name_bn ?? "সাধারণ"} · {formatBnDate(r.published_at)}</span>
+                      {r.question && <span className="mt-0.5 line-clamp-2 block text-[14px] leading-relaxed text-muted-foreground">{r.question}</span>}
+                      <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span className="rounded-full bg-[#e7f3fa] px-2 py-0.5 font-semibold text-primary">{r.question_categories?.name_bn ?? "সাধারণ"}</span>{formatBnDate(r.published_at)}</span>
                     </span>
                   </Link>
                 </li>
