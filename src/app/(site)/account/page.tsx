@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, CalendarClock, Clock3, Compass, HandCoins, KeyRound, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, MessagesSquare, ShieldCheck, ThumbsUp, CheckCircle2 } from "lucide-react";
+import { BookOpen, BookmarkCheck, CalendarClock, Clock3, Compass, HandCoins, KeyRound, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, MessagesSquare, ShieldCheck, ThumbsUp, CheckCircle2 } from "lucide-react";
 import { requireUser } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
+import { getSurahs } from "@/lib/quran";
 import { roleAtLeast, ROLE_LABEL_BN as ROLE_LABEL } from "@/lib/storage/categories";
 import { signOut } from "@/app/actions/auth";
 import { commentCountsFor, getMyActivity } from "@/lib/account";
@@ -29,6 +30,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     db.from("questions").select("id, title, status, slug, is_public, created_at, published_at").eq("asker_id", user.id).order("created_at", { ascending: false }).limit(50),
     getMyActivity(user.id),
   ]);
+  const [{ results: bm }, surahs] = await Promise.all([
+    db.d1.prepare("SELECT ref FROM user_bookmarks WHERE user_id = ? AND kind = 'quran' ORDER BY created_at DESC LIMIT 30").bind(user.id).all<{ ref: string }>(),
+    getSurahs(),
+  ]);
+  const bookmarks = (bm ?? []).map((b) => { const [sn, an] = b.ref.split(":").map(Number) as [number, number]; return { sn, an, name: surahs.find((x) => x.number === sn)?.name_bn ?? "" }; });
   const prof = profile as (typeof profile & { avatar: { public_url: string | null } | null }) | null;
   const name = prof?.display_name?.trim() || user.displayName || user.email?.split("@")[0] || "সদস্য";
   const isStaff = roleAtLeast(user.role, "editor");
@@ -139,6 +145,19 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-destructive hover:bg-destructive/5"><LogOut className="size-4" />লগআউট</button>
               </form>
             </div>
+          </div>
+
+          <div className="rounded-lg border bg-card p-5">
+            <h2 className="mb-1 flex items-center gap-1.5 font-bold"><BookmarkCheck className="size-4 text-primary" aria-hidden />আমার বুকমার্ক</h2>
+            {bookmarks.length === 0 ? (
+              <p className="text-sm text-muted-foreground">কুরআন পড়ার সময় আয়াতের বুকমার্ক বোতামে চাপ দিন; সব ডিভাইস থেকে এখানে পাবেন।</p>
+            ) : (
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {bookmarks.map((b) => (
+                  <li key={`${b.sn}:${b.an}`}><Link href={`/quran/${b.sn}#a-${b.an}`} className="block rounded-full bg-[#e7f3fa] px-3 py-1 text-sm font-semibold text-primary hover:bg-[#d8ecf7]">{b.name} {toBnDigits(b.sn)}:{toBnDigits(b.an)}</Link></li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="rounded-lg border bg-card p-5">

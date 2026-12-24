@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, BookmarkCheck, BookOpenText, Check, Copy, Eye, EyeOff, Languages, Link2, Loader2, Mic, NotebookText, Pause, Play, ScrollText, Settings2, X } from "lucide-react";
+import { BookmarkLoginPrompt, useBookmarks } from "@/components/account/use-bookmarks";
 import { cn, toBnDigits } from "@/lib/utils";
 
 interface A { ayah: number; juz: number | null; text_ar: string; text_bn: string | null; has_notes: boolean }
@@ -9,7 +10,6 @@ type Mode = "translation" | "tilawat" | "test";
 const PREFS = "zm-quran-prefs";
 const MODE_KEY = "zm-quran-mode";
 const LAST_KEY = "zm-quran-last";
-const MARKS = "zm-quran-bookmarks";
 const arNum = (n: number) => n.toLocaleString("ar-EG", { useGrouping: false });
 const pad = (n: number) => String(n).padStart(3, "0");
 
@@ -206,7 +206,7 @@ export function AyahList({ surah, ayahs }: { surah: number; ayahs: A[] }) {
   const [altLoading, setAltLoading] = useState(false);
   const [current, setCurrent] = useState<number | null>(null);
   const [playingAll, setPlayingAll] = useState(false);
-  const [marks, setMarks] = useState<string[]>([]);
+  const { refs: marks, toggle: toggleRef, needLogin, closeLogin } = useBookmarks("quran");
   const audio = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -216,7 +216,6 @@ export function AyahList({ surah, ayahs }: { surah: number; ayahs: A[] }) {
       const fromUrl = new URLSearchParams(location.search).get("mode") as Mode | null;
       const m = fromUrl ?? (localStorage.getItem(MODE_KEY) as Mode | null);
       if (m && ["translation", "tilawat", "test"].includes(m)) setMode(m);
-      setMarks(JSON.parse(localStorage.getItem(MARKS) ?? "[]"));
     } catch {}
   }, []);
   const save = (p: Partial<Prefs>) => setPrefs((d) => { const n = { ...d, ...p }; try { localStorage.setItem(PREFS, JSON.stringify(n)); } catch {} return n; });
@@ -266,14 +265,14 @@ export function AyahList({ surah, ayahs }: { surah: number; ayahs: A[] }) {
   useEffect(() => () => audio.current?.pause(), []);
 
   function toggleMark(n: number) {
-    const key = `${surah}:${n}`;
-    setMarks((m) => { const next = m.includes(key) ? m.filter((x) => x !== key) : [...m, key]; try { localStorage.setItem(MARKS, JSON.stringify(next)); } catch {} return next; });
+    toggleRef(`${surah}:${n}`);
   }
   const altByAyah = useMemo(() => alt, [alt]);
   const MODES: { v: Mode; label: string; icon: typeof Languages }[] = [{ v: "translation", label: "অনুবাদ", icon: Languages }, { v: "tilawat", label: "তেলাওয়াত", icon: BookOpenText }, { v: "test", label: "যাচাই", icon: Mic }];
 
   return (
     <div>
+      <BookmarkLoginPrompt open={needLogin} onClose={closeLogin} />
       <div className="sticky top-[calc(var(--nav-h)+8px)] z-20 mb-4 flex flex-wrap items-center gap-2 rounded-2xl border bg-white/95 p-2 shadow-[0_1px_2px_rgba(0,0,0,0.1)] backdrop-blur">
         <div role="radiogroup" aria-label="পড়ার ধরন" className="flex flex-1 gap-1">
           {MODES.map((m) => (
