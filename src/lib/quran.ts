@@ -1,4 +1,5 @@
 import { longCache, WEEK } from "@/lib/cached";
+import { ftsMatch } from "@/lib/fts";
 import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
@@ -69,20 +70,16 @@ export function splitBasmala(surah: number, ayah: number, text: string, basmala:
   return text.startsWith(basmala) ? text.slice(basmala.length).trimStart() : text;
 }
 
-/** Ayahs whose Bengali translation contains the term (either Unicode form). */
+/** Ayahs whose Bengali translation contains the words (full-text index, reads only the matches). */
 export async function searchAyahs(term: string, limit = 8) {
-  const db = (await getDb());
-  if (!db) return { rows: [] as { surah: number; ayah: number; text_bn: string | null }[], count: 0 };
-  const t = term.replace(/[%,()*]/g, " ").trim();
-  if (!t) return { rows: [], count: 0 };
-  const { data, count } = await db
-    .from("quran_ayahs")
-    .select("surah, ayah, text_bn", { count: "exact" })
-    .or(bnSearchVariants(t).map((v) => `text_bn.ilike.%${v}%`).join(","))
-    .order("surah")
-    .order("ayah")
-    .limit(limit);
-  return { rows: data ?? [], count: count ?? 0 };
+  const match = ftsMatch(term);
+  if (!match) return { rows: [] as { surah: number; ayah: number; text_bn: string | null }[], count: 0 };
+  const db = await getDb();
+  const [{ results }, total] = await Promise.all([
+    db.d1.prepare("SELECT surah, ayah, text_bn FROM quran_fts WHERE quran_fts MATCH ? ORDER BY surah, ayah LIMIT ?").bind(match, limit).all<{ surah: number; ayah: number; text_bn: string | null }>(),
+    db.d1.prepare("SELECT count(*) AS n FROM quran_fts WHERE quran_fts MATCH ?").bind(match).first<{ n: number }>(),
+  ]);
+  return { rows: results ?? [], count: total?.n ?? 0 };
 }
 
 export interface RefAyah { surah: number; ayah: number; text_ar: string; text_bn: string | null }
@@ -109,14 +106,14 @@ export function normalizeArabic(s: string): string {
     .trim();
 }
 
-const arabicIndex = cache(async () => {
+const arabicIndex = longCache(async () => {
   const db = await getDb();
   const { results } = await db.d1.prepare("SELECT surah, ayah, text_ar FROM quran_ayahs ORDER BY surah, ayah").all<{ surah: number; ayah: number; text_ar: string }>();
   return (results ?? []).map((r) => ({ surah: r.surah, ayah: r.ayah, norm: normalizeArabic(r.text_ar) }));
-});
+}, "quran-arabic-index", WEEK);
 
 /** Ayahs whose Arabic text contains the (normalised) phrase. */
-export async function searchArabic(term: string, page = 1, size = 20) {
+async function searchArabicDb(term: string, page = 1, size = 20) {
   const q = normalizeArabic(term);
   if (q.length < 2) return { rows: [] as RefAyah[], count: 0 };
   const hits = (await arabicIndex()).filter((r) => r.norm.includes(q));
@@ -126,20 +123,22 @@ export async function searchArabic(term: string, page = 1, size = 20) {
   return { rows: groups.flat(), count: hits.length };
 }
 
-/** Bengali translation search with paging. */
-export async function searchBengali(term: string, page = 1, size = 20) {
+/** Bengali translation search with paging (full-text index). */
+async function searchBengaliDb(term: string, page = 1, size = 20) {
+  const match = ftsMatch(term);
+  if (!match) return { rows: [] as RefAyah[], count: 0 };
   const db = await getDb();
-  const t = term.replace(/[%,()*]/g, " ").trim();
-  if (!t) return { rows: [] as RefAyah[], count: 0 };
-  const { data, count } = await db
-    .from("quran_ayahs")
-    .select("surah, ayah, text_ar, text_bn", { count: "exact" })
-    .or(bnSearchVariants(t).map((v) => `text_bn.ilike.%${v}%`).join(","))
-    .order("surah")
-    .order("ayah")
-    .range((page - 1) * size, page * size - 1);
-  return { rows: (data ?? []) as RefAyah[], count: count ?? 0 };
+  const [{ results }, total] = await Promise.all([
+    db.d1
+      .prepare("SELECT f.surah, f.ayah, a.text_ar, a.text_bn FROM quran_fts f JOIN quran_ayahs a ON a.surah = f.surah AND a.ayah = f.ayah WHERE quran_fts MATCH ? ORDER BY f.surah, f.ayah LIMIT ? OFFSET ?")
+      .bind(match, size, (page - 1) * size)
+      .all<RefAyah>(),
+    db.d1.prepare("SELECT count(*) AS n FROM quran_fts WHERE quran_fts MATCH ?").bind(match).first<{ n: number }>(),
+  ]);
+  return { rows: results ?? [], count: total?.n ?? 0 };
 }
+/** The Quran never changes, so a search for the same words is answered from the cache. */
+export const searchBengali = longCache(searchBengaliDb, "quran-search-bn", WEEK);
 
 /**
  * Reads "2:255", "২:২৫৫", "2 255", "baqarah 255", "বাকারা ২৫৫" or a surah name as a place in the Quran.
@@ -169,3 +168,6 @@ export function parseQuranRef(input: string, surahs: Surah[]): { surah: number; 
   if (!su) return null;
   return { surah: su.number, ayah: m[2] ? Math.min(Number(m[2]), su.ayah_count) : undefined };
 }
+
+/** Arabic search, cached per phrase (the Quran never changes). */
+export const searchArabic = longCache(searchArabicDb, "quran-search-ar", WEEK);
