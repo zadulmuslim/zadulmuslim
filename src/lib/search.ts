@@ -1,6 +1,7 @@
 import { HOUR, longCache } from "@/lib/cached";
 import "server-only";
 import { getDb } from "@/lib/db";
+import { ftsMatch } from "@/lib/fts";
 import { bnSearchVariants } from "@/lib/format";
 import { getSurahs } from "@/lib/quran";
 import { HADITH_BOOKS, searchBookHadiths } from "@/lib/hadith-books";
@@ -142,19 +143,28 @@ async function searchType(type: SearchType, q: string, limit: number, offset: nu
   const range = [offset, offset + limit - 1] as const;
   switch (type) {
     case "quran": {
-      const [{ data, count }, surahs] = await Promise.all([
-        db.from("quran_ayahs").select("surah, ayah, text_bn", { count: "exact" }).or(orIlike(["text_bn"], q)).order("surah").order("ayah").range(...range),
+      const match = ftsMatch(q);
+      if (!match) return empty;
+      const [{ results }, total, surahs] = await Promise.all([
+        db.d1.prepare("SELECT surah, ayah, text_bn FROM quran_fts WHERE quran_fts MATCH ? ORDER BY surah, ayah LIMIT ? OFFSET ?").bind(match, limit, offset).all<{ surah: number; ayah: number; text_bn: string }>(),
+        db.d1.prepare("SELECT count(*) AS n FROM quran_fts WHERE quran_fts MATCH ?").bind(match).first<{ n: number }>(),
         getSurahs(),
       ]);
-      return { ...empty, count: count ?? 0, hits: (data ?? []).map((a) => ({ title: `সূরা ${surahs.find((s) => s.number === a.surah)?.name_bn ?? ""} · ${toBnDigits(a.surah)}:${toBnDigits(a.ayah)}`, href: `/quran/${a.surah}#a-${a.ayah}`, snippet: snippet(a.text_bn, q) })) };
+      return { ...empty, count: total?.n ?? 0, hits: (results ?? []).map((a) => ({ title: `সূরা ${surahs.find((s) => s.number === a.surah)?.name_bn ?? ""} · ${toBnDigits(a.surah)}:${toBnDigits(a.ayah)}`, href: `/quran/${a.surah}#a-${a.ayah}`, snippet: snippet(a.text_bn, q) })) };
     }
     case "kitab": {
       const { rows, total } = await searchBookHadiths(q, { size: limit, page: Math.floor(offset / limit) + 1 });
       return { ...empty, count: total, hits: rows.map((h) => ({ title: `${HADITH_BOOKS.find((b) => b.slug === h.book)?.name_bn ?? h.book}, হাদীস ${toBnDigits(h.num)}`, href: `/hadith/books/${h.book}/${h.num}`, snippet: h.snippet.replace(/<\/?mark>/g, ""), meta: h.grades[0]?.grade })) };
     }
     case "hadith": {
-      const { data, count } = await db.from("hadiths").select("id, title_bn, hadeeth_bn, grade_bn, attribution_bn", { count: "exact" }).ilike("search_bn", `%${q.normalize("NFC")}%`).order("id").range(...range);
-      return { ...empty, count: count ?? 0, hits: (data ?? []).map((h) => ({ title: h.title_bn, href: `/hadith/${h.id}`, snippet: snippet(h.hadeeth_bn, q), meta: [h.grade_bn && h.grade_bn.length < 20 ? h.grade_bn : null, h.attribution_bn].filter(Boolean).join(" · ") })) };
+      const match = ftsMatch(q);
+      if (!match) return empty;
+      const where = "WHERE id IN (SELECT rowid FROM hadiths_fts WHERE hadiths_fts MATCH ?)";
+      const [{ results }, total] = await Promise.all([
+        db.d1.prepare(`SELECT id, title_bn, hadeeth_bn, grade_bn, attribution_bn FROM hadiths ${where} ORDER BY id LIMIT ? OFFSET ?`).bind(match, limit, offset).all<{ id: number; title_bn: string; hadeeth_bn: string; grade_bn: string | null; attribution_bn: string | null }>(),
+        db.d1.prepare(`SELECT count(*) AS n FROM hadiths ${where}`).bind(match).first<{ n: number }>(),
+      ]);
+      return { ...empty, count: total?.n ?? 0, hits: (results ?? []).map((h) => ({ title: h.title_bn, href: `/hadith/${h.id}`, snippet: snippet(h.hadeeth_bn, q), meta: [h.grade_bn && h.grade_bn.length < 20 ? h.grade_bn : null, h.attribution_bn].filter(Boolean).join(" · ") })) };
     }
     case "qa": {
       const { data, count } = await db.from("questions").select("slug, title, question, answer, question_categories(name_bn)", { count: "exact" }).eq("status", "answered").eq("is_public", true).or(orIlike(["title", "question", "answer"], q)).order("published_at", { ascending: false }).range(...range);

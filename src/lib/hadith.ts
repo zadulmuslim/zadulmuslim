@@ -1,4 +1,5 @@
 import { longCache, WEEK } from "@/lib/cached";
+import { ftsMatch } from "@/lib/fts";
 import "server-only";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
@@ -68,13 +69,21 @@ async function listHadithsUncached(opts: { categoryIds?: number[]; q?: string; p
   if (!db) return { rows: [] as HadithSummary[], count: 0 };
   const size = opts.pageSize ?? 20;
   const page = Math.max(1, opts.page ?? 1);
+  const match = opts.q ? ftsMatch(opts.q) : null;
+  if (opts.q && !match) return { rows: [] as HadithSummary[], count: 0 };
+  if (match) {
+    // Words: the full-text index gives the matching ids, so only those rows are read.
+    const cats = opts.categoryIds ?? [];
+    const catSql = cats.length ? ` AND id IN (SELECT hadith_id FROM hadith_category_map WHERE category_id IN (${cats.map(() => "?").join(",")}))` : "";
+    const where = `WHERE id IN (SELECT rowid FROM hadiths_fts WHERE hadiths_fts MATCH ?)${catSql}`;
+    const [{ results }, total] = await Promise.all([
+      db.d1.prepare(`SELECT ${SUMMARY} FROM hadiths ${where} ORDER BY id LIMIT ? OFFSET ?`).bind(match, ...cats, size, (page - 1) * size).all<HadithSummary>(),
+      db.d1.prepare(`SELECT count(*) AS n FROM hadiths ${where}`).bind(match, ...cats).first<{ n: number }>(),
+    ]);
+    return { rows: results ?? [], count: total?.n ?? 0 };
+  }
   let query = db.from("hadiths").select(SUMMARY, { count: "exact" }).order("id");
   if (opts.categoryIds?.length) query = query.overlaps("categories", opts.categoryIds);
-  if (opts.q) {
-    // The stored search column is NFC-normalised; normalise the query the same way.
-    const q = opts.q.normalize("NFC").replace(/[%,()*]/g, " ").trim();
-    if (q) query = query.ilike("search_bn", `%${q}%`);
-  }
   const { data, count } = await query.range((page - 1) * size, page * size - 1);
   return { rows: (data ?? []) as HadithSummary[], count: count ?? 0 };
 }

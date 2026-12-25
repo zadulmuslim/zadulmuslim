@@ -45,7 +45,7 @@ export function DailyAmal({ data }: { data: Data }) {
         ))}
       </div>
       {pick && (
-        <article id="amal-panel" role="tabpanel" className="px-4 pb-5 pt-4 sm:px-6">
+        <div id="amal-panel" role="tabpanel" className="px-4 pb-5 pt-4 sm:px-6">
           <h3 className="text-lg font-semibold leading-snug">{pick.title}</h3>
           {pick.arabic && (
             <p lang="ar" dir="rtl" className="mt-3 line-clamp-4 rounded-xl bg-[#fbf9f3] px-4 py-3 font-quran text-[22px] leading-[2.1] text-foreground">
@@ -58,7 +58,7 @@ export function DailyAmal({ data }: { data: Data }) {
             <Link href={pick.href} className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary/90">বিস্তারিত পড়ুন</Link>
             <Link href={cur.moreHref} className="rounded-full border border-primary px-5 py-2 text-sm font-semibold text-primary hover:bg-secondary">{cur.more}</Link>
           </div>
-        </article>
+        </div>
       )}
     </section>
   );

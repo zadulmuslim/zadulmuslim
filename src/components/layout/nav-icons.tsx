@@ -54,5 +54,6 @@ export function SectionIcon({ href, className = "size-6" }: { href: string; clas
     return <I className={`${className} p-0.5 text-primary`} aria-hidden />;
   }
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" aria-hidden className={`${className} shrink-0`} width={64} height={64} />;
+  // Lazy: small decorative icons must not be preloaded ahead of the page text and fonts.
+  return <img src={src} alt="" aria-hidden className={`${className} shrink-0`} width={64} height={64} loading="lazy" decoding="async" />;
 }
