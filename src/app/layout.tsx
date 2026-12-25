@@ -1,8 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/noto-serif-bengali/400.css";
-import "@fontsource/noto-serif-bengali/500.css";
-import "@fontsource/noto-serif-bengali/600.css";
-import "@fontsource/noto-serif-bengali/700.css";
 import "@fontsource/amiri/400.css";
 import "@fontsource/noto-naskh-arabic/arabic-400.css";
 import "@fontsource/amiri-quran/arabic-400.css";
@@ -73,6 +69,11 @@ const orgJsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bn">
+      <head>
+        {/* The Bengali text face, found before the CSS is parsed, so the first paint already uses it (no swap shift). */}
+        <link rel="preload" href="/fonts/nsb-bengali-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/nsb-bengali-700.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body className="min-h-screen">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded focus:bg-white focus:p-2">

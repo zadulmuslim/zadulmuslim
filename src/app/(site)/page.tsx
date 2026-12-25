@@ -15,8 +15,8 @@ import { listLectures } from "@/lib/library";
 import { Tasbih } from "@/components/tools/tasbih";
 import { CalendarDays, PlayCircle } from "lucide-react";
 
-/** Refreshed every 5 minutes and immediately when content is published. */
-export const revalidate = 3600 // data comes from the cache; hourly only so "আজকের আমল" turns over soon after midnight;
+/** Data comes from the cache; rebuilt hourly so "আজকের আমল" turns over soon after midnight, and at once when content is published. */
+export const revalidate = 3600;
 
 const jsonLd = {
   "@context": "https://schema.org",
